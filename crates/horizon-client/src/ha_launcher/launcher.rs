@@ -133,7 +133,8 @@ impl Launcher {
             }
         });
         let mut catalog = Catalog::new(&home);
-        let start_page_marker = home.join("launcher-start-page");
+        let start_page_marker =
+            crate::ha_launcher::client::logging::private_home().join("launcher-start-page");
         if let Ok(page) = std::fs::read_to_string(&start_page_marker) {
             let _ = std::fs::remove_file(&start_page_marker);
             match page.trim() {
