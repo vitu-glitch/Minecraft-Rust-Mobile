@@ -587,6 +587,26 @@ pub fn parse_seed(text: &str) -> Option<i64> {
         )
     }))
 }
+/// Records which launcher tab a Bedrock-style title shortcut should open after the
+/// Android app switches from the game process back to the launcher process.
+fn request_launcher_page(page: &str) {
+    #[cfg(target_os = "android")]
+    {
+        let root = crate::logging::private_home();
+        let target = root.join("launcher-start-page");
+        let temporary = root.join("launcher-start-page.partial");
+        let result = std::fs::create_dir_all(&root)
+            .and_then(|()| std::fs::write(&temporary, page))
+            .and_then(|()| std::fs::rename(&temporary, &target));
+        if let Err(error) = result {
+            log::warn!("Could not remember launcher destination {page}: {error}");
+            let _ = std::fs::remove_file(&temporary);
+        }
+    }
+    #[cfg(not(target_os = "android"))]
+    let _ = page;
+}
+
 pub fn list_worlds(saves: &Path) -> Vec<WorldEntry> {
     let mut worlds: Vec<WorldEntry> = std::fs::read_dir(saves)
         .into_iter()
@@ -2426,9 +2446,17 @@ Would you like to enable the Narrator or visit the Accessibility Settings?",
                 Action::None
             }
             (Mode::Main, Some(8)) => {
-                // Bedrock-style main menu: the third central tile opens the Rust launcher,
-                // where the Modpacks catalog and installed instances live.
-                Action::Launcher
+                #[cfg(target_os = "android")]
+                {
+                    request_launcher_page("modpacks");
+                    Action::Launcher
+                }
+                #[cfg(not(target_os = "android"))]
+                {
+                    self.mode =
+                        Mode::Realms(crate::realms::Screen::from_title(Some(self.saves.clone())));
+                    Action::None
+                }
             }
             (Mode::Realms(screen), hit) => {
                 let outcome = screen.click(hit, x, y, (w, h));
@@ -2488,7 +2516,10 @@ Would you like to enable the Narrator or visit the Accessibility Settings?",
                 self.mode = Mode::Account(account::Screen::default());
                 Action::None
             }
-            (Mode::Main, Some(81)) => Action::Launcher,
+            (Mode::Main, Some(81)) => {
+                request_launcher_page("skins");
+                Action::Launcher
+            }
             (Mode::Account(screen), Some(id)) => {
                 if screen.click(id, h) {
                     self.mode = Mode::Main;
