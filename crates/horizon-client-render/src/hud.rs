@@ -1989,6 +1989,7 @@ impl HudAtlas {
             let mut existing: HashSet<String> = images.iter().map(|i| i.0.clone()).collect();
             for (base, folder, prefix) in [
                 (root, "assets/minecraft/textures/gui/bedrock", "gui/bedrock"),
+                (root, "assets/minecraft/textures/ui", "ui"),
                 (
                     root,
                     "assets/minecraft/textures/gui/sprites/bedrock/ui",
@@ -2004,6 +2005,7 @@ impl HudAtlas {
                     "assets/minecraft/textures/gui/bedrock",
                     "gui/bedrock",
                 ),
+                (defaults, "assets/minecraft/textures/ui", "ui"),
                 (
                     defaults,
                     "assets/minecraft/textures/gui/sprites/bedrock/ui",
