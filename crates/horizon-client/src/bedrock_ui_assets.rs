@@ -381,6 +381,74 @@ mod tests {
     }
 
     #[test]
+    fn manifest_covers_touch_menu_hud_and_gamepad_glyphs() {
+        let manifest: Value = serde_json::from_str(MANIFEST).unwrap();
+        let files = manifest["files"].as_array().unwrap();
+        let required = [
+            // Bedrock touch controls and pressed variants.
+            "attack.png",
+            "attack_pressed.png",
+            "interact.png",
+            "interact_pressed.png",
+            "jump.png",
+            "jump_pressed.png",
+            "sneak.png",
+            "sneak_pressed.png",
+            "sprint.png",
+            "sprint_pressed.png",
+            "joystick_frame.png",
+            "joystick_knob.png",
+            "pause_icon.png",
+            "gear.png",
+            "inventory_icon.png",
+            // Generic gamepad family.
+            "generic_face_button_down.png",
+            "generic_face_button_right.png",
+            "generic_face_button_left.png",
+            "generic_face_button_up.png",
+            "generic_dpad_up.png",
+            "generic_dpad_down.png",
+            "generic_dpad_left.png",
+            "generic_dpad_right.png",
+            "generic_select_button.png",
+            "generic_start_button.png",
+            // PlayStation 4 and 5 face buttons, D-pad, select and start.
+            "ps4_face_button_down.png",
+            "ps4_face_button_right.png",
+            "ps4_face_button_left.png",
+            "ps4_face_button_up.png",
+            "ps4_dpad_up.png",
+            "ps4_dpad_down.png",
+            "ps4_dpad_left.png",
+            "ps4_dpad_right.png",
+            "ps4_select_button.png",
+            "ps4_start_button.png",
+            "ps5_face_button_down.png",
+            "ps5_face_button_right.png",
+            "ps5_face_button_left.png",
+            "ps5_face_button_up.png",
+            "ps5_dpad_up.png",
+            "ps5_dpad_down.png",
+            "ps5_dpad_left.png",
+            "ps5_dpad_right.png",
+            "ps5_select_button.png",
+            "ps5_start_button.png",
+            // Shared bumpers, triggers and sticks.
+            "gamepad_icon_left_bumper.png",
+            "gamepad_icon_right_bumper.png",
+            "gamepad_icon_left_trigger.png",
+            "gamepad_icon_right_trigger.png",
+            "gamepad_icon_thumbstick.png",
+        ];
+        for name in required {
+            assert!(
+                files.iter().any(|entry| entry["name"] == name),
+                "Missing Bedrock UI manifest asset: {name}"
+            );
+        }
+    }
+
+    #[test]
     fn rejects_paths_and_unexpected_asset_kinds() {
         assert!(safe_asset_name("../escape.png").is_err());
         assert!(safe_asset_name("nested/icon.png").is_err());
