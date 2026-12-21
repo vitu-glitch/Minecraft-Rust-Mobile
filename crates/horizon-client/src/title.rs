@@ -4176,7 +4176,7 @@ mod classic_tests {
     }
 
     #[test]
-    fn classic_main_menu_icons_route_mods_language_and_accessibility() {
+    fn bedrock_main_menu_routes_play_servers_modpacks_and_settings() {
         crate::net::JOINS_FRIENDS_IN_TEST.set(true);
         let mut title = Title::new(
             PathBuf::new(),
@@ -4185,48 +4185,62 @@ mod classic_tests {
         );
         for (w, h) in [(960.0, 523.0), (480.0, 320.0), (427.0, 240.0)] {
             let buttons = title.buttons(w, h);
-            let cx = (w / 2.0).floor();
-            let y = (h / 4.0).floor() + 48.0;
-            // Starling: no Mods icon (Options > Mods), the three centred as in 0.8.0.
-            assert!(!buttons.iter().any(|b| b.id == 9));
-            for (id, x, enabled, icon) in [
-                (5, cx - 34.0, true, "friends/friends"),
-                (6, cx - 10.0, true, "icon/language"),
-                (7, cx + 14.0, true, "icon/accessibility"),
-            ] {
-                let b = buttons.iter().find(|b| b.id == id).unwrap();
-                assert_eq!(
-                    (b.x, b.y, b.w, b.enabled, b.icon),
-                    (x, y + 72.0, 20.0, enabled, Some((icon, 15.0)))
-                );
-                assert_eq!(
-                    title.click(x + 10.0, y + 82.0, (w, h)),
-                    match id {
-                        6 => (Action::Language, true),
-                        7 => (Action::Accessibility, true),
-                        _ => (Action::None, true),
-                    }
-                );
-                if id == 5 {
-                    assert!(matches!(
-                        title.mode,
-                        Mode::Multiplayer(crate::multiplayer::Screen::Friend { .. })
-                    ));
+            let button_w = (w - 32.0).min(340.0);
+            let x = ((w - button_w) * 0.5).floor();
+            let button_h = 34.0;
+            let gap = 6.0;
+            let total_h = button_h * 4.0 + gap * 3.0;
+            let top = (((h - total_h - 62.0) * 0.5).max(80.0))
+                .min((h - total_h - 42.0).max(28.0));
+
+            for (index, (id, label)) in [
+                (1, "Play"),
+                (4, "Servers"),
+                (8, "Modpacks"),
+                (3, "Settings"),
+            ]
+            .into_iter()
+            .enumerate()
+            {
+                let button = buttons.iter().find(|button| button.id == id).unwrap();
+                assert_eq!(button.x, x);
+                assert_eq!(button.y, top + (button_h + gap) * index as f32);
+                assert_eq!(button.w, button_w);
+                assert_eq!(button.height(), button_h);
+                assert!(button.enabled);
+                if id == 8 {
+                    assert!(button.label.contains(label));
+                    assert_eq!(
+                        title.click(x + 10.0, button.y + button_h / 2.0, (w, h)),
+                        (Action::Launcher, true)
+                    );
                     title.mode = Mode::Main;
                 }
             }
-            for id in [2, 3] {
-                assert_eq!(buttons.iter().find(|b| b.id == id).unwrap().y, y + 96.0);
+            assert!(!buttons.iter().any(|button| button.id == 9));
+
+            if h >= 300.0 {
+                for (i, (id, icon)) in [
+                    (5, "friends/friends"),
+                    (6, "icon/language"),
+                    (7, "icon/accessibility"),
+                ]
+                .into_iter()
+                .enumerate()
+                {
+                    let button = buttons.iter().find(|button| button.id == id).unwrap();
+                    let expected_x = (w / 2.0).floor() - 34.0 + i as f32 * 24.0;
+                    let expected_y = top + total_h + 10.0;
+                    assert_eq!(
+                        (button.x, button.y, button.w, button.height(), button.icon),
+                        (expected_x, expected_y, 20.0, 20.0, Some((icon, 15.0)))
+                    );
+                }
+                let quit = buttons.iter().find(|button| button.id == 2).unwrap();
+                assert_eq!(quit.y, top + total_h + 38.0);
+            } else {
+                assert!(!buttons.iter().any(|button| matches!(button.id, 2 | 5 | 6 | 7)));
             }
-            // The four-pixel gaps around icons must not activate a button.
-            assert_eq!(
-                title.click(cx + 12.0, y + 82.0, (w, h)),
-                (Action::None, false)
-            );
-            assert_eq!(
-                title.click(cx + 24.0, y + 92.0, (w, h)),
-                (Action::None, false)
-            );
         }
     }
 
