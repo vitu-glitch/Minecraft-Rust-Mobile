@@ -1,8 +1,8 @@
 //! The game files prepared on the device, where no computer does it (Android): once the sign-in
-//! has fetched the official files (accounts.rs), the Java runtime (starling_account::java) and
-//! the preparer's kit the app carries (`assets/prepare-kit.zip`, build_apk.py), then
+//! has fetched the official files (accounts.rs), the shared Java runtime (ha_launcher::java_runtime)
+//! and the preparer's kit the app carries (`assets/prepare-kit.zip`, build_apk.py), then
 //! horizon-prepare over those files with the app's Java launchers. What it makes becomes the
-//! game's resources folder; the runtime goes once it is done.
+//! game's resources folder; the verified runtime stays cached for the optional Java Edition mode.
 #[path = "preparer_install.rs"]
 mod install;
 use std::path::{Path, PathBuf};
@@ -101,8 +101,6 @@ pub fn start(resources: PathBuf) {
 }
 
 fn run(resources: &Path, started: Instant) -> Result<(), String> {
-    let runtime = starling_account::java::android_runtime(std::env::consts::ARCH)
-        .ok_or("No Java runtime is available for this architecture.")?;
     let server_jar = crate::accounts::server_jar()
         .ok_or("The game files are not all there: download them again.")?;
     let library = crate::platform::library_dir().ok_or("Starling cannot find its own files.")?;
@@ -112,10 +110,7 @@ fn run(resources: &Path, started: Instant) -> Result<(), String> {
     if !horizon_prepare::exporters::available(&kit) {
         return Err("The app's exporter bundle is missing, outdated or damaged. Install the current APK again.".into());
     }
-    let jre = home.join("jre25");
-    starling_account::java::install(
-        runtime,
-        &jre,
+    let jre = crate::ha_launcher::java_runtime::install(
         &|done, total| {
             *shared() = if done >= total {
                 Stage::Unpacking
@@ -187,8 +182,8 @@ fn run(resources: &Path, started: Instant) -> Result<(), String> {
         *shared() = Stage::Preparing(format!("Control textures: {done}/{total}"));
     })
     .map_err(|e| format!("Control textures: {e}"))?;
-    // Everything the game reads is in the resources now: the runtime and the work files go.
-    for done in [&jre, &kit.join(".local"), &temp] {
+    // The Java runtime is shared with Java Edition instances; only preparation's temporary files go.
+    for done in [&kit.join(".local"), &temp] {
         let _ = std::fs::remove_dir_all(done);
     }
     Ok(())
