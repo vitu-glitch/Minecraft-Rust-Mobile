@@ -809,10 +809,10 @@ impl Title {
             }
             let is_focused = self.focused_button == Some(b.id);
             let hover = b.enabled && (inside || is_focused);
-            let bedrock_main_menu = cfg!(target_os = "android")
-                && matches!(&self.mode, Mode::Main)
+            let bedrock_buttons = cfg!(target_os = "android")
+                && b.w >= 72.0
                 && atlas.sprites.contains_key("gui/sprites/bedrock/ui/classic-button");
-            let sprite = if bedrock_main_menu {
+            let sprite = if bedrock_buttons {
                 if !b.enabled {
                     "gui/sprites/bedrock/ui/button_border_dark"
                 } else if hover {
