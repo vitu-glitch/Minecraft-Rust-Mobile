@@ -347,22 +347,38 @@ fn art_width(art: &Art) -> f32 {
     texels as f32 / 2.0 - 2.0 * MARGIN
 }
 
-/// How wide the glyph shows, in GUI pixels.
-pub fn width(atlas: &HudAtlas, glyph: Glyph) -> f32 {
+/// The glyph's natural size in GUI pixels. Mojang's gamepad sprites have different shapes:
+/// face buttons are square, while bumpers and triggers are short horizontal icons.
+fn dimensions(atlas: &HudAtlas, glyph: Glyph) -> (f32, f32) {
     if let Some(name) = bedrock_art(atlas, glyph)
         && let Some(sprite) = atlas.sprites.get(name)
     {
-        return (sprite.w as f32 / 2.0 - 2.0 * MARGIN).max(4.0);
+        return (
+            (sprite.w as f32 / 2.0 - 2.0 * MARGIN).max(1.0),
+            (sprite.h as f32 / 2.0 - 2.0 * MARGIN).max(1.0),
+        );
     }
-    match glyph.art().filter(|a| atlas.sprites.contains_key(a.sprite)) {
+    let width = match glyph.art().filter(|art| atlas.sprites.contains_key(art.sprite)) {
         Some(art) => art_width(art),
         None => HudBatch::text_width(atlas, glyph.label()).ceil() + 4.0,
-    }
+    };
+    (width, HEIGHT)
+}
+
+/// The glyph's height in GUI pixels.
+pub fn height(atlas: &HudAtlas, glyph: Glyph) -> f32 {
+    dimensions(atlas, glyph).1
+}
+
+/// How wide the glyph shows, in GUI pixels.
+pub fn width(atlas: &HudAtlas, glyph: Glyph) -> f32 {
+    dimensions(atlas, glyph).0
 }
 
 /// What the glyph covers with its label's text at `(x, y)`: `[x, y, w, h]` in GUI pixels.
 pub fn rect(atlas: &HudAtlas, glyph: Glyph, x: f32, y: f32) -> [f32; 4] {
-    [x - 1.0, y - 2.0, width(atlas, glyph), HEIGHT]
+    let (width, height) = dimensions(atlas, glyph);
+    [x - 1.0, y - 2.0, width, height]
 }
 
 /// Draw the glyph over the 8 pixel text line at `(x, y)`, filling [`rect`]. A dark key backs text
