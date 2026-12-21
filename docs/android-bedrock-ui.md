@@ -33,15 +33,15 @@ On Android, the main title screen now uses a centered Bedrock-inspired stack:
 - Profile/account and Dressing Room/appearance shortcuts sit along the lower edge.
 
 The main buttons use Mojang's light/classic button sprites and converted nine-slice metadata,
-so the borders keep their proportions as the button width changes. The same Android skin is also
-applied to shared widget buttons in settings and dialogs once all three button states are present.
-Profile uses the original Bedrock Steve icon; Dressing Room opens the existing Skins wardrobe.
+so the borders keep their proportions as the button width changes. Profile uses the original
+Bedrock Steve icon; Dressing Room opens the existing Skins wardrobe.
 
-On Android, the same Bedrock button skin is also used by wide common GUI buttons and title-screen
-buttons on server lists, world selection, dialogs, settings and confirmations. Small icon buttons
-keep their compact shape. The change is gated on the downloaded Bedrock texture being present, so
-an offline first launch falls back to Starling's existing widgets rather than rendering blank
-buttons.
+The same skin applies to wide title and common GUI buttons on server lists, world selection,
+settings, dialogs and confirmations. Small icon buttons keep their compact shape. It is enabled
+only when the verified textures are available; an offline first launch falls back to Starling's
+existing widgets rather than showing blank buttons. Inventory/container panel layouts and their
+slot geometry still use Starling's existing screens, so the whole inventory has not yet been
+redesigned to match Bedrock pixel-for-pixel.
 
 The game keeps its existing title-screen panorama behind these controls. The sample repository's
 `start_screen.json` describes Bedrock's actual screen layout and bindings, but it does not supply
