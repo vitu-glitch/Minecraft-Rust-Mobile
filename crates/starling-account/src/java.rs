@@ -41,64 +41,64 @@ pub const JRE25_ANDROID_X86_64: Runtime = Runtime {
 // OpenJDK 8, 17 and 21 archives from AngelAuraMC's Android multi-architecture builds.
 // These are downloaded on demand, verified by SHA-256, and never bundled into the APK.
 pub const JRE8_ANDROID_ARM: Runtime = Runtime {
-    url: "https://github.com/AngelAuraMC/angelauramc-openjdk-build/releases/download/download/jre8-android-arm.tar.xz",
+    url: "https://github.com/AngelAuraMC/angelauramc-openjdk-build/releases/download/download_jre8/jre8-android-arm.tar.xz",
     sha256: "9dbee3b09af5f170e2ed9dd596bc81d0e573c88f8bf760c59c8fadbb9073d1e7",
     size: 27_035_664,
 };
 pub const JRE8_ANDROID_ARM64: Runtime = Runtime {
-    url: "https://github.com/AngelAuraMC/angelauramc-openjdk-build/releases/download/download/jre8-android-arm64.tar.xz",
+    url: "https://github.com/AngelAuraMC/angelauramc-openjdk-build/releases/download/download_jre8/jre8-android-arm64.tar.xz",
     sha256: "9a59124d9791957d55c68be664ab76831f336cf2e1e1cd4414220c6fdbf0e06d",
     size: 28_026_736,
 };
 pub const JRE8_ANDROID_X86: Runtime = Runtime {
-    url: "https://github.com/AngelAuraMC/angelauramc-openjdk-build/releases/download/download/jre8-android-x86.tar.xz",
+    url: "https://github.com/AngelAuraMC/angelauramc-openjdk-build/releases/download/download_jre8/jre8-android-x86.tar.xz",
     sha256: "b96ce49fab52b28688dccc1a7d85dfc6d0f4048636aac826e1967524b28f75af",
     size: 27_473_340,
 };
 pub const JRE8_ANDROID_X86_64: Runtime = Runtime {
-    url: "https://github.com/AngelAuraMC/angelauramc-openjdk-build/releases/download/download/jre8-android-x86_64.tar.xz",
+    url: "https://github.com/AngelAuraMC/angelauramc-openjdk-build/releases/download/download_jre8/jre8-android-x86_64.tar.xz",
     sha256: "b1fbcef4965c17925894febe8216d089c6dd47b37950b5f945a89616443c1d0e",
     size: 29_132_884,
 };
 
 pub const JRE17_ANDROID_ARM: Runtime = Runtime {
-    url: "https://github.com/AngelAuraMC/angelauramc-openjdk-build/releases/download/download/jre17-android-arm.tar.xz",
+    url: "https://github.com/AngelAuraMC/angelauramc-openjdk-build/releases/download/download_jre17/jre17-android-arm.tar.xz",
     sha256: "4a9134f1ebf6340dd855805d351712462cddab6f3c2684da7e7da10ccf06648d",
     size: 25_001_168,
 };
 pub const JRE17_ANDROID_ARM64: Runtime = Runtime {
-    url: "https://github.com/AngelAuraMC/angelauramc-openjdk-build/releases/download/download/jre17-android-arm64.tar.xz",
+    url: "https://github.com/AngelAuraMC/angelauramc-openjdk-build/releases/download/download_jre17/jre17-android-arm64.tar.xz",
     sha256: "e162c860fe05ee4a4e4af7606437419879f6c748386a7b09fa77d10db6a64091",
     size: 26_900_804,
 };
 pub const JRE17_ANDROID_X86: Runtime = Runtime {
-    url: "https://github.com/AngelAuraMC/angelauramc-openjdk-build/releases/download/download/jre17-android-x86.tar.xz",
+    url: "https://github.com/AngelAuraMC/angelauramc-openjdk-build/releases/download/download_jre17/jre17-android-x86.tar.xz",
     sha256: "223a2d54606a9eb853c8451cf1d6bda1a8f09cb357f40b790140e57d45731ed7",
     size: 26_951_040,
 };
 pub const JRE17_ANDROID_X86_64: Runtime = Runtime {
-    url: "https://github.com/AngelAuraMC/angelauramc-openjdk-build/releases/download/download/jre17-android-x86_64.tar.xz",
+    url: "https://github.com/AngelAuraMC/angelauramc-openjdk-build/releases/download/download_jre17/jre17-android-x86_64.tar.xz",
     sha256: "893e27d2aed8b40407f29fe939e2a0f193e5d55f72892a303db634b0808a2b61",
     size: 27_780_012,
 };
 
 pub const JRE21_ANDROID_ARM: Runtime = Runtime {
-    url: "https://github.com/AngelAuraMC/angelauramc-openjdk-build/releases/download/download/jre21-android-arm.tar.xz",
+    url: "https://github.com/AngelAuraMC/angelauramc-openjdk-build/releases/download/download_jre21/jre21-android-arm.tar.xz",
     sha256: "96c297487def64666e379a9a363d9955c05b1a0b091b0cf24af88359a66f394a",
     size: 26_586_292,
 };
 pub const JRE21_ANDROID_ARM64: Runtime = Runtime {
-    url: "https://github.com/AngelAuraMC/angelauramc-openjdk-build/releases/download/download/jre21-android-arm64.tar.xz",
+    url: "https://github.com/AngelAuraMC/angelauramc-openjdk-build/releases/download/download_jre21/jre21-android-arm64.tar.xz",
     sha256: "8d41ec401ee59f7722df60ed991f81ad146e130452804bfdd8a05d3436f7bbfe",
     size: 28_675_516,
 };
 pub const JRE21_ANDROID_X86: Runtime = Runtime {
-    url: "https://github.com/AngelAuraMC/angelauramc-openjdk-build/releases/download/download/jre21-android-x86.tar.xz",
+    url: "https://github.com/AngelAuraMC/angelauramc-openjdk-build/releases/download/download_jre21/jre21-android-x86.tar.xz",
     sha256: "9b8c7d10c5f751acb3b33506593da44ece52a0fd03e0b3c283ba08a7f285a40f",
     size: 28_689_112,
 };
 pub const JRE21_ANDROID_X86_64: Runtime = Runtime {
-    url: "https://github.com/AngelAuraMC/angelauramc-openjdk-build/releases/download/download/jre21-android-x86_64.tar.xz",
+    url: "https://github.com/AngelAuraMC/angelauramc-openjdk-build/releases/download/download_jre21/jre21-android-x86_64.tar.xz",
     sha256: "cb88723961f5f9ad63afa1f212eb199816c27cabfd7dc66567bde1d8fb69713b",
     size: 29_662_988,
 };
