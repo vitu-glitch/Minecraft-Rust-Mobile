@@ -228,13 +228,19 @@ impl Store {
             .map_err(|e| format!("Could not remove Java instance {id}: {e}"))
     }
 
-    pub(crate) fn game_dir(&self, instance: &JavaInstance) -> Result<PathBuf, String> {
+    /// The validated root folder for this Java instance.
+    pub(crate) fn instance_dir(&self, instance: &JavaInstance) -> Result<PathBuf, String> {
         validate_id(&instance.id)?;
         let expected = self.root.join(&instance.id);
         if instance.home != expected {
             return Err("The Java instance folder does not match its id.".into());
         }
-        Ok(expected.join("game"))
+        Ok(expected)
+    }
+
+    /// The instance's own game folder (saves, mods, options and configs).
+    pub(crate) fn game_dir(&self, instance: &JavaInstance) -> Result<PathBuf, String> {
+        Ok(self.instance_dir(instance)?.join("game"))
     }
 }
 
