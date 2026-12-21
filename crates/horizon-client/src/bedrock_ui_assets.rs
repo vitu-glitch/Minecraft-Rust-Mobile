@@ -205,12 +205,16 @@ pub fn fetch(root: &Path) -> Result<usize, String> {
                 }
                 let image_name = format!("{name}.png");
                 safe_asset_name(&image_name)?;
-                // Metadata files are tiny; fetch and validate the source then regenerate the sidecar.
-                let source_bytes = fetch_verified(&agent, repository, revision, source, size, sha1)?;
-                let meta = nineslice_mcmeta(&source_bytes, name)?;
+                // Cache the upstream source hash beside the converted sidecar. This lets
+                // subsequent launches skip even the tiny metadata network requests.
                 let target = directory.join(format!("{image_name}.mcmeta"));
-                if fs::read(&target).ok().as_deref() != Some(meta.as_slice()) {
+                let stamp = directory.join(format!("{image_name}.source-sha1"));
+                let current_stamp = fs::read_to_string(&stamp).ok();
+                if current_stamp.as_deref() != Some(sha1) || !target.is_file() {
+                    let source_bytes = fetch_verified(&agent, repository, revision, source, size, sha1)?;
+                    let meta = nineslice_mcmeta(&source_bytes, name)?;
                     write_atomically(&target, &meta)?;
+                    write_atomically(&stamp, sha1.as_bytes())?;
                     written += 1;
                 }
             }
