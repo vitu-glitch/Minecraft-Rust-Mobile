@@ -43,6 +43,8 @@ on-device acceptance check is the Java 25 version probe. It must be run on an AR
 device before the next milestone can be considered proven. The instance store is not yet exposed
 as a profile editor in the UI.
 
+The Android rendering/runtime integration research is tracked in [android-java-bridge.md](android-java-bridge.md), including the Amethyst/Pojav bridge findings and the required licensing gate.
+
 ## Architecture
 
 1. **Shared instance manager.** Each instance owns its game directory, saves, options, mods,
