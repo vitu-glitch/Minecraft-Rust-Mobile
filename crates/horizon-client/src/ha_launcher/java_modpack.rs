@@ -127,12 +127,17 @@ fn import_with_download(
                 return Err(format!("The pack would overwrite an existing file: {relative}"));
             }
             let step = completed;
+            let last_bucket = std::cell::Cell::new(u32::MAX);
             let update = |fraction: f32| {
                 let within = fraction.clamp(0.0, 1.0);
-                progress(
-                    &format!("Downloading {relative}"),
-                    (step as f32 + within) / total_steps as f32,
-                );
+                let bucket = (within * 20.0).floor() as u32;
+                if last_bucket.get() != bucket {
+                    last_bucket.set(bucket);
+                    progress(
+                        &format!("Downloading {relative}: {}%", bucket.saturating_mul(5).min(100)),
+                        (step as f32 + within) / total_steps as f32,
+                    );
+                }
             };
             let downloaded = download(&item.file, parent, &update)
                 .map_err(|e| format!("{relative}: {e}"))?;
