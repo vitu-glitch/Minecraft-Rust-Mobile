@@ -56,12 +56,12 @@ pub(crate) fn install_for_major(
     let home = runtime_home(&private_home(), major);
     // A valid marker with missing runtime files means the cache was damaged after installation.
     // Remove it so the installer cannot mistake the partial folder for a complete runtime.
-    if starling_account::java::installed(runtime, &home) && validate_home(&home).is_err() {
+    if starling_account::java::installed(runtime, &home) && validate_home(&home, major).is_err() {
         std::fs::remove_dir_all(&home)
             .map_err(|e| format!("Could not repair the Java {major} runtime cache: {e}"))?;
     }
     starling_account::java::install(runtime, &home, progress, cancelled)?;
-    validate_home(&home)?;
+    validate_home(&home, major)?;
     Ok(home)
 }
 
@@ -73,7 +73,7 @@ pub(crate) fn installed_for_major(major: u32) -> bool {
         return false;
     };
     let home = private_home().join(format!("java-runtime/jre{major}"));
-    starling_account::java::installed(runtime, &home) && validate_home(&home).is_ok()
+    starling_account::java::installed(runtime, &home) && validate_home(&home, major).is_ok()
 }
 
 /// Whether the Java 25 preparation runtime is cached.
@@ -81,19 +81,90 @@ pub(crate) fn installed() -> bool {
     installed_for_major(25)
 }
 
-fn validate_home(home: &Path) -> Result<(), String> {
-    for relative in ["release", "lib/libjli.so", "lib/modules"] {
-        let path = home.join(relative);
-        if !path.is_file() {
-            return Err(format!(
-                "The Java runtime is incomplete: {} is missing.",
-                path.display()
-            ));
-        }
+const JLI_CANDIDATES: &[&str] = &[
+    "lib/libjli.so",
+    "lib/jli/libjli.so",
+    "lib/arm/jli/libjli.so",
+    "lib/arm/libjli.so",
+    "lib/aarch64/jli/libjli.so",
+    "lib/aarch64/libjli.so",
+    "lib/amd64/jli/libjli.so",
+    "lib/amd64/libjli.so",
+    "lib/x86/jli/libjli.so",
+    "lib/x86/libjli.so",
+    "lib/x86_64/jli/libjli.so",
+    "lib/x86_64/libjli.so",
+    "jre/lib/arm/jli/libjli.so",
+    "jre/lib/aarch64/jli/libjli.so",
+    "jre/lib/amd64/jli/libjli.so",
+    "jre/lib/x86/jli/libjli.so",
+    "jre/lib/x86_64/jli/libjli.so",
+];
+
+const JVM_CANDIDATES: &[&str] = &[
+    "lib/server/libjvm.so",
+    "lib/client/libjvm.so",
+    "lib/arm/server/libjvm.so",
+    "lib/arm/client/libjvm.so",
+    "lib/aarch64/server/libjvm.so",
+    "lib/aarch64/client/libjvm.so",
+    "lib/amd64/server/libjvm.so",
+    "lib/amd64/client/libjvm.so",
+    "lib/x86/server/libjvm.so",
+    "lib/x86/client/libjvm.so",
+    "lib/x86_64/server/libjvm.so",
+    "lib/x86_64/client/libjvm.so",
+    "jre/lib/arm/server/libjvm.so",
+    "jre/lib/arm/client/libjvm.so",
+    "jre/lib/aarch64/server/libjvm.so",
+    "jre/lib/aarch64/client/libjvm.so",
+    "jre/lib/amd64/server/libjvm.so",
+    "jre/lib/amd64/client/libjvm.so",
+    "jre/lib/x86/server/libjvm.so",
+    "jre/lib/x86/client/libjvm.so",
+    "jre/lib/x86_64/server/libjvm.so",
+    "jre/lib/x86_64/client/libjvm.so",
+];
+
+const JAVA8_CLASSLIB_CANDIDATES: &[&str] = &[
+    "lib/rt.jar",
+    "jre/lib/rt.jar",
+    "lib/arm/rt.jar",
+    "lib/aarch64/rt.jar",
+    "lib/amd64/rt.jar",
+    "lib/x86/rt.jar",
+    "lib/x86_64/rt.jar",
+    "jre/lib/arm/rt.jar",
+    "jre/lib/aarch64/rt.jar",
+    "jre/lib/amd64/rt.jar",
+    "jre/lib/x86/rt.jar",
+    "jre/lib/x86_64/rt.jar",
+];
+
+fn contains_any_file(home: &Path, candidates: &[&str]) -> bool {
+    candidates.iter().any(|relative| home.join(relative).is_file())
+}
+
+fn validate_home(home: &Path, major: u32) -> Result<(), String> {
+    if !home.join("release").is_file() {
+        return Err("The Java runtime is incomplete: release metadata is missing.".into());
     }
-    let vm = ["lib/server/libjvm.so", "lib/client/libjvm.so"];
-    if !vm.iter().any(|relative| home.join(relative).is_file()) {
+    if !contains_any_file(home, JLI_CANDIDATES) {
+        return Err("The Java runtime has no supported libjli.so launcher.".into());
+    }
+    if !contains_any_file(home, JVM_CANDIDATES) {
         return Err("The Java runtime has no Android JVM library.".into());
+    }
+    let has_class_library = if major >= 9 {
+        home.join("lib/modules").is_file()
+    } else {
+        contains_any_file(home, JAVA8_CLASSLIB_CANDIDATES)
+    };
+    if !has_class_library {
+        return Err(format!(
+            "The Java {major} runtime has no {} class library.",
+            if major >= 9 { "modules" } else { "rt.jar" }
+        ));
     }
     Ok(())
 }
@@ -207,6 +278,44 @@ mod tests {
         assert_eq!(reported_major("not a Java version"), None);
     }
 
+    fn touch(root: &Path, relative: &str) {
+        let path = root.join(relative);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, b"test").unwrap();
+    }
+
+    #[test]
+    fn modern_runtime_requires_modules_and_accepts_the_standard_jli_layout() {
+        let root = std::env::temp_dir().join(format!(
+            "starling-java-runtime-modern-{}",
+            std::process::id()
+        ));
+        let _ = std::fs::remove_dir_all(&root);
+        touch(&root, "release");
+        touch(&root, "lib/libjli.so");
+        touch(&root, "lib/modules");
+        touch(&root, "lib/server/libjvm.so");
+        assert!(validate_home(&root, 21).is_ok());
+        assert!(validate_home(&root, 25).is_ok());
+        let _ = std::fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn java8_runtime_accepts_legacy_rt_jar_and_arch_specific_jli_layout() {
+        let root = std::env::temp_dir().join(format!(
+            "starling-java-runtime-java8-{}",
+            std::process::id()
+        ));
+        let _ = std::fs::remove_dir_all(&root);
+        touch(&root, "release");
+        touch(&root, "lib/arm/jli/libjli.so");
+        touch(&root, "jre/lib/arm/client/libjvm.so");
+        touch(&root, "jre/lib/rt.jar");
+        assert!(validate_home(&root, 8).is_ok());
+        assert!(validate_home(&root, 17).is_err());
+        let _ = std::fs::remove_dir_all(root);
+    }
+
     #[test]
     fn incomplete_runtime_is_rejected() {
         let root = std::env::temp_dir().join(format!(
@@ -215,7 +324,7 @@ mod tests {
         ));
         let _ = std::fs::remove_dir_all(&root);
         std::fs::create_dir_all(&root).unwrap();
-        assert!(validate_home(&root).is_err());
+        assert!(validate_home(&root, 25).is_err());
         let _ = std::fs::remove_dir_all(root);
     }
 }
