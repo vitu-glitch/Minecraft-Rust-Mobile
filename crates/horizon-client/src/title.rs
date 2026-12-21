@@ -511,6 +511,8 @@ pub(crate) struct Button {
     enabled: bool,
     id: u8,
     icon: Option<(&'static str, f32)>,
+    /// A small icon before the label, as in Bedrock's bottom-left profile button.
+    leading: Option<(&'static str, f32)>,
     /// `SpriteIconButton.TextAndIcon`: the icon at the right end, the text
     /// centred in the room left of it.
     trailing: Option<(&'static str, f32)>,
@@ -555,12 +557,15 @@ impl Button {
         } else {
             0.0
         };
+        let left = self
+            .leading
+            .map_or(self.x + 2.0 + room, |(_, size)| self.x + size + 4.0);
         crate::ui::scrolling_text_around_at(
             batch,
             atlas,
             &Text::literal(&self.label),
             self.x + (self.w / 2.0).floor(),
-            self.x + 2.0 + room,
+            left,
             right,
             self.y,
             self.y + self.height(),
