@@ -56,6 +56,7 @@ sneak, sprint and movement. The verified Mojang textures are installed under the
 - attack and use (including pressed states)
 - jump, sneak and sprint (including pressed states)
 - joystick frame and knob
+- pause, settings and inventory icons, plus controller/gamepad glyphs
 
 This keeps the existing multitouch, hold/toggle and movement logic intact. The visual editor and
 its saved control presets remain available; this pass changes the source textures, not the
