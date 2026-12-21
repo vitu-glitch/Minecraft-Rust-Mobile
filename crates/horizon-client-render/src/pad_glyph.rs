@@ -251,12 +251,93 @@ fn sprite(button: Button, style: GlyphStyle) -> Option<&'static str> {
     find(button, style).map(|art| art.sprite)
 }
 
-/// The sprite this atlas can draw for the glyph; none (the boot screen's atlas) means text.
-pub fn art(atlas: &HudAtlas, glyph: Glyph) -> Option<&'static str> {
-    glyph
-        .art()
-        .map(|art| art.sprite)
+/// Mojang Bedrock's own controller glyphs, when present in the verified mobile texture set.
+/// PlayStation uses PS5 artwork first and PS4 artwork as a fallback. Xbox and Nintendo use the
+/// generic layout; Nintendo letter mode is applied by `on_pad` before choosing the glyph.
+fn bedrock_sprite_names(glyph: Glyph) -> (Option<&'static str>, Option<&'static str>) {
+    let (family, button) = glyph.glyphs.on_pad(glyph.part);
+    let suffix = match button {
+        Button::South => "face_button_down",
+        Button::East => "face_button_right",
+        Button::West => "face_button_left",
+        Button::North => "face_button_up",
+        Button::DPadUp => "dpad_up",
+        Button::DPadDown => "dpad_down",
+        Button::DPadLeft => "dpad_left",
+        Button::DPadRight => "dpad_right",
+        Button::Select => "select_button",
+        Button::Start => "start_button",
+        Button::LeftBumper => return (Some("ui/gamepad_icon_left_bumper"), None),
+        Button::RightBumper => return (Some("ui/gamepad_icon_right_bumper"), None),
+        Button::LeftTrigger => return (Some("ui/gamepad_icon_left_trigger"), None),
+        Button::RightTrigger => return (Some("ui/gamepad_icon_right_trigger"), None),
+        Button::LeftStick | Button::RightStick => return (Some("ui/gamepad_icon_thumbstick"), None),
+    };
+    if family == GlyphStyle::PlayStation {
+        (
+            Some(match suffix {
+                "face_button_down" => "ui/ps5_face_button_down",
+                "face_button_right" => "ui/ps5_face_button_right",
+                "face_button_left" => "ui/ps5_face_button_left",
+                "face_button_up" => "ui/ps5_face_button_up",
+                "dpad_up" => "ui/ps5_dpad_up",
+                "dpad_down" => "ui/ps5_dpad_down",
+                "dpad_left" => "ui/ps5_dpad_left",
+                "dpad_right" => "ui/ps5_dpad_right",
+                "select_button" => "ui/ps5_select_button",
+                "start_button" => "ui/ps5_start_button",
+                _ => return (None, None),
+            }),
+            Some(match suffix {
+                "face_button_down" => "ui/ps4_face_button_down",
+                "face_button_right" => "ui/ps4_face_button_right",
+                "face_button_left" => "ui/ps4_face_button_left",
+                "face_button_up" => "ui/ps4_face_button_up",
+                "dpad_up" => "ui/ps4_dpad_up",
+                "dpad_down" => "ui/ps4_dpad_down",
+                "dpad_left" => "ui/ps4_dpad_left",
+                "dpad_right" => "ui/ps4_dpad_right",
+                "select_button" => "ui/ps4_select_button",
+                "start_button" => "ui/ps4_start_button",
+                _ => return (None, None),
+            }),
+        )
+    } else {
+        (
+            Some(match suffix {
+                "face_button_down" => "ui/generic_face_button_down",
+                "face_button_right" => "ui/generic_face_button_right",
+                "face_button_left" => "ui/generic_face_button_left",
+                "face_button_up" => "ui/generic_face_button_up",
+                "dpad_up" => "ui/generic_dpad_up",
+                "dpad_down" => "ui/generic_dpad_down",
+                "dpad_left" => "ui/generic_dpad_left",
+                "dpad_right" => "ui/generic_dpad_right",
+                "select_button" => "ui/generic_select_button",
+                "start_button" => "ui/generic_start_button",
+                _ => return (None, None),
+            }),
+            None,
+        )
+    }
+}
+
+fn bedrock_art(atlas: &HudAtlas, glyph: Glyph) -> Option<&'static str> {
+    let (primary, fallback) = bedrock_sprite_names(glyph);
+    primary
         .filter(|name| atlas.sprites.contains_key(*name))
+        .or_else(|| fallback.filter(|name| atlas.sprites.contains_key(*name)))
+}
+
+/// The sprite this atlas can draw for the glyph; none (the boot screen's atlas) means text.
+/// Mojang's Bedrock artwork takes priority when it is installed, with Horizon art as fallback.
+pub fn art(atlas: &HudAtlas, glyph: Glyph) -> Option<&'static str> {
+    bedrock_art(atlas, glyph).or_else(|| {
+        glyph
+            .art()
+            .map(|art| art.sprite)
+            .filter(|name| atlas.sprites.contains_key(*name))
+    })
 }
 
 /// How wide the art shows: half its texture (IHDR's width, in a PNG's first bytes) less its edge.
@@ -268,6 +349,11 @@ fn art_width(art: &Art) -> f32 {
 
 /// How wide the glyph shows, in GUI pixels.
 pub fn width(atlas: &HudAtlas, glyph: Glyph) -> f32 {
+    if let Some(name) = bedrock_art(atlas, glyph)
+        && let Some(sprite) = atlas.sprites.get(name)
+    {
+        return (sprite.w as f32 / 2.0 - 2.0 * MARGIN).max(4.0);
+    }
     match glyph.art().filter(|a| atlas.sprites.contains_key(a.sprite)) {
         Some(art) => art_width(art),
         None => HudBatch::text_width(atlas, glyph.label()).ceil() + 4.0,
@@ -379,6 +465,37 @@ mod tests {
                 ]
             })
             .collect()
+    }
+
+    #[test]
+    fn bedrock_art_maps_generic_and_playstation_controller_glyphs() {
+        let xbox = Glyphs {
+            family: GlyphStyle::Xbox,
+            letters: false,
+        };
+        assert_eq!(
+            bedrock_sprite_names(Glyph { part: Button::South, glyphs: xbox }).0,
+            Some("ui/generic_face_button_down")
+        );
+        assert_eq!(
+            bedrock_sprite_names(Glyph { part: Button::RightBumper, glyphs: xbox }).0,
+            Some("ui/gamepad_icon_right_bumper")
+        );
+        let playstation = Glyphs {
+            family: GlyphStyle::PlayStation,
+            letters: false,
+        };
+        let ps = bedrock_sprite_names(Glyph { part: Button::South, glyphs: playstation });
+        assert_eq!(ps.0, Some("ui/ps5_face_button_down"));
+        assert_eq!(ps.1, Some("ui/ps4_face_button_down"));
+        let nintendo_letters = Glyphs {
+            family: GlyphStyle::Nintendo,
+            letters: true,
+        };
+        assert_eq!(
+            bedrock_sprite_names(Glyph { part: Button::South, glyphs: nintendo_letters }).0,
+            Some("ui/generic_face_button_right")
+        );
     }
 
     #[test]
