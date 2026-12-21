@@ -113,6 +113,18 @@ const BEDROCK_HOTBAR_SLOTS: [&str; 9] = [
     "ui/hotbar_8",
 ];
 
+const BEDROCK_HOTBAR_DRAW_SLOTS: [&str; 9] = [
+    "hud/hotbar_0",
+    "hud/hotbar_1",
+    "hud/hotbar_2",
+    "hud/hotbar_3",
+    "hud/hotbar_4",
+    "hud/hotbar_5",
+    "hud/hotbar_6",
+    "hud/hotbar_7",
+    "hud/hotbar_8",
+];
+
 pub const WHITE: u32 = 0xFFFF_FFFF;
 
 /// The highest top, in GUI px, of the draws that sit on the view (`None` for none): where a row
@@ -284,20 +296,8 @@ pub fn hotbar_with_attack_side(
         24,
         23,
     ));
-    for (slot, tile) in BEDROCK_HOTBAR_SLOTS.iter().enumerate() {
-        const SLOT_NAMES: [&str; 9] = [
-            "hud/hotbar_0",
-            "hud/hotbar_1",
-            "hud/hotbar_2",
-            "hud/hotbar_3",
-            "hud/hotbar_4",
-            "hud/hotbar_5",
-            "hud/hotbar_6",
-            "hud/hotbar_7",
-            "hud/hotbar_8",
-        ];
-        let _ = tile;
-        out.push(sprite(SLOT_NAMES[slot], center - 90 + slot as i32 * 20, h - 22, 20, 22));
+    for (slot, tile) in BEDROCK_HOTBAR_DRAW_SLOTS.iter().enumerate() {
+        out.push(sprite(*tile, center - 90 + slot as i32 * 20, h - 22, 20, 22));
     }
     out.push(sprite(
         "hud/selected_hotbar_slot",
@@ -901,7 +901,7 @@ fn bedrock_hud_alias(sprite: &str) -> Option<&'static str> {
                         .is_some_and(|(_, path)| path.starts_with("mob_effect/"));
                 if let Some(slot) = hotbar_tile {
                     name.push_str(BEDROCK_HOTBAR_SLOTS[slot]);
-                } else if sprite_name == "hud/selected_hotbar_slot" {
+                } else if sprite_name == "hud/selected_hotbar_slot" && bedrock_hotbar {
                     name.push_str("ui/selected_hotbar_slot");
                 } else if let Some(alias) = bedrock_hud_alias(sprite_name)
                     .filter(|alias| atlas.sprites.contains_key(*alias))
@@ -1048,5 +1048,58 @@ fn opaque(color: u32) -> u32 {
         color | 0xFF00_0000
     } else {
         color
+    }
+}
+
+#[cfg(test)]
+mod bedrock_hud_tests {
+    use super::*;
+
+    #[test]
+    fn bedrock_hud_aliases_cover_health_food_armor_air_and_experience() {
+        for (sprite, alias) in [
+            ("hud/armor_full", "ui/armor_full"),
+            ("hud/armor_half", "ui/armor_half"),
+            ("hud/armor_empty", "ui/armor_empty"),
+            ("hud/heart/container", "ui/heart_background"),
+            ("hud/heart/full", "ui/heart"),
+            ("hud/heart/half", "ui/heart_half"),
+            ("hud/heart/poisoned_full", "ui/poison_heart"),
+            ("hud/heart/withered_full", "ui/wither_heart"),
+            ("hud/heart/frozen_full", "ui/freeze_heart"),
+            ("hud/food_empty", "ui/hunger_background"),
+            ("hud/food_full", "ui/hunger_full"),
+            ("hud/food_empty_hunger", "ui/hunger_effect_background"),
+            ("hud/air", "ui/bubbles_full"),
+            ("hud/air_empty", "ui/bubbles_empty"),
+            ("hud/experience_bar_background", "ui/experiencebarempty"),
+            ("hud/experience_bar_progress", "ui/experiencebarfull"),
+        ] {
+            assert_eq!(bedrock_hud_alias(sprite), Some(alias), "{sprite}");
+        }
+    }
+
+    #[test]
+    fn hotbar_layout_keeps_item_slots_and_emits_nine_bedrock_tiles() {
+        let inputs = HotbarInputs {
+            selected: 4,
+            right_handed: true,
+            offhand: false,
+            slots: [None; 9],
+            offhand_pop: 0.0,
+            attack: None,
+        };
+        let draws = hotbar(480, 270, &inputs);
+        for name in BEDROCK_HOTBAR_DRAW_SLOTS {
+            assert!(draws.iter().any(|draw| matches!(
+                draw,
+                GuiDraw::Sprite { sprite, w: 20, h: 22, .. } if sprite.as_ref() == name
+            )));
+        }
+        assert!(draws.iter().any(|draw| matches!(
+            draw,
+            GuiDraw::Sprite { sprite, w: 20, h: 22, .. }
+                if sprite.as_ref() == "hud/selected_hotbar_slot"
+        )));
     }
 }
