@@ -65,6 +65,15 @@ player's customized positions.
 ## Gamepad glyphs
 
 The Bedrock asset set also includes generic face-button and D-pad glyphs, controller/bumper/
+trigger/thumbstick icons, plus separate PS4 and PS5 face-button/D-pad artwork. The controller
+hint renderer now prefers these textures: generic glyphs for Xbox and Nintendo layouts, and PS5
+glyphs with PS4 fallback for PlayStation. Nintendo's configured A/B letter mapping is applied
+before choosing the glyph. If the Bedrock set has not been downloaded yet, the existing
+controller-family artwork and text fallback remain available.
+
+## Gamepad glyphs
+
+The Bedrock asset set also includes generic face-button and D-pad glyphs, controller/bumper/
 trigger/thumbstick icons, and separate PS4 and PS5 face-button/D-pad artwork. The controller
 hint renderer now prefers these Bedrock textures: generic glyphs for Xbox and Nintendo layouts,
 and PS5 glyphs with PS4 fallback for PlayStation. Nintendo's configured A/B letter mapping is
