@@ -4219,27 +4219,27 @@ mod classic_tests {
             }
             assert!(!buttons.iter().any(|button| button.id == 9));
 
-            if h >= 300.0 {
-                for (i, (id, icon)) in [
-                    (5, "friends/friends"),
-                    (6, "icon/language"),
-                    (7, "icon/accessibility"),
-                ]
-                .into_iter()
-                .enumerate()
-                {
-                    let button = buttons.iter().find(|button| button.id == id).unwrap();
-                    let expected_x = (w / 2.0).floor() - 34.0 + i as f32 * 24.0;
-                    let expected_y = top + total_h + 10.0;
-                    assert_eq!(
-                        (button.x, button.y, button.w, button.height(), button.icon),
-                        (expected_x, expected_y, 20.0, 20.0, Some((icon, 15.0)))
-                    );
-                }
-                let quit = buttons.iter().find(|button| button.id == 2).unwrap();
-                assert_eq!(quit.y, top + total_h + 38.0);
+            for (i, (id, icon)) in [
+                (5, "friends/friends"),
+                (6, "icon/language"),
+                (7, "icon/accessibility"),
+            ]
+            .into_iter()
+            .enumerate()
+            {
+                let button = buttons.iter().find(|button| button.id == id).unwrap();
+                let expected_x = (w / 2.0).floor() - 34.0 + i as f32 * 24.0;
+                let expected_y = top + total_h + 10.0;
+                assert_eq!(
+                    (button.x, button.y, button.w, button.height(), button.icon),
+                    (expected_x, expected_y, 20.0, 20.0, Some((icon, 15.0)))
+                );
+            }
+            let quit_y = top + total_h + 38.0;
+            if quit_y + 20.0 <= h {
+                assert_eq!(buttons.iter().find(|button| button.id == 2).unwrap().y, quit_y);
             } else {
-                assert!(!buttons.iter().any(|button| matches!(button.id, 2 | 5 | 6 | 7)));
+                assert!(!buttons.iter().any(|button| button.id == 2));
             }
         }
     }
