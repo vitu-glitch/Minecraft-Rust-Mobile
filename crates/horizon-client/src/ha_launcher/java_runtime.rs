@@ -175,6 +175,66 @@ pub(crate) fn command() -> Result<Command, String> {
     command_for_major(25)
 }
 
+fn library_search_paths(home: &Path, native_library: &Path) -> Vec<PathBuf> {
+    let relative = [
+        "lib",
+        "lib/server",
+        "lib/client",
+        "lib/jli",
+        "lib/arm",
+        "lib/aarch64",
+        "lib/arm64",
+        "lib/amd64",
+        "lib/x86",
+        "lib/x86_64",
+        "lib/arm/server",
+        "lib/arm/client",
+        "lib/aarch64/server",
+        "lib/aarch64/client",
+        "lib/arm64/server",
+        "lib/arm64/client",
+        "lib/amd64/server",
+        "lib/amd64/client",
+        "lib/x86/server",
+        "lib/x86/client",
+        "lib/x86_64/server",
+        "lib/x86_64/client",
+        "jre/lib",
+        "jre/lib/server",
+        "jre/lib/client",
+        "jre/lib/jli",
+        "jre/lib/arm",
+        "jre/lib/aarch64",
+        "jre/lib/arm64",
+        "jre/lib/amd64",
+        "jre/lib/x86",
+        "jre/lib/x86_64",
+        "jre/lib/arm/server",
+        "jre/lib/arm/client",
+        "jre/lib/aarch64/server",
+        "jre/lib/aarch64/client",
+        "jre/lib/arm64/server",
+        "jre/lib/arm64/client",
+        "jre/lib/amd64/server",
+        "jre/lib/amd64/client",
+        "jre/lib/x86/server",
+        "jre/lib/x86/client",
+        "jre/lib/x86_64/server",
+        "jre/lib/x86_64/client",
+    ];
+    let mut paths = Vec::with_capacity(relative.len() + 1);
+    for item in relative {
+        let path = home.join(item);
+        if path.is_dir() && !paths.contains(&path) {
+            paths.push(path);
+        }
+    }
+    if !paths.iter().any(|path| path == native_library) {
+        paths.push(native_library.to_path_buf());
+    }
+    paths
+}
+
 pub(crate) fn command_for_major(major: u32) -> Result<Command, String> {
     let home = home_for_major(major)?;
     if !installed_for_major(major) {
@@ -191,14 +251,14 @@ pub(crate) fn command_for_major(major: u32) -> Result<Command, String> {
     let temp = private_home().join("java-runtime/tmp");
     std::fs::create_dir_all(&temp)
         .map_err(|e| format!("Could not create Java's temporary folder: {e}"))?;
+    let search_paths = library_search_paths(&home, &library);
+    let ld_library_path = std::env::join_paths(&search_paths)
+        .map_err(|e| format!("Could not build Java's native library search path: {e}"))?;
     let mut command = Command::new(launcher);
     command
         .env("STARLING_JAVA_HOME", &home)
         .env("JAVA_HOME", &home)
-        .env(
-            "LD_LIBRARY_PATH",
-            format!("{}:{}", home.join("lib").display(), library.display()),
-        )
+        .env("LD_LIBRARY_PATH", ld_library_path)
         .env("TMPDIR", temp)
         .env_remove("JAVA_TOOL_OPTIONS")
         .env_remove("_JAVA_OPTIONS")
