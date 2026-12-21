@@ -110,6 +110,8 @@ pub struct Config {
     #[serde(default)]
     pub ui_scale_percent: u32,
     #[serde(default)]
+    pub low_end_mode: bool,
+    #[serde(default)]
     pub super_perf_mode: bool,
     #[serde(default)]
     pub battery_perf_mode: bool,
@@ -196,6 +198,79 @@ impl Orientation {
         }
     }
 }
+const LOW_END_BACKUP_DIR: &str = ".starling-low-end-backup";
+const LOW_END_SETTINGS_FILES: [&str; 2] = ["options.txt", "horizon-graphics.txt"];
+
+/// Keep the player's exact graphics choices so Low-End Mode can be undone without
+/// guessing which options they had before enabling it.
+fn backup_low_end_settings(game: &Path) -> Result<(), String> {
+    std::fs::create_dir_all(game).map_err(|e| format!("Could not open game settings folder: {e}"))?;
+    let backup = game.join(LOW_END_BACKUP_DIR);
+    if backup.join("ready").is_file() {
+        return Ok(());
+    }
+    if backup.exists() {
+        std::fs::remove_dir_all(&backup)
+            .map_err(|e| format!("Could not repair old Low-End Mode backup: {e}"))?;
+    }
+    std::fs::create_dir(&backup)
+        .map_err(|e| format!("Could not create Low-End Mode backup: {e}"))?;
+    for name in LOW_END_SETTINGS_FILES {
+        let source = game.join(name);
+        match std::fs::read(&source) {
+            Ok(bytes) => std::fs::write(backup.join(name), bytes)
+                .map_err(|e| format!("Could not back up {name}: {e}"))?,
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+                std::fs::write(backup.join(format!("{name}.missing")), [])
+                    .map_err(|e| format!("Could not record missing {name}: {e}"))?;
+            }
+            Err(error) => {
+                let _ = std::fs::remove_dir_all(&backup);
+                return Err(format!("Could not read {name} before changing graphics: {error}"));
+            }
+        }
+    }
+    std::fs::write(backup.join("ready"), b"1")
+        .map_err(|e| format!("Could not finish Low-End Mode backup: {e}"))?;
+    Ok(())
+}
+
+/// Restore both files atomically enough to avoid leaving a truncated options file on interruption.
+/// A missing-file marker removes files that did not exist before the mode was enabled.
+fn restore_low_end_settings(game: &Path) -> Result<(), String> {
+    let backup = game.join(LOW_END_BACKUP_DIR);
+    if !backup.exists() {
+        return Ok(());
+    }
+    if !backup.join("ready").is_file() {
+        return Err("The Low-End Mode backup is incomplete; keeping it for recovery.".into());
+    }
+    for name in LOW_END_SETTINGS_FILES {
+        let target = game.join(name);
+        let saved = backup.join(name);
+        if saved.is_file() {
+            let bytes = std::fs::read(&saved)
+                .map_err(|e| format!("Could not read the saved {name}: {e}"))?;
+            let temporary = game.join(format!(".{name}.low-end-restore.part"));
+            std::fs::write(&temporary, bytes)
+                .map_err(|e| format!("Could not restore {name}: {e}"))?;
+            std::fs::rename(&temporary, &target)
+                .map_err(|e| format!("Could not finish restoring {name}: {e}"))?;
+        } else if backup.join(format!("{name}.missing")).is_file() {
+            match std::fs::remove_file(&target) {
+                Ok(()) => {}
+                Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+                Err(error) => return Err(format!("Could not restore the original {name} state: {error}")),
+            }
+        } else {
+            return Err(format!("The Low-End Mode backup is missing {name}; keeping it for recovery."));
+        }
+    }
+    std::fs::remove_dir_all(&backup)
+        .map_err(|e| format!("Settings restored, but the backup folder could not be removed: {e}"))?;
+    Ok(())
+}
+
 impl Config {
     pub fn game_settings(&self, home: &Path) -> crate::ha_launcher::client::settings::Settings {
         crate::ha_launcher::client::settings::Settings::load(
@@ -257,6 +332,7 @@ impl Config {
         crate::ha_launcher::client::ui_theme::set_active_theme(config.theme.resolve());
         crate::ha_launcher::client::ui_theme::motion::set_reduced_motion(
             config.disable_launcher_animations
+                || config.low_end_mode
                 || config.super_perf_mode
                 || config.battery_perf_mode,
         );
@@ -339,6 +415,42 @@ impl Config {
         };
         settings.save(&options_path);
     }
+    /// Enable or undo the reversible low-end profile. Existing options and Horizon graphics
+    /// settings are backed up per instance; disabling the mode restores them exactly.
+    pub fn set_low_end_mode(&mut self, enabled: bool, home: &Path) -> Result<(), String> {
+        let game = self.game_home(home);
+        if enabled == self.low_end_mode {
+            return Ok(());
+        }
+        if enabled {
+            backup_low_end_settings(&game)?;
+            let previous = (self.super_perf_mode, self.battery_perf_mode, self.max_fps_mode);
+            self.low_end_mode = true;
+            self.super_perf_mode = false;
+            self.battery_perf_mode = false;
+            self.max_fps_mode = false;
+            if let Err(error) = self.save(home) {
+                self.low_end_mode = false;
+                self.super_perf_mode = previous.0;
+                self.battery_perf_mode = previous.1;
+                self.max_fps_mode = previous.2;
+                let _ = restore_low_end_settings(&game);
+                return Err(error);
+            }
+            self.apply_experimental_to_game(home);
+        } else {
+            restore_low_end_settings(&game)?;
+            self.low_end_mode = false;
+            self.save(home)?;
+            self.apply_experimental_to_game(home);
+        }
+        crate::ha_launcher::client::ui_theme::motion::set_reduced_motion(
+            self.disable_launcher_animations || self.low_end_mode
+                || self.super_perf_mode || self.battery_perf_mode,
+        );
+        Ok(())
+    }
+
     pub fn apply_experimental_to_game(&self, home: &Path) {
         crate::ha_launcher::client::android_runtime::set_experimental_leaf_culling(
             self.experimental_leaf_culling,
@@ -356,7 +468,45 @@ impl Config {
             settings.view_bobbing = false;
             settings.menu_blur = 0;
         }
-        if self.super_perf_mode {
+        if self.low_end_mode {
+            use crate::ha_launcher::client::graphics::{FarDetail, LeafCullingMode, Preset};
+            // The normal Performance preset enables its safe culling and block-entity caches.
+            // Override its distances and visuals for phones that struggle with even 6 chunks.
+            crate::ha_launcher::client::graphics::apply_preset(Preset::Performance, &mut settings);
+            settings.render_distance = 4;
+            settings.simulation_distance = 5;
+            settings.max_fps = 30;
+            settings.vsync = true;
+            settings.clouds = "false".into();
+            settings.cloud_range = 1;
+            settings.particles = 2;
+            settings.entity_distance = 0.5;
+            settings.entity_shadows = false;
+            settings.smooth_lighting = false;
+            settings.biome_blend = 0;
+            settings.mipmap_levels = 0;
+            settings.weather_radius = 1;
+            settings.cutout_leaves = false;
+            settings.graphics_preset = "fast".into();
+            settings.menu_blur = 0;
+            settings.chunk_fade = 0.0;
+            settings.horizon.resolution_scale = 100;
+            settings.horizon.dynamic_resolution = false;
+            settings.horizon.target_fps = 30;
+            settings.horizon.animated_textures = false;
+            settings.horizon.shader_pack.clear();
+            settings.horizon.taa = false;
+            settings.horizon.fxaa = false;
+            settings.horizon.hdr = crate::ha_launcher::client::graphics::HdrMode::Off;
+            settings.horizon.lod_distance = 0;
+            settings.horizon.far_detail = FarDetail::Mobile;
+            settings.horizon.leaf_culling = LeafCullingMode::Hidden;
+            settings.horizon.cave_culling = true;
+            // Smaller upload bursts reduce frame spikes on weak GPUs. Keep worker
+            // count automatic so the render thread is not starved by chunk generation.
+            settings.horizon.upload_budget_kib = 1024;
+            settings.horizon.workers = 0;
+        } else if self.super_perf_mode {
             settings.render_distance = settings.render_distance.min(8);
             settings.simulation_distance = settings.simulation_distance.min(6);
             settings.menu_blur = 0;
@@ -377,7 +527,7 @@ impl Config {
             settings.max_fps = 260;
             settings.vsync = false;
         }
-        if self.fast_chunk_upload {
+        if self.fast_chunk_upload && !self.low_end_mode {
             settings.horizon.upload_budget_kib = settings.horizon.upload_budget_kib.max(4096);
         }
         settings.horizon.cave_culling = true;
@@ -385,10 +535,10 @@ impl Config {
         // Starling's game reads the rest from its graphics settings (horizon-graphics.txt): the
         // workers' ceiling as their number, and the leaf culling as its Hidden mode, leaving a
         // mode the player chose in Video Settings as it is.
-        if self.worker_limit > 0 {
+        if self.worker_limit > 0 && !self.low_end_mode {
             settings.horizon.workers = self.worker_limit;
         }
-        {
+        if !self.low_end_mode {
             use crate::ha_launcher::client::graphics::LeafCullingMode;
             match (
                 self.experimental_leaf_culling,
