@@ -49,6 +49,7 @@ pub(super) struct Launcher {
     pub(super) anim: pages::AnimState,
     pub(super) control_editor: Option<crate::ha_launcher::client::touch::TouchControls>,
     worker: Option<mpsc::Receiver<std::result::Result<(), String>>>,
+    java_runtime_worker: Option<mpsc::Receiver<std::result::Result<String, String>>>,
     error: Option<String>,
     catalog: Catalog,
     targets: Vec<([f32; 4], pages::Action)>,
@@ -199,6 +200,7 @@ impl Launcher {
             anim: Default::default(),
             control_editor: None,
             worker: None,
+            java_runtime_worker: None,
             error: None,
             catalog,
             targets: vec![],
@@ -644,6 +646,20 @@ impl ApplicationHandler for Launcher {
                 } else {
                     self.fail(error);
                 }
+            }
+        }
+        if let Some(result) = self
+            .java_runtime_worker
+            .as_ref()
+            .and_then(|worker| worker.try_recv().ok())
+        {
+            self.java_runtime_worker = None;
+            self.catalog.status = match result {
+                Ok(version) => format!("Java 25 runtime is ready: {version}"),
+                Err(error) => format!("Java runtime test failed: {error}"),
+            };
+            if let Some(window) = &self.window {
+                window.request_redraw();
             }
         }
         if let Some(tc) = &mut self.control_editor
