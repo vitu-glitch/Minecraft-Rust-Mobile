@@ -354,8 +354,13 @@ fn stage(request: Request, mut input: std::fs::File, name: String) -> Result<()>
                 .write(true)
                 .create_new(true)
                 .open(&staged)?;
+            let last_megabyte = std::cell::Cell::new(u64::MAX);
             content_files::copy_bounded(&mut input, &mut output, |bytes| {
-                notice(format!("Copying {name}: {} KiB", bytes / 1024), false);
+                let megabyte = bytes / (1 << 20);
+                if last_megabyte.get() != megabyte {
+                    last_megabyte.set(megabyte);
+                    notice(format!("Copying {name}: {megabyte} MiB"), false);
+                }
                 !CANCEL.load(Ordering::Relaxed)
             })?;
             output.sync_all()?;
