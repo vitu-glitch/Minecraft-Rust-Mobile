@@ -238,3 +238,53 @@ pub fn fetch_cancellable(
         })?;
     save_cancellable(file, response.into_reader(), folder, progress, cancelled)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use sha2::Digest;
+    use std::cell::Cell;
+    use std::io::Cursor;
+
+    fn scratch() -> PathBuf {
+        let path = std::env::temp_dir().join(format!(
+            "starling-download-cancel-{}",
+            std::process::id()
+        ));
+        let _ = fs::remove_dir_all(&path);
+        fs::create_dir_all(&path).unwrap();
+        path
+    }
+
+    #[test]
+    fn cancellation_removes_partial_file_and_never_installs_it() {
+        let folder = scratch();
+        let bytes = vec![b'x'; 128 * 1024];
+        let checksum = format!("{:x}", Sha256::digest(&bytes));
+        let file = FileRef {
+            url: "https://cdn.modrinth.com/data/test/test.jar".into(),
+            name: "test.jar".into(),
+            size: bytes.len() as u64,
+            sha512: None,
+            sha256: Some(checksum),
+            sha1: None,
+            primary: true,
+        };
+        let cancel = Cell::new(false);
+        let result = save_cancellable(
+            &file,
+            Cursor::new(bytes),
+            &folder,
+            &|fraction| {
+                if fraction > 0.0 {
+                    cancel.set(true);
+                }
+            },
+            &|| cancel.get(),
+        );
+        assert!(result.unwrap_err().contains("cancelled"));
+        assert!(!folder.join("test.jar").exists());
+        assert!(!folder.join(".test.jar.part").exists());
+        let _ = fs::remove_dir_all(folder);
+    }
+}
