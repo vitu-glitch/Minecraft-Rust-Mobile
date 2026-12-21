@@ -332,20 +332,27 @@ BlueMap is licensed under the MIT license:
 > LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 > OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 > THE SOFTWARE.
-## OpenJDK for Android (fetched on the phone, not shipped)
+## OpenJDK for Android (downloaded on demand, not bundled)
 
-To prepare the game files on a phone, Starling downloads OpenJDK 25 built for Android.
-ARM64 and x86_64 use OpenJDK 25.0.5 from
-AngelAuraMC ([angelauramc-openjdk-build](https://github.com/AngelAuraMC/angelauramc-openjdk-build),
-release `download_jre25`). ARM32 uses OpenJDK 25.0.4 from
+Starling downloads Android OpenJDK runtimes only when a feature needs them. The preparation
+step uses Java 25. The planned Java Edition mode supports separate Java 8, 17, 21 and 25
+runtimes so older Minecraft releases and current releases do not have to share one JVM.
+
+OpenJDK 8, 17 and 21 archives are from
+[AngelAuraMC/angelauramc-openjdk-build](https://github.com/AngelAuraMC/angelauramc-openjdk-build),
+release `download`. OpenJDK 25 ARM64 and x86_64 use its `download_jre25` release.
+ARM32 Java 25 uses OpenJDK 25.0.4 from
 [EclipseJRE](https://github.com/SouhardyaMaybe/EclipseJRE/releases/tag/jres-v1.0.0),
-release `jres-v1.0.0`, archive `jre25-arm-20261009-release.tar.xz`.
-Each archive is checked against the SHA-256 in `crates/starling-account/src/java.rs`;
-Starling runs it for preparation and deletes it after. OpenJDK is licensed under the GNU General Public
-License version 2 with the Classpath Exception; its sources are at
-[openjdk/jdk](https://github.com/openjdk/jdk), with build scripts and patches in the
-respective publisher's repository. Only the published runtimes are executed;
-no JDK source is copied into Starling. Starling's launcher for it
+archive `jre25-arm-20261009-release.tar.xz`; the publisher's ARM32 build returned incorrect
+floating-point results in on-device tests. Each archive is pinned by SHA-256 and size in
+`crates/starling-account/src/java.rs`, downloaded for the matching Android ABI only, and
+unpacked into app-private storage. Preparation and Java Edition mode share these cached files;
+they are not part of the APK.
+
+OpenJDK is licensed under the GNU General Public License version 2 with the Classpath Exception.
+Sources are at [openjdk/jdk](https://github.com/openjdk/jdk), with build scripts and patches in
+the respective publisher's repository. Only the published runtimes are executed; no JDK source
+is copied into Starling. Starling's launcher for these runtimes
 (`packaging/android/native/java_launcher.c`) is MIT.
 
 ## Bedrock's touch buttons (fetched on the phone, not shipped)
