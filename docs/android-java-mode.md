@@ -1,0 +1,70 @@
+# Android Java mode
+
+## Goal
+
+Add an optional Java Edition runtime to the Android launcher so a player can create isolated
+Minecraft instances and run the original Java client with Fabric, Quilt, Forge or NeoForge.
+Keep Starling's native Rust game available as a separate mode. Do not describe Starling-native
+`.hmod` or `.hnmod` packages as Java mod compatibility.
+
+## Current baseline
+
+The Android app currently starts Starling's Rust game. Its launcher already has profiles,
+content catalogs and native mod support. The desktop launcher contains reusable Java-side
+building blocks:
+
+- `launcher/src/instances.rs`: Java instance metadata and per-instance memory settings.
+- `launcher/src/java_launch.rs`: version JSON resolution, classpath and JVM argument building.
+- `launcher/src/loaders.rs`: Fabric, Quilt, Forge and NeoForge installation.
+- `launcher/src/instances_mrpack.rs` and `launcher/src/modpacks.rs`: Java modpack import and
+  profile handling.
+
+Those modules are not currently wired into the Android launch path. The Android C launcher in
+`packaging/android/native/java_launcher.c` is used by the preparation flow; its existence alone
+does not mean the Android app can launch Minecraft Java as a game.
+
+## Architecture
+
+1. **Shared instance manager.** Each instance owns its game directory, saves, options, mods,
+   config and loader profile. Keep downloads and shared libraries in a versioned cache so two
+   instances can reuse identical files without duplicating them.
+2. **Optional Java runtime.** Download a compatible Android runtime only when Java mode is
+   selected. Verify the archive and files, extract into app-private storage, and retain it for
+   later launches. Never bundle a large JDK in every APK.
+3. **Android launch adapter.** Reuse the desktop version/loader resolution where possible, but
+   provide Android-specific JVM arguments, native libraries, input/window integration, graphics
+   backend and process lifecycle. A desktop `java_launch` command cannot simply be run unchanged
+   on Android.
+4. **Loader and pack installer.** Install the Minecraft version first, then the selected loader.
+   Import Modrinth `.mrpack` files by resolving dependencies and downloading each file with
+   size/hash verification. Keep CurseForge imports separate until their download/API requirements
+   are implemented.
+5. **Memory-aware operation.** Set a conservative default heap based on Android memory class,
+   leave headroom for the OS and graphics driver, and let the player change the limit. Avoid
+   unpacking duplicate libraries, keep download/extraction work off the UI thread, and expose
+   progress plus clear failure messages.
+
+## Milestones
+
+- [ ] **JVM proof on Android:** launch a small Java test program from the app-private runtime on
+  a real ARM64 device; verify stdout, exit status and native library loading.
+- [ ] **Vanilla proof:** install one supported Minecraft Java version and launch its title screen
+  on Android with touch controls and a working graphics path.
+- [ ] **Fabric proof:** install Fabric for that version and load one known, lightweight Java mod.
+- [ ] **Forge / NeoForge:** add and test their installer processors and runtime requirements
+  separately; do not claim compatibility until tested.
+- [ ] **Modrinth packs:** import a small `.mrpack`, resolve dependencies, isolate its mods/configs
+  and launch it.
+- [ ] **Performance:** measure cold start, RAM, storage and FPS on low-memory and mid-range phones;
+  add optional runtime downloads and cache cleanup based on those measurements.
+
+## Compatibility boundary
+
+A Java mod is executable code. Copying a `.jar` into a folder or listing it in the UI does not
+make it work. A pack can contain mods requiring different loaders, native libraries, mixins,
+graphics hooks or versions. Report unsupported files and loader conflicts before launch instead
+of silently skipping them.
+
+The first acceptance target is deliberately small: one vanilla Java version on ARM64, then one
+Fabric mod, then a small Modrinth pack. Broad Forge/NeoForge compatibility comes after those
+proofs, not before.
