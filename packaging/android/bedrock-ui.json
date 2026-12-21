@@ -9,931 +9,931 @@
   "files": [
     {
       "name": "absorption_heart_half.png",
-      "source": "ui/absorption_heart_half.png",
+      "source": "resource_pack/textures/ui/absorption_heart_half.png",
       "sha1": "d08c6ef1701c6145a22185a0a441d59623588d9b",
       "size": 130,
       "kind": "png"
     },
     {
       "name": "absorption_heart.png",
-      "source": "ui/absorption_heart.png",
+      "source": "resource_pack/textures/ui/absorption_heart.png",
       "sha1": "17ec4f1fbdb0f17198ad03e82fed4710a670035c",
       "size": 146,
       "kind": "png"
     },
     {
       "name": "armor_empty.png",
-      "source": "ui/armor_empty.png",
+      "source": "resource_pack/textures/ui/armor_empty.png",
       "sha1": "db2c7db97434f8c6902942f1768da0c4486b9e3d",
       "size": 120,
       "kind": "png"
     },
     {
       "name": "armor_full.png",
-      "source": "ui/armor_full.png",
+      "source": "resource_pack/textures/ui/armor_full.png",
       "sha1": "7c7b0411c1dd42504a9e859d1897757b9e0744df",
       "size": 151,
       "kind": "png"
     },
     {
       "name": "armor_half.png",
-      "source": "ui/armor_half.png",
+      "source": "resource_pack/textures/ui/armor_half.png",
       "sha1": "d09a70459b404538c3bfbcde75435fe7a026466d",
       "size": 157,
       "kind": "png"
     },
     {
       "name": "attack_pressed.png",
-      "source": "ui/attack_pressed.png",
+      "source": "resource_pack/textures/ui/attack_pressed.png",
       "sha1": "6e0b72f47dc819ee3e34735d4f9f10519a0acd5d",
       "size": 696,
       "kind": "png"
     },
     {
       "name": "attack.png",
-      "source": "ui/attack.png",
+      "source": "resource_pack/textures/ui/attack.png",
       "sha1": "851e5e076366e6f328fc452d94269fcd39b14b76",
       "size": 696,
       "kind": "png"
     },
     {
       "name": "background_image",
-      "source": "ui/background_image.json",
+      "source": "resource_pack/textures/ui/background_image.json",
       "sha1": "aeb1c1d9a3b772736c4c7e92f4279bde19b2d82a",
       "size": 62,
       "kind": "nine_slice"
     },
     {
       "name": "background_image.png",
-      "source": "ui/background_image.png",
+      "source": "resource_pack/textures/ui/background_image.png",
       "sha1": "9f256ed23609c6046f06665e3eeaf8a577d4147f",
       "size": 183,
       "kind": "png"
     },
     {
       "name": "background.png",
-      "source": "ui/background.png",
+      "source": "resource_pack/textures/ui/background.png",
       "sha1": "f8219b9dce2125d0056558f83c51e51268f756ed",
       "size": 286,
       "kind": "png"
     },
     {
       "name": "bubble_pop.png",
-      "source": "ui/bubble_pop.png",
+      "source": "resource_pack/textures/ui/bubble_pop.png",
       "sha1": "19aef0686b8527a8b1ddd0233b8bf7f80b187101",
       "size": 112,
       "kind": "png"
     },
     {
       "name": "bubble.png",
-      "source": "ui/bubble.png",
+      "source": "resource_pack/textures/ui/bubble.png",
       "sha1": "067c2c36b9434058b7f9d924215c8ece9e95559f",
       "size": 146,
       "kind": "png"
     },
     {
       "name": "bubbles_empty.png",
-      "source": "ui/bubbles_empty.png",
+      "source": "resource_pack/textures/ui/bubbles_empty.png",
       "sha1": "673a93cf0035fea3306405eabbf75d56c2317bc0",
       "size": 241,
       "kind": "png"
     },
     {
       "name": "bubbles_full.png",
-      "source": "ui/bubbles_full.png",
+      "source": "resource_pack/textures/ui/bubbles_full.png",
       "sha1": "4ee91379421a7bc7115c10070183116269898e86",
       "size": 249,
       "kind": "png"
     },
     {
       "name": "button_border_dark",
-      "source": "ui/button_border_dark.json",
+      "source": "resource_pack/textures/ui/button_border_dark.json",
       "sha1": "fabb2351d71267be8bb59935cf75e1f1e6f344cb",
       "size": 60,
       "kind": "nine_slice"
     },
     {
       "name": "button_border_dark.png",
-      "source": "ui/button_border_dark.png",
+      "source": "resource_pack/textures/ui/button_border_dark.png",
       "sha1": "e736a379ce16f0e8c16d658f034e1767fb1d0c01",
       "size": 1439,
       "kind": "png"
     },
     {
       "name": "button_border_light",
-      "source": "ui/button_border_light.json",
+      "source": "resource_pack/textures/ui/button_border_light.json",
       "sha1": "fabb2351d71267be8bb59935cf75e1f1e6f344cb",
       "size": 60,
       "kind": "nine_slice"
     },
     {
       "name": "button_border_light.png",
-      "source": "ui/button_border_light.png",
+      "source": "resource_pack/textures/ui/button_border_light.png",
       "sha1": "2217271195d313cd97442a1669266c763e0aff95",
       "size": 1445,
       "kind": "png"
     },
     {
       "name": "button_borderless_light",
-      "source": "ui/button_borderless_light.json",
+      "source": "resource_pack/textures/ui/button_borderless_light.json",
       "sha1": "fabb2351d71267be8bb59935cf75e1f1e6f344cb",
       "size": 60,
       "kind": "nine_slice"
     },
     {
       "name": "button_borderless_light.png",
-      "source": "ui/button_borderless_light.png",
+      "source": "resource_pack/textures/ui/button_borderless_light.png",
       "sha1": "e407be537858e72f7e0969a91ad698f93f30a94c",
       "size": 131,
       "kind": "png"
     },
     {
       "name": "button_borderless_lighthover",
-      "source": "ui/button_borderless_lighthover.json",
+      "source": "resource_pack/textures/ui/button_borderless_lighthover.json",
       "sha1": "fabb2351d71267be8bb59935cf75e1f1e6f344cb",
       "size": 60,
       "kind": "nine_slice"
     },
     {
       "name": "button_borderless_lighthover.png",
-      "source": "ui/button_borderless_lighthover.png",
+      "source": "resource_pack/textures/ui/button_borderless_lighthover.png",
       "sha1": "c3bf986ec7b1524c605b462a57c2e4dd998fd029",
       "size": 85,
       "kind": "png"
     },
     {
       "name": "button_borderless_lightpressed",
-      "source": "ui/button_borderless_lightpressed.json",
+      "source": "resource_pack/textures/ui/button_borderless_lightpressed.json",
       "sha1": "fabb2351d71267be8bb59935cf75e1f1e6f344cb",
       "size": 60,
       "kind": "nine_slice"
     },
     {
       "name": "button_borderless_lightpressed.png",
-      "source": "ui/button_borderless_lightpressed.png",
+      "source": "resource_pack/textures/ui/button_borderless_lightpressed.png",
       "sha1": "37356e9210d111d0f93b4a51c37cc8f5bea3c808",
       "size": 84,
       "kind": "png"
     },
     {
       "name": "button_borderless_lightpressednohover",
-      "source": "ui/button_borderless_lightpressednohover.json",
+      "source": "resource_pack/textures/ui/button_borderless_lightpressednohover.json",
       "sha1": "fabb2351d71267be8bb59935cf75e1f1e6f344cb",
       "size": 60,
       "kind": "nine_slice"
     },
     {
       "name": "button_borderless_lightpressednohover.png",
-      "source": "ui/button_borderless_lightpressednohover.png",
+      "source": "resource_pack/textures/ui/button_borderless_lightpressednohover.png",
       "sha1": "4b73b47c9362bbc5fb08fc1a88af729741c042b3",
       "size": 155,
       "kind": "png"
     },
     {
       "name": "classic-button",
-      "source": "ui/classic-button.json",
+      "source": "resource_pack/textures/ui/classic-button.json",
       "sha1": "8c6a11de0662f5494068d53269edca09a8758cbc",
       "size": 60,
       "kind": "nine_slice"
     },
     {
       "name": "classic-button.png",
-      "source": "ui/classic-button.png",
+      "source": "resource_pack/textures/ui/classic-button.png",
       "sha1": "7544e6709defbbabd101d456aaa7c3949e963751",
       "size": 115,
       "kind": "png"
     },
     {
       "name": "dressing_room_banner",
-      "source": "ui/dressing_room_banner.json",
+      "source": "resource_pack/textures/ui/dressing_room_banner.json",
       "sha1": "8c165d156edefea134f2b5ce9b7115eb47f392e4",
       "size": 60,
       "kind": "nine_slice"
     },
     {
       "name": "dressing_room_banner.png",
-      "source": "ui/dressing_room_banner.png",
+      "source": "resource_pack/textures/ui/dressing_room_banner.png",
       "sha1": "49d6706cae8d69bb12507f30576a7f4b05a36af8",
       "size": 74,
       "kind": "png"
     },
     {
       "name": "dressing_room_customization.png",
-      "source": "ui/dressing_room_customization.png",
+      "source": "resource_pack/textures/ui/dressing_room_customization.png",
       "sha1": "75cb6a7c6aab3a2cfae43f091a4ec00f236da8a0",
       "size": 452,
       "kind": "png"
     },
     {
       "name": "dressing_room_skins.png",
-      "source": "ui/dressing_room_skins.png",
+      "source": "resource_pack/textures/ui/dressing_room_skins.png",
       "sha1": "d49f3a80eba9c9b305c3fe0f25e77ea634786e22",
       "size": 690,
       "kind": "png"
     },
     {
       "name": "experiencebarempty.png",
-      "source": "ui/experiencebarempty.png",
+      "source": "resource_pack/textures/ui/experiencebarempty.png",
       "sha1": "e342a6c116ba1c3eff3237724dfe8f2499a7fb07",
       "size": 180,
       "kind": "png"
     },
     {
       "name": "experiencebarfull.png",
-      "source": "ui/experiencebarfull.png",
+      "source": "resource_pack/textures/ui/experiencebarfull.png",
       "sha1": "8f2d0b66628b4e6fdf480c0c4034ebdbc574a27d",
       "size": 103,
       "kind": "png"
     },
     {
       "name": "freeze_heart_flash_half.png",
-      "source": "ui/freeze_heart_flash_half.png",
+      "source": "resource_pack/textures/ui/freeze_heart_flash_half.png",
       "sha1": "b6fd798d8ce8405c8bc8e48b20bd1d5fb891e33c",
       "size": 195,
       "kind": "png"
     },
     {
       "name": "freeze_heart_flash.png",
-      "source": "ui/freeze_heart_flash.png",
+      "source": "resource_pack/textures/ui/freeze_heart_flash.png",
       "sha1": "848868870ffc9bc20eb06e1df69cf186c44dba2f",
       "size": 228,
       "kind": "png"
     },
     {
       "name": "freeze_heart_half.png",
-      "source": "ui/freeze_heart_half.png",
+      "source": "resource_pack/textures/ui/freeze_heart_half.png",
       "sha1": "79dae413c536b5a1d0a7562cb86d96b178d15ca1",
       "size": 185,
       "kind": "png"
     },
     {
       "name": "freeze_heart.png",
-      "source": "ui/freeze_heart.png",
+      "source": "resource_pack/textures/ui/freeze_heart.png",
       "sha1": "8c919911cf9345585ef6c4a6180c96a437f08e9f",
       "size": 216,
       "kind": "png"
     },
     {
       "name": "navbar-friends-icon.png",
-      "source": "ui/friendsbutton/navbar-friends-icon.png",
+      "source": "resource_pack/textures/ui/friendsbutton/navbar-friends-icon.png",
       "sha1": "f528a5caf36a9757c0d44522017cdb6cd14fd389",
       "size": 182,
       "kind": "png"
     },
     {
       "name": "hardcore_absorption_heart_half.png",
-      "source": "ui/hardcore/absorption_heart_half.png",
+      "source": "resource_pack/textures/ui/hardcore/absorption_heart_half.png",
       "sha1": "8df8ec2f165af4a713a31d117ac845f83a50caa3",
       "size": 126,
       "kind": "png"
     },
     {
       "name": "hardcore_absorption_heart.png",
-      "source": "ui/hardcore/absorption_heart.png",
+      "source": "resource_pack/textures/ui/hardcore/absorption_heart.png",
       "sha1": "86da3cbfdf75a7c7de99e5c80d0a60282eb7f8f8",
       "size": 125,
       "kind": "png"
     },
     {
       "name": "hardcore_freeze_heart_flash_half.png",
-      "source": "ui/hardcore/freeze_heart_flash_half.png",
+      "source": "resource_pack/textures/ui/hardcore/freeze_heart_flash_half.png",
       "sha1": "41edb27c0b3a4d10592e1d68c93c4ab07b820520",
       "size": 152,
       "kind": "png"
     },
     {
       "name": "hardcore_freeze_heart_flash.png",
-      "source": "ui/hardcore/freeze_heart_flash.png",
+      "source": "resource_pack/textures/ui/hardcore/freeze_heart_flash.png",
       "sha1": "14c81ddb66b99ab487d31ecb20e7a03c54141bb5",
       "size": 165,
       "kind": "png"
     },
     {
       "name": "hardcore_freeze_heart_half.png",
-      "source": "ui/hardcore/freeze_heart_half.png",
+      "source": "resource_pack/textures/ui/hardcore/freeze_heart_half.png",
       "sha1": "41edb27c0b3a4d10592e1d68c93c4ab07b820520",
       "size": 152,
       "kind": "png"
     },
     {
       "name": "hardcore_freeze_heart.png",
-      "source": "ui/hardcore/freeze_heart.png",
+      "source": "resource_pack/textures/ui/hardcore/freeze_heart.png",
       "sha1": "14c81ddb66b99ab487d31ecb20e7a03c54141bb5",
       "size": 165,
       "kind": "png"
     },
     {
       "name": "hardcore_heart_flash_half.png",
-      "source": "ui/hardcore/heart_flash_half.png",
+      "source": "resource_pack/textures/ui/hardcore/heart_flash_half.png",
       "sha1": "25dacf10039d734c39939c6d19c9bff228847433",
       "size": 119,
       "kind": "png"
     },
     {
       "name": "hardcore_heart_flash.png",
-      "source": "ui/hardcore/heart_flash.png",
+      "source": "resource_pack/textures/ui/hardcore/heart_flash.png",
       "sha1": "a41d8e8de3fed1c9655218b5dd1184239fa94f44",
       "size": 120,
       "kind": "png"
     },
     {
       "name": "hardcore_heart_half.png",
-      "source": "ui/hardcore/heart_half.png",
+      "source": "resource_pack/textures/ui/hardcore/heart_half.png",
       "sha1": "558b9058ae86d18181b6aa3f2a1463ea7d33629b",
       "size": 119,
       "kind": "png"
     },
     {
       "name": "hardcore_heart.png",
-      "source": "ui/hardcore/heart.png",
+      "source": "resource_pack/textures/ui/hardcore/heart.png",
       "sha1": "f990ea442ee4363d77d4527979f4ba2f7a489074",
       "size": 120,
       "kind": "png"
     },
     {
       "name": "hardcore_poison_heart_flash_half.png",
-      "source": "ui/hardcore/poison_heart_flash_half.png",
+      "source": "resource_pack/textures/ui/hardcore/poison_heart_flash_half.png",
       "sha1": "ef0db25fc1d331b8ed24a231b767d97ff0ae11b3",
       "size": 121,
       "kind": "png"
     },
     {
       "name": "hardcore_poison_heart_flash.png",
-      "source": "ui/hardcore/poison_heart_flash.png",
+      "source": "resource_pack/textures/ui/hardcore/poison_heart_flash.png",
       "sha1": "0574829829b44858644f2e730a2c1c76e31b6b7e",
       "size": 122,
       "kind": "png"
     },
     {
       "name": "hardcore_poison_heart_half.png",
-      "source": "ui/hardcore/poison_heart_half.png",
+      "source": "resource_pack/textures/ui/hardcore/poison_heart_half.png",
       "sha1": "cfeac5f06abc337f42d40ed8e6704c5385f00193",
       "size": 122,
       "kind": "png"
     },
     {
       "name": "hardcore_poison_heart.png",
-      "source": "ui/hardcore/poison_heart.png",
+      "source": "resource_pack/textures/ui/hardcore/poison_heart.png",
       "sha1": "847720312a91673915f68f22f53dd0a40da4a0a2",
       "size": 128,
       "kind": "png"
     },
     {
       "name": "hardcore_wither_heart_flash_half.png",
-      "source": "ui/hardcore/wither_heart_flash_half.png",
+      "source": "resource_pack/textures/ui/hardcore/wither_heart_flash_half.png",
       "sha1": "2a88ff06137d8303193dfab1710e68867f20f6f5",
       "size": 132,
       "kind": "png"
     },
     {
       "name": "hardcore_wither_heart_flash.png",
-      "source": "ui/hardcore/wither_heart_flash.png",
+      "source": "resource_pack/textures/ui/hardcore/wither_heart_flash.png",
       "sha1": "fb20bf88d1f40a78081a9c0ff23bb019fbf1a9a8",
       "size": 135,
       "kind": "png"
     },
     {
       "name": "hardcore_wither_heart_half.png",
-      "source": "ui/hardcore/wither_heart_half.png",
+      "source": "resource_pack/textures/ui/hardcore/wither_heart_half.png",
       "sha1": "99ce88314cad79eb4c9ad755047ab49d30a6c360",
       "size": 139,
       "kind": "png"
     },
     {
       "name": "hardcore_wither_heart.png",
-      "source": "ui/hardcore/wither_heart.png",
+      "source": "resource_pack/textures/ui/hardcore/wither_heart.png",
       "sha1": "5968b9489793a683a144ecedd6cbe922bf8f1820",
       "size": 151,
       "kind": "png"
     },
     {
       "name": "heart_background.png",
-      "source": "ui/heart_background.png",
+      "source": "resource_pack/textures/ui/heart_background.png",
       "sha1": "b47f46f02467edef0d9c701d8def37d81bf05181",
       "size": 128,
       "kind": "png"
     },
     {
       "name": "heart_blink.png",
-      "source": "ui/heart_blink.png",
+      "source": "resource_pack/textures/ui/heart_blink.png",
       "sha1": "47256bbdd0917138d65beb2e117db7c1a73970de",
       "size": 131,
       "kind": "png"
     },
     {
       "name": "heart_flash.png",
-      "source": "ui/heart_flash.png",
+      "source": "resource_pack/textures/ui/heart_flash.png",
       "sha1": "6300b7233ac3b7f8b54571c5dba8ba5de48da92c",
       "size": 140,
       "kind": "png"
     },
     {
       "name": "heart_half.png",
-      "source": "ui/heart_half.png",
+      "source": "resource_pack/textures/ui/heart_half.png",
       "sha1": "c0bad6629dfe9fb4ac86f353e97a6118162a663d",
       "size": 124,
       "kind": "png"
     },
     {
       "name": "heart.png",
-      "source": "ui/heart.png",
+      "source": "resource_pack/textures/ui/heart.png",
       "sha1": "f36ef01e0a51c4bf52d8c0df1095831a8f63c1c8",
       "size": 129,
       "kind": "png"
     },
     {
       "name": "horse_heart_flash_half.png",
-      "source": "ui/horse_heart_flash_half.png",
+      "source": "resource_pack/textures/ui/horse_heart_flash_half.png",
       "sha1": "571759d3e1affc66105eb4f7b2af9d81d309600d",
       "size": 145,
       "kind": "png"
     },
     {
       "name": "horse_heart_flash.png",
-      "source": "ui/horse_heart_flash.png",
+      "source": "resource_pack/textures/ui/horse_heart_flash.png",
       "sha1": "fc0b0281ee1e21a3de5fe3ca4c89487ba7032a57",
       "size": 188,
       "kind": "png"
     },
     {
       "name": "horse_heart_half.png",
-      "source": "ui/horse_heart_half.png",
+      "source": "resource_pack/textures/ui/horse_heart_half.png",
       "sha1": "5350ed967639dd0f29267f6316fe2b77d1c5c1ed",
       "size": 144,
       "kind": "png"
     },
     {
       "name": "horse_heart.png",
-      "source": "ui/horse_heart.png",
+      "source": "resource_pack/textures/ui/horse_heart.png",
       "sha1": "33d285cd442f8ef41f5e9964e19741d9e38c4d98",
       "size": 184,
       "kind": "png"
     },
     {
       "name": "hotbar_0.png",
-      "source": "ui/hotbar_0.png",
+      "source": "resource_pack/textures/ui/hotbar_0.png",
       "sha1": "42b6b8b2f210c7a22a31cc33b46c073d71d404c6",
       "size": 696,
       "kind": "png"
     },
     {
       "name": "hotbar_1.png",
-      "source": "ui/hotbar_1.png",
+      "source": "resource_pack/textures/ui/hotbar_1.png",
       "sha1": "366edf095a8811157dfb827303e24f4dc270b42d",
       "size": 675,
       "kind": "png"
     },
     {
       "name": "hotbar_2.png",
-      "source": "ui/hotbar_2.png",
+      "source": "resource_pack/textures/ui/hotbar_2.png",
       "sha1": "b4dd5f49f792461ba85e4fe5636ab9e80faddc0d",
       "size": 685,
       "kind": "png"
     },
     {
       "name": "hotbar_3.png",
-      "source": "ui/hotbar_3.png",
+      "source": "resource_pack/textures/ui/hotbar_3.png",
       "sha1": "fa9ad5cbdfc128f1bede878b95c8b492fae4f4c1",
       "size": 673,
       "kind": "png"
     },
     {
       "name": "hotbar_4.png",
-      "source": "ui/hotbar_4.png",
+      "source": "resource_pack/textures/ui/hotbar_4.png",
       "sha1": "80b9d244a85ada2a27a8662d418fb429721c696f",
       "size": 726,
       "kind": "png"
     },
     {
       "name": "hotbar_5.png",
-      "source": "ui/hotbar_5.png",
+      "source": "resource_pack/textures/ui/hotbar_5.png",
       "sha1": "cbb1decbe7757f3826e2c087925c9ac6b7938347",
       "size": 722,
       "kind": "png"
     },
     {
       "name": "hotbar_6.png",
-      "source": "ui/hotbar_6.png",
+      "source": "resource_pack/textures/ui/hotbar_6.png",
       "sha1": "0c49b8255eee18c7f8ceb281e8c68d340f9629a1",
       "size": 661,
       "kind": "png"
     },
     {
       "name": "hotbar_7.png",
-      "source": "ui/hotbar_7.png",
+      "source": "resource_pack/textures/ui/hotbar_7.png",
       "sha1": "bdc29a51d4b72ebfa9389e3d523a0248e2268600",
       "size": 669,
       "kind": "png"
     },
     {
       "name": "hotbar_8.png",
-      "source": "ui/hotbar_8.png",
+      "source": "resource_pack/textures/ui/hotbar_8.png",
       "sha1": "2197f77841a8ed9fe2fd00b22614b2a1033f5bfc",
       "size": 641,
       "kind": "png"
     },
     {
       "name": "hotbar_end_cap",
-      "source": "ui/hotbar_end_cap.json",
+      "source": "resource_pack/textures/ui/hotbar_end_cap.json",
       "sha1": "b4beec21c0b2fbe5ae5c71943853ccdc89514026",
       "size": 81,
       "kind": "nine_slice"
     },
     {
       "name": "hotbar_end_cap.png",
-      "source": "ui/hotbar_end_cap.png",
+      "source": "resource_pack/textures/ui/hotbar_end_cap.png",
       "sha1": "6b8bfb78580c134194e19156d8b6a9dd6ed802bf",
       "size": 77,
       "kind": "png"
     },
     {
       "name": "hotbar_start_cap",
-      "source": "ui/hotbar_start_cap.json",
+      "source": "resource_pack/textures/ui/hotbar_start_cap.json",
       "sha1": "b4beec21c0b2fbe5ae5c71943853ccdc89514026",
       "size": 81,
       "kind": "nine_slice"
     },
     {
       "name": "hotbar_start_cap.png",
-      "source": "ui/hotbar_start_cap.png",
+      "source": "resource_pack/textures/ui/hotbar_start_cap.png",
       "sha1": "6b8bfb78580c134194e19156d8b6a9dd6ed802bf",
       "size": 77,
       "kind": "png"
     },
     {
       "name": "hunger_background.png",
-      "source": "ui/hunger_background.png",
+      "source": "resource_pack/textures/ui/hunger_background.png",
       "sha1": "f97ff3fcbbde5431addffc8891556321117b75ec",
       "size": 130,
       "kind": "png"
     },
     {
       "name": "hunger_blink.png",
-      "source": "ui/hunger_blink.png",
+      "source": "resource_pack/textures/ui/hunger_blink.png",
       "sha1": "3a4ee393aaed7ac042b52c1ea7eeaa838232f96a",
       "size": 137,
       "kind": "png"
     },
     {
       "name": "hunger_effect_background.png",
-      "source": "ui/hunger_effect_background.png",
+      "source": "resource_pack/textures/ui/hunger_effect_background.png",
       "sha1": "5f77ac3e8cd41029a3aae77f8e3947f2a1b742df",
       "size": 153,
       "kind": "png"
     },
     {
       "name": "hunger_effect_flash_full.png",
-      "source": "ui/hunger_effect_flash_full.png",
+      "source": "resource_pack/textures/ui/hunger_effect_flash_full.png",
       "sha1": "fc0ba55e0b4979c6ef5b9245c03dd79780fab52d",
       "size": 179,
       "kind": "png"
     },
     {
       "name": "hunger_effect_flash_half.png",
-      "source": "ui/hunger_effect_flash_half.png",
+      "source": "resource_pack/textures/ui/hunger_effect_flash_half.png",
       "sha1": "59317281eb712df1e0c45994efca1b04d6ef6475",
       "size": 152,
       "kind": "png"
     },
     {
       "name": "hunger_effect_full.png",
-      "source": "ui/hunger_effect_full.png",
+      "source": "resource_pack/textures/ui/hunger_effect_full.png",
       "sha1": "5f85c36771f33493297abc69f3c2eb263401c5b6",
       "size": 187,
       "kind": "png"
     },
     {
       "name": "hunger_effect_half.png",
-      "source": "ui/hunger_effect_half.png",
+      "source": "resource_pack/textures/ui/hunger_effect_half.png",
       "sha1": "ca456eaead151e838b9a24790996594111a6e5d7",
       "size": 151,
       "kind": "png"
     },
     {
       "name": "hunger_flash_full.png",
-      "source": "ui/hunger_flash_full.png",
+      "source": "resource_pack/textures/ui/hunger_flash_full.png",
       "sha1": "a1389c5e483ed88049afa284fbd7341a70f17552",
       "size": 180,
       "kind": "png"
     },
     {
       "name": "hunger_flash_half.png",
-      "source": "ui/hunger_flash_half.png",
+      "source": "resource_pack/textures/ui/hunger_flash_half.png",
       "sha1": "b77fb483fccb4c6ed333fca34c110f9292715947",
       "size": 156,
       "kind": "png"
     },
     {
       "name": "hunger_full.png",
-      "source": "ui/hunger_full.png",
+      "source": "resource_pack/textures/ui/hunger_full.png",
       "sha1": "fb62e0884b3b28e302f45371e214a02c6c050640",
       "size": 175,
       "kind": "png"
     },
     {
       "name": "hunger_half.png",
-      "source": "ui/hunger_half.png",
+      "source": "resource_pack/textures/ui/hunger_half.png",
       "sha1": "f4887d70e1f1294c71192fee69f60e8313dffd20",
       "size": 152,
       "kind": "png"
     },
     {
       "name": "icon_alex.png",
-      "source": "ui/icon_alex.png",
+      "source": "resource_pack/textures/ui/icon_alex.png",
       "sha1": "fbe739cfcbddc2da736fad2b07629c3fb8562d2c",
       "size": 314,
       "kind": "png"
     },
     {
       "name": "icon_hangar.png",
-      "source": "ui/icon_hangar.png",
+      "source": "resource_pack/textures/ui/icon_hangar.png",
       "sha1": "7ae67655349b5274fe6afb0e5acbd0e72f024f50",
       "size": 397,
       "kind": "png"
     },
     {
       "name": "icon_import.png",
-      "source": "ui/icon_import.png",
+      "source": "resource_pack/textures/ui/icon_import.png",
       "sha1": "0785176e45772887ca6ad0d440dad8f129c3c89c",
       "size": 292,
       "kind": "png"
     },
     {
       "name": "icon_multiplayer.png",
-      "source": "ui/icon_multiplayer.png",
+      "source": "resource_pack/textures/ui/icon_multiplayer.png",
       "sha1": "136e3c2f44e9062ee43250eae6834a09629a9b82",
       "size": 450,
       "kind": "png"
     },
     {
       "name": "icon_setting.png",
-      "source": "ui/icon_setting.png",
+      "source": "resource_pack/textures/ui/icon_setting.png",
       "sha1": "e46731c898a5d05d5b1e30b79e567db9e053d212",
       "size": 327,
       "kind": "png"
     },
     {
       "name": "icon_steve.png",
-      "source": "ui/icon_steve.png",
+      "source": "resource_pack/textures/ui/icon_steve.png",
       "sha1": "df75ce16a431164978a9f6c184d2a1be89c44e1e",
       "size": 391,
       "kind": "png"
     },
     {
       "name": "interact_pressed.png",
-      "source": "ui/interact_pressed.png",
+      "source": "resource_pack/textures/ui/interact_pressed.png",
       "sha1": "c1253f5994d9b834c5c9c2cd8bb4d2242d4e4ffc",
       "size": 273,
       "kind": "png"
     },
     {
       "name": "interact.png",
-      "source": "ui/interact.png",
+      "source": "resource_pack/textures/ui/interact.png",
       "sha1": "75d677e3346003c489d9aeb45e5b612cef157e95",
       "size": 2958,
       "kind": "png"
     },
     {
       "name": "joystick_frame.png",
-      "source": "ui/joystick_frame.png",
+      "source": "resource_pack/textures/ui/joystick_frame.png",
       "sha1": "79a291966875ffe9dbe726cef6cdb460b4cb6475",
       "size": 3256,
       "kind": "png"
     },
     {
       "name": "joystick_knob.png",
-      "source": "ui/joystick_knob.png",
+      "source": "resource_pack/textures/ui/joystick_knob.png",
       "sha1": "d6a6e22c6317bf2a6212309a9bb3d5d2bfcb4dd1",
       "size": 215,
       "kind": "png"
     },
     {
       "name": "jump_pressed.png",
-      "source": "ui/jump_pressed.png",
+      "source": "resource_pack/textures/ui/jump_pressed.png",
       "sha1": "80491cfcefca3d10a4c55716131f4819c920b960",
       "size": 696,
       "kind": "png"
     },
     {
       "name": "jump.png",
-      "source": "ui/jump.png",
+      "source": "resource_pack/textures/ui/jump.png",
       "sha1": "c680defa5618a55cc9319008b6839bc310f4c048",
       "size": 696,
       "kind": "png"
     },
     {
       "name": "menubackground",
-      "source": "ui/menubackground.json",
+      "source": "resource_pack/textures/ui/menubackground.json",
       "sha1": "3379066442ddc3218f85d4ad386031fb333eb193",
       "size": 60,
       "kind": "nine_slice"
     },
     {
       "name": "menubackground.png",
-      "source": "ui/menubackground.png",
+      "source": "resource_pack/textures/ui/menubackground.png",
       "sha1": "ec9a9e2414a12e689d00ee0580b7f95dad5eddc2",
       "size": 88,
       "kind": "png"
     },
     {
       "name": "multiplayer_glyph_color.png",
-      "source": "ui/multiplayer_glyph_color.png",
+      "source": "resource_pack/textures/ui/multiplayer_glyph_color.png",
       "sha1": "56511c10e5ba2da8dfa1563f5988b38a94911a9e",
       "size": 518,
       "kind": "png"
     },
     {
       "name": "multiplayer_glyph.png",
-      "source": "ui/multiplayer_glyph.png",
+      "source": "resource_pack/textures/ui/multiplayer_glyph.png",
       "sha1": "51f93e20896763cda93c7fea7bc2497249fb89de",
       "size": 152,
       "kind": "png"
     },
     {
       "name": "NormalButtonNoStroke",
-      "source": "ui/NormalButtonNoStroke.json",
+      "source": "resource_pack/textures/ui/NormalButtonNoStroke.json",
       "sha1": "03da676b99885d935f13cea9dab0034f83733d3f",
       "size": 62,
       "kind": "nine_slice"
     },
     {
       "name": "NormalButtonNoStroke.png",
-      "source": "ui/NormalButtonNoStroke.png",
+      "source": "resource_pack/textures/ui/NormalButtonNoStroke.png",
       "sha1": "857c4d3d646d0ff4928f7c72c609d9a2e9bffd7f",
       "size": 115,
       "kind": "png"
     },
     {
       "name": "NormalButtonStroke",
-      "source": "ui/NormalButtonStroke.json",
+      "source": "resource_pack/textures/ui/NormalButtonStroke.json",
       "sha1": "91abf1eab35fb8dbe7c3f5438c02b72dad74a69b",
       "size": 62,
       "kind": "nine_slice"
     },
     {
       "name": "NormalButtonStroke.png",
-      "source": "ui/NormalButtonStroke.png",
+      "source": "resource_pack/textures/ui/NormalButtonStroke.png",
       "sha1": "12148f7c4f98cd8dbabcdbd5606146591f8d9c2b",
       "size": 139,
       "kind": "png"
     },
     {
       "name": "NormalButtonThin",
-      "source": "ui/NormalButtonThin.json",
+      "source": "resource_pack/textures/ui/NormalButtonThin.json",
       "sha1": "22d7d0cc06386798413b842f92aec202d11729b1",
       "size": 60,
       "kind": "nine_slice"
     },
     {
       "name": "NormalButtonThin.png",
-      "source": "ui/NormalButtonThin.png",
+      "source": "resource_pack/textures/ui/NormalButtonThin.png",
       "sha1": "2bb96146b418e28d3e1daa79787d3b3c92cc1ebe",
       "size": 91,
       "kind": "png"
     },
     {
       "name": "poison_heart_flash_half.png",
-      "source": "ui/poison_heart_flash_half.png",
+      "source": "resource_pack/textures/ui/poison_heart_flash_half.png",
       "sha1": "5429d529d961884d97423841cf224ff32a7a07eb",
       "size": 135,
       "kind": "png"
     },
     {
       "name": "poison_heart_flash.png",
-      "source": "ui/poison_heart_flash.png",
+      "source": "resource_pack/textures/ui/poison_heart_flash.png",
       "sha1": "3e8e8cf3c5da7b596bb3c60a08ca1b0c91add01b",
       "size": 150,
       "kind": "png"
     },
     {
       "name": "poison_heart_half.png",
-      "source": "ui/poison_heart_half.png",
+      "source": "resource_pack/textures/ui/poison_heart_half.png",
       "sha1": "fc63b62dedc52fad19fa00a7919eb96bc454d84b",
       "size": 147,
       "kind": "png"
     },
     {
       "name": "poison_heart.png",
-      "source": "ui/poison_heart.png",
+      "source": "resource_pack/textures/ui/poison_heart.png",
       "sha1": "39d0b729e94bf6671df85696fe633f2f97ec1cb0",
       "size": 193,
       "kind": "png"
     },
     {
       "name": "profile_glyph_color.png",
-      "source": "ui/profile_glyph_color.png",
+      "source": "resource_pack/textures/ui/profile_glyph_color.png",
       "sha1": "3e04c220d5d0331137203b53af51de55dfbf057a",
       "size": 163,
       "kind": "png"
     },
     {
       "name": "profile_glyph_combined.png",
-      "source": "ui/profile_glyph_combined.png",
+      "source": "resource_pack/textures/ui/profile_glyph_combined.png",
       "sha1": "065ab06aaf35152205ae93c4813ca95965bf7a02",
       "size": 213,
       "kind": "png"
     },
     {
       "name": "profile_glyph.png",
-      "source": "ui/profile_glyph.png",
+      "source": "resource_pack/textures/ui/profile_glyph.png",
       "sha1": "f66fc86a0380a332782673d04e07caebccf7056c",
       "size": 125,
       "kind": "png"
     },
     {
       "name": "selected_hotbar_slot.png",
-      "source": "ui/selected_hotbar_slot.png",
+      "source": "resource_pack/textures/ui/selected_hotbar_slot.png",
       "sha1": "5afb5ae2aa769a8ad9c5d7a7df673a329c0d6fb2",
       "size": 623,
       "kind": "png"
     },
     {
       "name": "settings_glyph_2x.png",
-      "source": "ui/settings_glyph_2x.png",
+      "source": "resource_pack/textures/ui/settings_glyph_2x.png",
       "sha1": "169ff2f8d416f4ae2d829dcb0bbfb45d2927077d",
       "size": 216,
       "kind": "png"
     },
     {
       "name": "sneak_pressed.png",
-      "source": "ui/sneak_pressed.png",
+      "source": "resource_pack/textures/ui/sneak_pressed.png",
       "sha1": "7ccf29444d99a144382f038e3463f744633f732b",
       "size": 696,
       "kind": "png"
     },
     {
       "name": "sneak.png",
-      "source": "ui/sneak.png",
+      "source": "resource_pack/textures/ui/sneak.png",
       "sha1": "10a83b2ab415da2f12dd156452563069e0d21f79",
       "size": 696,
       "kind": "png"
     },
     {
       "name": "sprint_disable.png",
-      "source": "ui/sprint_disable.png",
+      "source": "resource_pack/textures/ui/sprint_disable.png",
       "sha1": "315c3c1a782acafbb339eb6969cbd66d3166380c",
       "size": 696,
       "kind": "png"
     },
     {
       "name": "sprint_pressed.png",
-      "source": "ui/sprint_pressed.png",
+      "source": "resource_pack/textures/ui/sprint_pressed.png",
       "sha1": "811d438b7e8c433bfff9bf3c9e20b21450d8dd21",
       "size": 696,
       "kind": "png"
     },
     {
       "name": "sprint.png",
-      "source": "ui/sprint.png",
+      "source": "resource_pack/textures/ui/sprint.png",
       "sha1": "feac835b4cfefcae57cc7f40810bdda039a5b14c",
       "size": 696,
       "kind": "png"
     },
     {
       "name": "wither_heart_flash_half.png",
-      "source": "ui/wither_heart_flash_half.png",
+      "source": "resource_pack/textures/ui/wither_heart_flash_half.png",
       "sha1": "29208c243c7b41d65b81ba6cd3808a1b62f8966c",
       "size": 138,
       "kind": "png"
     },
     {
       "name": "wither_heart_flash.png",
-      "source": "ui/wither_heart_flash.png",
+      "source": "resource_pack/textures/ui/wither_heart_flash.png",
       "sha1": "3e67d10df899a55a40c9527db94d70460d440aff",
       "size": 161,
       "kind": "png"
     },
     {
       "name": "wither_heart_half.png",
-      "source": "ui/wither_heart_half.png",
+      "source": "resource_pack/textures/ui/wither_heart_half.png",
       "sha1": "5f4098bb9498a00ff4fce7333b2701e074edbcc2",
       "size": 163,
       "kind": "png"
     },
     {
       "name": "wither_heart.png",
-      "source": "ui/wither_heart.png",
+      "source": "resource_pack/textures/ui/wither_heart.png",
       "sha1": "b3d3a0d94e860bef9d5d7fcd74c282c323b2a75d",
       "size": 203,
       "kind": "png"
     },
     {
       "name": "world_glyph_color.png",
-      "source": "ui/world_glyph_color.png",
+      "source": "resource_pack/textures/ui/world_glyph_color.png",
       "sha1": "a1af378bb03b5d38a184a438d9f29e3db2c77ef5",
       "size": 507,
       "kind": "png"
     },
     {
       "name": "world_glyph_desaturated.png",
-      "source": "ui/world_glyph_desaturated.png",
+      "source": "resource_pack/textures/ui/world_glyph_desaturated.png",
       "sha1": "55b6a1e56d5083c61b82c77c9395c02da1679003",
       "size": 467,
       "kind": "png"
     },
     {
       "name": "world_glyph.png",
-      "source": "ui/world_glyph.png",
+      "source": "resource_pack/textures/ui/world_glyph.png",
       "sha1": "141b9a088cc89a51e396b46e4199922d299fba21",
       "size": 144,
       "kind": "png"
