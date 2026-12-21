@@ -15,6 +15,7 @@ impl Title {
             enabled,
             id,
             icon: None,
+            leading: None,
             trailing: None,
             action: None,
         };
@@ -79,7 +80,7 @@ impl Title {
                         80,
                     );
                     profile.height = 28.0;
-                    profile.trailing = Some(("bedrock/ui/icon_steve", 16.0));
+                    profile.leading = Some(("bedrock/ui/icon_steve", 16.0));
                     buttons.push(profile);
                     let mut dressing_room = b(
                         (w - bottom_width - 12.0).max(12.0),
@@ -90,7 +91,6 @@ impl Title {
                         81,
                     );
                     dressing_room.height = 28.0;
-                    dressing_room.trailing = Some(("bedrock/ui/icon_hangar", 16.0));
                     buttons.push(dressing_room);
                     buttons
                 } else {
