@@ -312,9 +312,9 @@ fn slug(name: &str) -> String {
 mod tests {
     use super::*;
 
-    fn temporary_root() -> PathBuf {
+    fn temporary_root(label: &str) -> PathBuf {
         let root = std::env::temp_dir().join(format!(
-            "starling-java-instances-{}",
+            "starling-java-instances-{}-{label}",
             std::process::id()
         ));
         let _ = fs::remove_dir_all(&root);
@@ -324,7 +324,7 @@ mod tests {
 
     #[test]
     fn creates_instances_with_separate_game_data_and_shared_cache() {
-        let root = temporary_root();
+        let root = temporary_root("isolated");
         let store = Store::new(&root);
         let first = store.create("Survival Pack", "1.21.1").unwrap();
         let second = store.create("Survival Pack", "1.21.1").unwrap();
@@ -356,7 +356,7 @@ mod tests {
 
     #[test]
     fn removing_an_instance_keeps_the_shared_cache() {
-        let root = temporary_root();
+        let root = temporary_root("remove");
         let store = Store::new(&root);
         let instance = store.create("Test", "1.21.1").unwrap();
         let shared = store.shared_minecraft_dir().to_path_buf();
@@ -371,7 +371,7 @@ mod tests {
 
     #[test]
     fn a_manifest_cannot_change_its_storage_path() {
-        let root = temporary_root();
+        let root = temporary_root("path-check");
         let store = Store::new(&root);
         let mut instance = store.create("Test", "1.21.1").unwrap();
         instance.home = root.join("outside");
