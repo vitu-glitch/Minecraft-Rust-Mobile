@@ -519,10 +519,10 @@ pub(crate) struct Button {
 impl Button {
     /// Bedrock-style title buttons are taller than the classic Java menu widgets.
     pub(crate) fn height(&self) -> f32 {
-        if matches!(self.id, 1 | 2 | 3 | 4 | 8) {
-            34.0
-        } else {
-            20.0
+        match self.id {
+            1 | 2 | 3 | 4 | 8 => 34.0,
+            80 | 81 => 28.0,
+            _ => 20.0,
         }
     }
     fn does(mut self, action: crate::widgets::Action) -> Self {
