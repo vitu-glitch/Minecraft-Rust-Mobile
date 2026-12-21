@@ -398,13 +398,13 @@ fn archive_override_count(archive_path: &Path) -> Result<usize, String> {
 }
 
 fn ensure_safe_directory(root: &Path, directory: &Path) -> Result<(), String> {
-    let root = root
+    let canonical_root = root
         .canonicalize()
         .map_err(|e| format!("Could not inspect instance folder: {e}"))?;
     let relative = directory
-        .strip_prefix(&root)
+        .strip_prefix(root)
         .map_err(|_| "Refusing a destination outside the Java instance.".to_owned())?;
-    let mut current = root.clone();
+    let mut current = canonical_root;
     for component in relative.components() {
         let Component::Normal(name) = component else {
             return Err("The modpack has an unsafe directory path.".into());
@@ -551,6 +551,7 @@ fn extract_overrides(
 mod tests {
     use super::*;
     use serde_json::json;
+    use sha2::Digest;
     use std::io::Write;
 
     fn scratch(label: &str) -> PathBuf {
