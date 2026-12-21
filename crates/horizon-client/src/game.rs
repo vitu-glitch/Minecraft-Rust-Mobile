@@ -11571,6 +11571,19 @@ pub(crate) fn run_with(
     {
         log::warn!("Original Android control textures: {e}");
     }
+    #[cfg(target_os = "android")]
+    if options.execution_role.is_client()
+        && vanilla_root.join("horizon-resources.json").is_file()
+    {
+        let root = vanilla_root.clone();
+        let _ = std::thread::Builder::new()
+            .name("bedrock UI assets".into())
+            .spawn(move || match horizon_client::bedrock_ui_assets::fetch(&root) {
+                Ok(0) => {}
+                Ok(count) => log::info!("Original Bedrock UI textures updated ({count} files); a resource reload or next launch will show them."),
+                Err(error) => log::warn!("Original Bedrock UI textures unavailable: {error}"),
+            });
+    }
     if options.execution_role.is_client() && !horizon_client::bedrock_touch::present(&vanilla_root)
     {
         let root = vanilla_root.clone();
