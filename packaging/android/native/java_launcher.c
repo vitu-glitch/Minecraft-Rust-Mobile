@@ -39,6 +39,8 @@ static void *open_runtime_jli(const char *home, char *path, size_t capacity) {
         "lib/amd64/libjli.so",
         "lib/x86/jli/libjli.so",
         "lib/x86/libjli.so",
+        "lib/i386/jli/libjli.so",
+        "lib/i386/libjli.so",
         "lib/x86_64/jli/libjli.so",
         "lib/x86_64/libjli.so",
         "jre/lib/jli/libjli.so",
@@ -52,6 +54,8 @@ static void *open_runtime_jli(const char *home, char *path, size_t capacity) {
         "jre/lib/amd64/libjli.so",
         "jre/lib/x86/jli/libjli.so",
         "jre/lib/x86/libjli.so",
+        "jre/lib/i386/jli/libjli.so",
+        "jre/lib/i386/libjli.so",
         "jre/lib/x86_64/jli/libjli.so",
         "jre/lib/x86_64/libjli.so",
     };
