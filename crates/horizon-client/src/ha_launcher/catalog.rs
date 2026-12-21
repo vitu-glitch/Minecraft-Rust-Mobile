@@ -451,6 +451,7 @@ impl Page {
 }
 enum Reply {
     Done(String, crate::ha_launcher::client::content_files::Kind),
+    JavaModpackDone(String, browser::SourceId, String),
 }
 
 #[derive(Clone, Copy, Default, PartialEq, Eq)]
@@ -1442,6 +1443,14 @@ impl Catalog {
                     self.status = s;
                     self.show_installed(Some(kind));
                 }
+                Ok(Reply::JavaModpackDone(message, source, id)) => {
+                    self.status = message;
+                    if !self.downloaded.iter().any(|(saved_source, saved_id)| {
+                        *saved_source == source && *saved_id == id
+                    }) {
+                        self.downloaded.push((source, id));
+                    }
+                }
                 Err(e) => {
                     log::warn!("Add-on operation failed: {e}");
                     self.status = e;
@@ -1875,6 +1884,10 @@ impl Catalog {
         let Some(project) = self.results.get(index).cloned() else {
             return;
         };
+        if project.kind == Kind::Modpack {
+            self.install_java_modpack(home, index);
+            return;
+        }
 
         if native_unsupported(&project) {
             self.status = "Native .hnmod mods are temporarily unsupported on Android. Built-in mods remain available.".into();
