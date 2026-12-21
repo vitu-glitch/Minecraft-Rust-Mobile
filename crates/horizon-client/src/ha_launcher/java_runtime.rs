@@ -92,12 +92,15 @@ const JLI_CANDIDATES: &[&str] = &[
     "lib/amd64/libjli.so",
     "lib/x86/jli/libjli.so",
     "lib/x86/libjli.so",
+    "lib/i386/jli/libjli.so",
+    "lib/i386/libjli.so",
     "lib/x86_64/jli/libjli.so",
     "lib/x86_64/libjli.so",
     "jre/lib/arm/jli/libjli.so",
     "jre/lib/aarch64/jli/libjli.so",
     "jre/lib/amd64/jli/libjli.so",
     "jre/lib/x86/jli/libjli.so",
+    "jre/lib/i386/jli/libjli.so",
     "jre/lib/x86_64/jli/libjli.so",
 ];
 
@@ -112,6 +115,8 @@ const JVM_CANDIDATES: &[&str] = &[
     "lib/amd64/client/libjvm.so",
     "lib/x86/server/libjvm.so",
     "lib/x86/client/libjvm.so",
+    "lib/i386/server/libjvm.so",
+    "lib/i386/client/libjvm.so",
     "lib/x86_64/server/libjvm.so",
     "lib/x86_64/client/libjvm.so",
     "jre/lib/arm/server/libjvm.so",
@@ -122,6 +127,8 @@ const JVM_CANDIDATES: &[&str] = &[
     "jre/lib/amd64/client/libjvm.so",
     "jre/lib/x86/server/libjvm.so",
     "jre/lib/x86/client/libjvm.so",
+    "jre/lib/i386/server/libjvm.so",
+    "jre/lib/i386/client/libjvm.so",
     "jre/lib/x86_64/server/libjvm.so",
     "jre/lib/x86_64/client/libjvm.so",
 ];
@@ -133,11 +140,13 @@ const JAVA8_CLASSLIB_CANDIDATES: &[&str] = &[
     "lib/aarch64/rt.jar",
     "lib/amd64/rt.jar",
     "lib/x86/rt.jar",
+    "lib/i386/rt.jar",
     "lib/x86_64/rt.jar",
     "jre/lib/arm/rt.jar",
     "jre/lib/aarch64/rt.jar",
     "jre/lib/amd64/rt.jar",
     "jre/lib/x86/rt.jar",
+    "jre/lib/i386/rt.jar",
     "jre/lib/x86_64/rt.jar",
 ];
 
