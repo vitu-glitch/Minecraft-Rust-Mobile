@@ -33,6 +33,42 @@ pub(crate) fn home_for_major(major: u32) -> Result<PathBuf, String> {
     Ok(runtime_home(&private_home(), major))
 }
 
+/// Choose the Android runtime for a Minecraft release. Mojang's version JSON
+/// javaVersion.majorVersion takes precedence; older manifests use the version-string fallback.
+pub(crate) fn major_for_minecraft_version(
+    minecraft_version: &str,
+    manifest_major: Option<u32>,
+) -> Result<u32, String> {
+    let major = starling_account::java::runtime_major_for_minecraft_version(
+        minecraft_version,
+        manifest_major,
+    )
+    .ok_or_else(|| {
+        format!(
+            "No supported Android Java runtime matches Minecraft {minecraft_version} (required Java: {}).",
+            manifest_major.map_or_else(|| "unknown".to_owned(), |value| value.to_string())
+        )
+    })?;
+    if starling_account::java::android_runtime_for_major(major, std::env::consts::ARCH).is_none() {
+        return Err(format!(
+            "Java {major} is not available for this Android architecture ({}).",
+            std::env::consts::ARCH
+        ));
+    }
+    Ok(major)
+}
+
+/// Install the runtime selected for an official Minecraft version manifest.
+pub(crate) fn install_for_minecraft_version(
+    minecraft_version: &str,
+    manifest_major: Option<u32>,
+    progress: &dyn Fn(u64, u64),
+    cancelled: &dyn Fn() -> bool,
+) -> Result<PathBuf, String> {
+    let major = major_for_minecraft_version(minecraft_version, manifest_major)?;
+    install_for_major(major, progress, cancelled)
+}
+
 /// Download and unpack the Java 25 runtime used by Starling's preparation step.
 pub(crate) fn install(
     progress: &dyn Fn(u64, u64),
@@ -352,6 +388,16 @@ fn reported_major(line: &str) -> Option<u32> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn minecraft_runtime_selection_uses_manifest_and_architecture() {
+        assert_eq!(major_for_minecraft_version("1.21.1", Some(25)).unwrap(), 25);
+        assert_eq!(major_for_minecraft_version("1.20.4", None).unwrap(), 17);
+        assert_eq!(major_for_minecraft_version("1.20.5", None).unwrap(), 21);
+        assert_eq!(major_for_minecraft_version("1.16.5", None).unwrap(), 17);
+        assert!(major_for_minecraft_version("26.1", Some(26)).is_err());
+        assert!(major_for_minecraft_version("not-a-version", None).is_err());
+    }
 
     #[test]
     fn runtime_is_kept_in_private_app_storage() {
