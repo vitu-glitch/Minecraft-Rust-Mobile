@@ -104,6 +104,16 @@ pub struct UiMetadata(HashMap<String, NineSlice>);
 pub fn set_metadata(metadata: UiMetadata) {
     *NINE_SLICE.write().unwrap_or_else(|e| e.into_inner()) = Some(metadata.0);
 }
+/// Merges a supplemental resource root's nine-slice metadata without replacing
+/// entries already loaded from the active pack stack. Existing pack metadata wins.
+pub fn merge_metadata(root: &ResourceSource) {
+    let additional = read_metadata(root).0;
+    let mut current = NINE_SLICE.write().unwrap_or_else(|e| e.into_inner());
+    let metadata = current.get_or_insert_with(HashMap::new);
+    for (sprite, scaling) in additional {
+        metadata.entry(sprite).or_insert(scaling);
+    }
+}
 /// Reads the metadata [`load_metadata`] puts in use, without putting it in use. Another
 /// namespace's sprites are named with it (`lobby:gui/sprites/...`), as the GUI atlas packs them.
 pub fn read_metadata(root: &ResourceSource) -> UiMetadata {
