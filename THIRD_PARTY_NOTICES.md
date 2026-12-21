@@ -335,12 +335,15 @@ BlueMap is licensed under the MIT license:
 ## OpenJDK for Android (downloaded on demand, not bundled)
 
 Starling downloads Android OpenJDK runtimes only when a feature needs them. The preparation
-step uses Java 25. The planned Java Edition mode supports separate Java 8, 17, 21 and 25
-runtimes so older Minecraft releases and current releases do not have to share one JVM.
+step uses Java 25. The runtime catalog contains Java 8, 17, 21 and 25 archives so Java Edition
+can select by Minecraft's declared Java requirement. Java 8 launch is currently gated off:
+legacy `.pack` JARs still need the `unpack200` conversion stage before that runtime can be used.
+Older versions currently select Java 17 as a best-effort fallback.
 
 OpenJDK 8, 17 and 21 archives are from
 [AngelAuraMC/angelauramc-openjdk-build](https://github.com/AngelAuraMC/angelauramc-openjdk-build),
-release `download`. OpenJDK 25 ARM64 and x86_64 use its `download_jre25` release.
+releases `download_jre8`, `download_jre17` and `download_jre21`, respectively.
+OpenJDK 25 ARM64 and x86_64 use its `download_jre25` release.
 ARM32 Java 25 uses OpenJDK 25.0.4 from
 [EclipseJRE](https://github.com/SouhardyaMaybe/EclipseJRE/releases/tag/jres-v1.0.0),
 archive `jre25-arm-20261009-release.tar.xz`; the publisher's ARM32 build returned incorrect
