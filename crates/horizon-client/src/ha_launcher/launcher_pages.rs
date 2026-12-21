@@ -6236,6 +6236,28 @@ impl Launcher {
                 self.catalog.browse(&self.home);
             }
             Some(Action::Play) => self.action(events)?,
+            Some(Action::JavaRuntimeProbe) => {
+                if self.java_runtime_worker.is_none() {
+                    self.catalog.status = "Downloading and verifying the Android Java 25 runtime…".into();
+                    let (sender, receiver) = std::sync::mpsc::channel();
+                    self.java_runtime_worker = Some(receiver);
+                    let spawned = std::thread::Builder::new()
+                        .name("java-runtime".into())
+                        .spawn(move || {
+                            let result = crate::ha_launcher::java_runtime::install(
+                                &|_, _| {},
+                                &|| false,
+                            )
+                            .and_then(|_| crate::ha_launcher::java_runtime::probe());
+                            let _ = sender.send(result);
+                        });
+                    if let Err(error) = spawned {
+                        self.java_runtime_worker = None;
+                        self.catalog.status =
+                            format!("Could not start Java runtime setup: {error}");
+                    }
+                }
+            }
             Some(Action::ChooseSetupDestination(directly)) => {
                 self.setup_destination_open = false;
                 self.catalog.config.open_directly = directly;
