@@ -2014,9 +2014,9 @@ impl Catalog {
                 )?;
                 if let Ok(instance_dir) = store.instance_dir(&instance) {
                     let marker = serde_json::json!({
-                        "project_id": project.id,
-                        "project_slug": project.slug,
-                        "version_id": version.id,
+                        "project_id": project.id.as_str(),
+                        "project_slug": project.slug.as_str(),
+                        "version_id": version.id.as_str(),
                     });
                     if let Ok(bytes) = serde_json::to_vec_pretty(&marker) {
                         if let Err(error) = std::fs::write(instance_dir.join("modrinth-project.json"), bytes) {
