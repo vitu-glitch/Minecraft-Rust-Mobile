@@ -752,14 +752,34 @@ fn button_with_room(
     }
     crate::widgets::narratable(|| narration([x, y, w, h]).hovered(hover || focused));
     crate::widgets::widget_cursor(hover, active);
-    let sprite = if !active {
+    // Android uses Mojang's Bedrock button set for the common GUI widgets too:
+    // pause menus, inventory dialogs, settings, world/server screens and confirmations.
+    // Keep tiny icon buttons and desktop untouched; fall back until the verified textures arrive.
+    let bedrock_buttons = cfg!(target_os = "android")
+        && w >= 72.0
+        && atlas
+            .sprites
+            .contains_key("gui/sprites/bedrock/ui/classic-button");
+    let sprite = if bedrock_buttons {
+        if !active {
+            "gui/sprites/bedrock/ui/button_border_dark"
+        } else if hover || focused {
+            "gui/sprites/bedrock/ui/NormalButtonStroke"
+        } else {
+            "gui/sprites/bedrock/ui/classic-button"
+        }
+    } else if !active {
         "gui/sprites/widget/button_disabled"
     } else if hover || focused {
         "gui/sprites/widget/button_highlighted"
     } else {
         "gui/sprites/widget/button"
     };
-    let sprite = button_take(sprite, x.round() as i32, y.round() as i32);
+    let sprite = if bedrock_buttons {
+        sprite.to_owned()
+    } else {
+        button_take(sprite, x.round() as i32, y.round() as i32)
+    };
     nine_slice(batch, atlas, &sprite, x, y, w, h, u32::MAX);
     let color = match pressed_label() {
         Some(rgb) if active && hover => rgba((rgb >> 16) as u8, (rgb >> 8) as u8, rgb as u8, 255),
