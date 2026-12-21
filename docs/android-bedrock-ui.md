@@ -57,21 +57,11 @@ sneak, sprint and movement. The verified Mojang textures are installed under the
 - attack and use (including pressed states)
 - jump, sneak and sprint (including pressed states)
 - joystick frame and knob
-- pause, settings and inventory icons, plus generic/Xbox/Nintendo/PlayStation controller glyphs
 - pause, settings and inventory icons, plus controller/gamepad glyphs
 
 This keeps the existing multitouch, hold/toggle and movement logic intact. The visual editor and
 its saved control presets remain available; this pass changes the source textures, not the
 player's customized positions.
-
-## Gamepad glyphs
-
-The Bedrock asset set also includes generic face-button and D-pad glyphs, controller/bumper/
-trigger/thumbstick icons, plus separate PS4 and PS5 face-button/D-pad artwork. The controller
-hint renderer now prefers these textures: generic glyphs for Xbox and Nintendo layouts, and PS5
-glyphs with PS4 fallback for PlayStation. Nintendo's configured A/B letter mapping is applied
-before choosing the glyph. If the Bedrock set has not been downloaded yet, the existing
-controller-family artwork and text fallback remain available.
 
 ## Gamepad glyphs
 
