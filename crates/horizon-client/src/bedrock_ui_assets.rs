@@ -1,0 +1,250 @@
+//! Verified runtime overlay of Mojang's Bedrock UI sample textures.
+//!
+//! The assets are not bundled in this repository or APK. Their manifest pins the exact upstream
+//! Git commit and Git blob hashes; the official Bedrock Samples EULA notice is retained beside
+//! the downloaded files.
+use serde_json::{Value, json};
+use std::{
+    fs,
+    io::Read,
+    path::{Component, Path},
+    time::Duration,
+};
+
+const MANIFEST: &str = include_str!("../../../packaging/android/bedrock-ui.json");
+const MAX_FILE_BYTES: u64 = 1024 * 1024;
+const UI_FOLDER: &str = "assets/minecraft/textures/gui/sprites/bedrock/ui";
+const LICENSE_PATH: &str = "assets/starling/bedrock-samples-LICENSE.md";
+
+fn git_blob_sha1(bytes: &[u8]) -> String {
+    use sha1::Digest;
+    let mut hash = sha1::Sha1::new();
+    hash.update(format!("blob {}\0", bytes.len()).as_bytes());
+    hash.update(bytes);
+    hash.finalize().iter().map(|byte| format!("{byte:02x}")).collect()
+}
+
+fn safe_asset_name(name: &str) -> Result<(), String> {
+    let path = Path::new(name);
+    if name.is_empty()
+        || path.components().any(|component| !matches!(component, Component::Normal(_)))
+        || path.components().count() != 1
+        || !name.is_ascii()
+    {
+        return Err(format!("Invalid Bedrock UI asset name: {name}"));
+    }
+    Ok(())
+}
+
+fn fetch_verified(
+    agent: &ureq::Agent,
+    repository: &str,
+    revision: &str,
+    source: &str,
+    expected_size: u64,
+    expected_sha1: &str,
+) -> Result<Vec<u8>, String> {
+    if source.is_empty() || source.starts_with('/') || source.contains("..") {
+        return Err(format!("Invalid Bedrock UI source path: {source}"));
+    }
+    if expected_size > MAX_FILE_BYTES {
+        return Err(format!("Bedrock UI file exceeds 1 MiB: {source}"));
+    }
+    let url = format!(
+        "https://raw.githubusercontent.com/{repository}/{revision}/{source}"
+    );
+    let mut bytes = Vec::with_capacity(expected_size as usize);
+    agent
+        .get(&url)
+        .call()
+        .map_err(|error| format!("{source}: {error}"))?
+        .into_reader()
+        .take(expected_size + 1)
+        .read_to_end(&mut bytes)
+        .map_err(|error| format!("{source}: {error}"))?;
+    if bytes.len() as u64 != expected_size || git_blob_sha1(&bytes) != expected_sha1 {
+        return Err(format!("Bedrock UI checksum/size mismatch: {source}"));
+    }
+    Ok(bytes)
+}
+
+fn write_atomically(path: &Path, bytes: &[u8]) -> Result<(), String> {
+    let parent = path.parent().ok_or_else(|| format!("No parent folder for {}", path.display()))?;
+    fs::create_dir_all(parent).map_err(|error| format!("{}: {error}", parent.display()))?;
+    let extension = path.extension().and_then(|value| value.to_str()).unwrap_or("tmp");
+    let part = path.with_extension(format!("{extension}.bedrock-part"));
+    fs::write(&part, bytes).map_err(|error| format!("{}: {error}", part.display()))?;
+    fs::rename(&part, path).map_err(|error| {
+        let _ = fs::remove_file(&part);
+        format!("{}: {error}", path.display())
+    })
+}
+
+/// Mojang's sample nine-slice JSON metadata becomes the PNG sidecar format already read by Starling.
+fn nineslice_mcmeta(source: &[u8], name: &str) -> Result<Vec<u8>, String> {
+    let value: Value = serde_json::from_slice(source)
+        .map_err(|error| format!("{name}: invalid nine-slice JSON: {error}"))?;
+    let size = value["base_size"]
+        .as_array()
+        .filter(|values| values.len() == 2)
+        .ok_or_else(|| format!("{name}: missing base_size"))?;
+    let width = size[0].as_u64().filter(|value| *value > 0)
+        .ok_or_else(|| format!("{name}: invalid base width"))?;
+    let height = size[1].as_u64().filter(|value| *value > 0)
+        .ok_or_else(|| format!("{name}: invalid base height"))?;
+    let border_value = &value["nineslice_size"];
+    let edges = if let Some(value) = border_value.as_u64() {
+        [value; 4]
+    } else {
+        let values = border_value.as_array()
+            .filter(|values| values.len() == 4)
+            .ok_or_else(|| format!("{name}: invalid nineslice_size"))?;
+        [
+            values[0].as_u64().ok_or_else(|| format!("{name}: invalid left border"))?,
+            values[1].as_u64().ok_or_else(|| format!("{name}: invalid top border"))?,
+            values[2].as_u64().ok_or_else(|| format!("{name}: invalid right border"))?,
+            values[3].as_u64().ok_or_else(|| format!("{name}: invalid bottom border"))?,
+        ]
+    };
+    let meta = json!({
+        "gui": {
+            "scaling": {
+                "type": "nine_slice",
+                "width": width,
+                "height": height,
+                "border": {
+                    "left": edges[0],
+                    "top": edges[1],
+                    "right": edges[2],
+                    "bottom": edges[3]
+                },
+                "stretch_inner": true
+            }
+        }
+    });
+    serde_json::to_vec(&meta).map_err(|error| error.to_string())
+}
+
+/// Downloads the small Bedrock UI sample overlay into the app-private resource root.
+/// Existing textures are checked against Git blob SHA-1; changed/corrupt files are replaced.
+pub fn fetch(root: &Path) -> Result<usize, String> {
+    if !root.join("assets/minecraft").is_dir() {
+        return Err(format!("{} holds no prepared Minecraft resources", root.display()));
+    }
+    let manifest: Value = serde_json::from_str(MANIFEST)
+        .map_err(|error| format!("Invalid Bedrock UI manifest: {error}"))?;
+    let repository = manifest["repository"].as_str().ok_or("Missing Bedrock UI repository")?;
+    let revision = manifest["revision"].as_str().ok_or("Missing Bedrock UI revision")?;
+    let files = manifest["files"].as_array().ok_or("Missing Bedrock UI files")?;
+    if files.len() > 256 {
+        return Err("Too many Bedrock UI assets in manifest".into());
+    }
+    let agent = ureq::AgentBuilder::new()
+        .redirects(0)
+        .timeout_connect(Duration::from_secs(15))
+        .timeout_read(Duration::from_secs(30))
+        .build();
+    let directory = root.join(UI_FOLDER);
+    fs::create_dir_all(&directory)
+        .map_err(|error| format!("{}: {error}", directory.display()))?;
+
+    let mut written = 0usize;
+    for entry in files {
+        let name = entry["name"].as_str().ok_or("Missing Bedrock UI asset name")?;
+        let source = entry["source"].as_str().ok_or("Missing Bedrock UI source")?;
+        let sha1 = entry["sha1"].as_str().ok_or("Missing Bedrock UI Git hash")?;
+        let size = entry["size"].as_u64().ok_or("Missing Bedrock UI size")?;
+        safe_asset_name(name)?;
+        let kind = entry["kind"].as_str().ok_or("Missing Bedrock UI asset kind")?;
+
+        match kind {
+            "png" => {
+                if !name.ends_with(".png") {
+                    return Err(format!("Expected a PNG asset: {name}"));
+                }
+                let target = directory.join(name);
+                let already_present = fs::read(&target)
+                    .is_ok_and(|existing| git_blob_sha1(&existing) == sha1);
+                if !already_present {
+                    let bytes = fetch_verified(&agent, repository, revision, source, size, sha1)?;
+                    write_atomically(&target, &bytes)?;
+                    written += 1;
+                }
+            }
+            "nine_slice" => {
+                if name.ends_with(".png") {
+                    return Err(format!("Unexpected .png extension on metadata name: {name}"));
+                }
+                let image_name = format!("{name}.png");
+                safe_asset_name(&image_name)?;
+                // Metadata files are tiny; fetch and validate the source then regenerate the sidecar.
+                let source_bytes = fetch_verified(&agent, repository, revision, source, size, sha1)?;
+                let meta = nineslice_mcmeta(&source_bytes, name)?;
+                let target = directory.join(format!("{image_name}.mcmeta"));
+                if fs::read(&target).ok().as_deref() != Some(meta.as_slice()) {
+                    write_atomically(&target, &meta)?;
+                    written += 1;
+                }
+            }
+            other => return Err(format!("Unsupported Bedrock UI manifest kind: {other}")),
+        }
+    }
+
+    // Keep Mojang's exact terms beside the runtime-fetched images.
+    if let Some(license) = manifest.get("license") {
+        let source = license["source"].as_str().ok_or("Missing Bedrock UI license source")?;
+        let sha1 = license["sha1"].as_str().ok_or("Missing Bedrock UI license hash")?;
+        let size = license["size"].as_u64().ok_or("Missing Bedrock UI license size")?;
+        let target = root.join(LICENSE_PATH);
+        let existing = fs::read(&target).ok();
+        if existing.as_deref().is_none_or(|bytes| git_blob_sha1(bytes) != sha1) {
+            let bytes = fetch_verified(&agent, repository, revision, source, size, sha1)?;
+            write_atomically(&target, &bytes)?;
+            written += 1;
+        }
+    }
+    log::info!(
+        "Bedrock UI overlay: checked {} Mojang assets from {revision}; downloaded/repaired {written}",
+        files.len()
+    );
+    Ok(written)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn git_blob_hash_includes_the_blob_header() {
+        assert_eq!(
+            git_blob_sha1(b""),
+            "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+        );
+    }
+
+    #[test]
+    fn converts_scalar_and_per_edge_nineslice_metadata() {
+        let scalar = br#"{"nineslice_size":2,"base_size":[5,5]}"#;
+        let converted = nineslice_mcmeta(scalar, "classic-button").unwrap();
+        let value: Value = serde_json::from_slice(&converted).unwrap();
+        assert_eq!(value["gui"]["scaling"]["width"], 5);
+        assert_eq!(value["gui"]["scaling"]["height"], 5);
+        assert_eq!(value["gui"]["scaling"]["border"]["left"], 2);
+        assert_eq!(value["gui"]["scaling"]["border"]["bottom"], 2);
+
+        let edges = br#"{"nineslice_size":[1,2,3,4],"base_size":[10,22]}"#;
+        let converted = nineslice_mcmeta(edges, "hotbar_end_cap").unwrap();
+        let value: Value = serde_json::from_slice(&converted).unwrap();
+        assert_eq!(value["gui"]["scaling"]["border"]["left"], 1);
+        assert_eq!(value["gui"]["scaling"]["border"]["top"], 2);
+        assert_eq!(value["gui"]["scaling"]["border"]["right"], 3);
+        assert_eq!(value["gui"]["scaling"]["border"]["bottom"], 4);
+    }
+
+    #[test]
+    fn rejects_paths_and_unexpected_asset_kinds() {
+        assert!(safe_asset_name("../escape.png").is_err());
+        assert!(safe_asset_name("nested/icon.png").is_err());
+        assert!(safe_asset_name("icon.png").is_ok());
+    }
+}
