@@ -400,9 +400,9 @@ fn archive_override_count(archive_path: &Path) -> Result<usize, String> {
     let mut count = 0;
     for i in 0..zip.len() {
         let entry = zip.by_index(i).map_err(|e| e.to_string())?;
+        let name = entry.name().map_err(|e| e.to_string())?;
         if !entry.is_dir()
-            && (entry.name()?.starts_with("overrides/")
-                || entry.name()?.starts_with("client-overrides/"))
+            && (name.starts_with("overrides/") || name.starts_with("client-overrides/"))
         {
             count += 1;
         }
