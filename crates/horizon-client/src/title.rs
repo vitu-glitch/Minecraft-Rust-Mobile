@@ -4266,6 +4266,12 @@ mod classic_tests {
             let profile = buttons.iter().find(|button| button.id == 80).unwrap();
             let dressing_room = buttons.iter().find(|button| button.id == 81).unwrap();
             assert_eq!((profile.x, profile.w, profile.height()), (12.0, 128.0, 28.0));
+            assert_eq!(profile.label, "Profile");
+            assert_eq!(profile.leading, Some(("bedrock/ui/icon_steve", 16.0)));
+            assert!(profile.trailing.is_none());
+            assert_eq!(dressing_room.label, "Dressing Room");
+            assert!(dressing_room.leading.is_none());
+            assert!(dressing_room.trailing.is_none());
             assert_eq!((profile.y, dressing_room.y), (h - 34.0, h - 34.0));
             assert_eq!((dressing_room.x, dressing_room.w, dressing_room.height()), (w - 140.0, 128.0, 28.0));
         }
