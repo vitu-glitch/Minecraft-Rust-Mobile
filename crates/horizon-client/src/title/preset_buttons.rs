@@ -32,7 +32,7 @@ impl Title {
                         button_x,
                         top,
                         button_w,
-                        &lang::get_or("menu.singleplayer", "Play"),
+                        &lang::get_or("menu.play", "Play"),
                         true,
                         1,
                     ),
@@ -56,7 +56,7 @@ impl Title {
                         button_x,
                         top + (button_h + gap) * 3.0,
                         button_w,
-                        &lang::get_or("menu.options", "Settings"),
+                        &lang::get_or("menu.settings", "Settings"),
                         true,
                         3,
                     )
@@ -108,6 +108,7 @@ impl Title {
                         button.icon = Some((icon, 15.0));
                         buttons.push(button);
                     }
+                    if top + total_h + 58.0 <= h {
                     buttons.push(b(
                         (w / 2.0).floor() - 50.0,
                         top + total_h + 38.0,
@@ -116,6 +117,7 @@ impl Title {
                         true,
                         2,
                     ));
+                    }
                     if crate::accounts::in_game() {
                         buttons.push(b(4.0, 4.0, 120.0, &account::main_label(), true, 80));
                     }
