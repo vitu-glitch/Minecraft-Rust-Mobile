@@ -1661,7 +1661,7 @@ pub fn draw_single_mcpe_control(
         Control::Chat => "ui/chat_icon",
         Control::Debug => "ui/debug_icon",
         Control::Perspective => "ui/perspective_icon",
-        Control::Inventory => "ui/more-dots",
+        Control::Inventory => "ui/inventory_icon",
         Control::Settings => "ui/gear",
         Control::Offhand => "ui/offhand_icon",
         Control::Shield => "ui/shield_icon",
