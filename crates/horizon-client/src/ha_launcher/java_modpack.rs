@@ -20,6 +20,7 @@ const MAX_ARCHIVE_BYTES: u64 = 256 << 20;
 const MAX_INDEX_BYTES: u64 = 16 << 20;
 const MAX_ENTRIES: usize = 32_768;
 const MAX_EXPANDED_BYTES: u64 = 8 << 30;
+const MAX_PACK_DOWNLOAD_BYTES: u64 = 8 << 30;
 static PART_ID: AtomicU64 = AtomicU64::new(0);
 
 #[derive(Clone)]
@@ -285,6 +286,7 @@ fn read_pack(
     }
     let mut downloads = Vec::new();
     let mut destinations = HashSet::new();
+    let mut total_download_size = 0u64;
     for item in files {
         if item["env"]["client"].as_str() == Some("unsupported") {
             continue;
@@ -308,6 +310,12 @@ fn read_pack(
         let size = item["fileSize"]
             .as_u64()
             .ok_or_else(|| format!("{relative} has no valid file size."))?;
+        total_download_size = total_download_size
+            .checked_add(size)
+            .ok_or("The modpack's total download size overflowed.")?;
+        if total_download_size > MAX_PACK_DOWNLOAD_BYTES {
+            return Err("The modpack's downloads exceed the 8 GiB safety limit.".into());
+        }
         let basename = path
             .file_name()
             .ok_or_else(|| format!("{relative} has no filename."))?
