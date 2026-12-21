@@ -125,6 +125,31 @@ pub fn major_for_minecraft_version(version: &str) -> Option<u32> {
     }
 }
 
+/// Choose the smallest runtime generation we publish that can run the requested Java
+/// bytecode. Java 16 programs can run on 17, Java 18-20 on 21, and Java 22-25 on 25.
+pub fn compatible_runtime_major(required_major: u32) -> Option<u32> {
+    match required_major {
+        1..=8 => Some(8),
+        9..=17 => Some(17),
+        18..=21 => Some(21),
+        22..=25 => Some(25),
+        _ => None,
+    }
+}
+
+/// Pick a runtime using Mojang's version manifest when it declares javaVersion.majorVersion;
+/// older manifests fall back to the game's release version.
+pub fn runtime_major_for_minecraft_version(
+    minecraft_version: &str,
+    manifest_major: Option<u32>,
+) -> Option<u32> {
+    let required = match manifest_major {
+        Some(major) => major,
+        None => major_for_minecraft_version(minecraft_version)?,
+    };
+    compatible_runtime_major(required)
+}
+
 /// Runtime archives for a particular Java major and this process's Android ABI.
 pub fn android_runtime_for_major(major: u32, arch: &str) -> Option<&'static Runtime> {
     match (major, arch) {
@@ -460,6 +485,27 @@ mod architecture_tests {
             assert_eq!(major_for_minecraft_version(version), Some(java), "{version}");
         }
         assert_eq!(major_for_minecraft_version("unknown"), None);
+    }
+
+    #[test]
+    fn manifest_java_requirement_overrides_the_minecraft_version_fallback() {
+        assert_eq!(
+            runtime_major_for_minecraft_version("1.17.1", Some(16)),
+            Some(17)
+        );
+        assert_eq!(
+            runtime_major_for_minecraft_version("1.21.1", Some(25)),
+            Some(25)
+        );
+        assert_eq!(
+            runtime_major_for_minecraft_version("1.21.1", None),
+            Some(21)
+        );
+        assert_eq!(
+            runtime_major_for_minecraft_version("1.20.4", None),
+            Some(17)
+        );
+        assert_eq!(compatible_runtime_major(26), None);
     }
 
     #[test]
