@@ -113,14 +113,14 @@ impl Title {
                         buttons.push(button);
                     }
                     if top + total_h + 58.0 <= h {
-                    buttons.push(b(
-                        (w / 2.0).floor() - 50.0,
-                        top + total_h + 38.0,
-                        100.0,
-                        &lang::get_or("menu.quit", "Quit Game"),
-                        true,
-                        2,
-                    ));
+                        buttons.push(b(
+                            (w / 2.0).floor() - 50.0,
+                            top + total_h + 38.0,
+                            100.0,
+                            &lang::get_or("menu.quit", "Quit Game"),
+                            true,
+                            2,
+                        ));
                     }
                     if crate::accounts::in_game() {
                         buttons.push(b(4.0, 4.0, 120.0, &account::main_label(), true, 80));
