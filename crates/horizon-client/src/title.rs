@@ -506,6 +506,7 @@ pub(crate) struct Button {
     x: f32,
     y: f32,
     w: f32,
+    height: f32,
     label: String,
     enabled: bool,
     id: u8,
@@ -517,13 +518,9 @@ pub(crate) struct Button {
     action: Option<crate::widgets::Action>,
 }
 impl Button {
-    /// Bedrock-style title buttons are taller than the classic Java menu widgets.
+    /// The button's own height; title screens reuse IDs, so this is explicit per instance.
     pub(crate) fn height(&self) -> f32 {
-        match self.id {
-            1 | 2 | 3 | 4 | 8 => 34.0,
-            80 | 81 => 28.0,
-            _ => 20.0,
-        }
+        self.height
     }
     fn does(mut self, action: crate::widgets::Action) -> Self {
         self.action = Some(action);
