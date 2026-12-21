@@ -237,6 +237,7 @@ pub(super) enum Action {
     SettingsCat(SettingsCategory),
     Play,
     JavaRuntimeProbe,
+    ImportJavaModpack,
     ChooseSetupDestination(bool),
     PauseInstall,
     CancelInstall,
@@ -1468,8 +1469,10 @@ impl Launcher {
 
                 let play_w = content_w.min(256.0);
                 let minimum_y = card_y + card_h + 12.0;
-                let stacked_y = (h - 142.0).max(minimum_y);
+                let stacked_y = (h - 190.0).max(minimum_y);
                 let java_y = stacked_y + 54.0;
+                let modpack_y = java_y + 44.0;
+                let show_modpack = modpack_y + 34.0 <= h - 44.0;
                 let show_java = java_y + 38.0 <= h - 44.0;
                 let btn_y = if show_java {
                     stacked_y
@@ -1546,6 +1549,16 @@ impl Launcher {
                         label,
                         Action::JavaRuntimeProbe,
                         supported && !java_busy,
+                    );
+                }
+                if show_modpack {
+                    button(
+                        &mut ui,
+                        &mut self.targets,
+                        [content_x, modpack_y, play_w, 34.0],
+                        "Import Modrinth .mrpack",
+                        Action::ImportJavaModpack,
+                        !crate::ha_launcher::documents::busy(),
                     );
                 }
             }
@@ -6236,6 +6249,17 @@ impl Launcher {
                 self.catalog.browse(&self.home);
             }
             Some(Action::Play) => self.action(events)?,
+            Some(Action::ImportJavaModpack) => {
+                match crate::ha_launcher::documents::begin_java_modpack_import() {
+                    Ok(()) => {
+                        self.catalog.status =
+                            "Choose a Modrinth .mrpack file to import into a separate Java instance.".into();
+                    }
+                    Err(error) => {
+                        self.catalog.status = format!("Could not start modpack import: {error}");
+                    }
+                }
+            }
             Some(Action::JavaRuntimeProbe) => {
                 if self.java_runtime_worker.is_none() {
                     self.catalog.status = "Downloading and verifying the Android Java 25 runtime…".into();
