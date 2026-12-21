@@ -802,6 +802,7 @@ enum SettingControl<'a> {
 fn page_icon(page: Page) -> Icon {
     match page {
         Page::Play => Icon::Play,
+        Page::Modpacks => Icon::Packs,
         Page::Mods => Icon::Mods,
         Page::Packs => Icon::Packs,
         Page::Shaders => Icon::Shaders,
@@ -1245,7 +1246,7 @@ impl Launcher {
             my3_border(),
         );
         let nav_start_y = 62.0;
-        let nav_step = ((h - nav_start_y - 14.0) / 6.0).clamp(36.0, 48.0);
+        let nav_step = ((h - nav_start_y - 14.0) / 7.0).clamp(36.0, 48.0);
         let nav_h = (nav_step - 5.0).clamp(32.0, 41.0);
         let selected_idx = Page::ALL
             .iter()
@@ -1581,7 +1582,9 @@ impl Launcher {
                 content_x,
                 header_y,
                 my3_text(),
-                if page == Page::Mods {
+                if page == Page::Modpacks {
+                    "Modpacks"
+                } else if page == Page::Mods {
                     "Mods"
                 } else if page == Page::Shaders {
                     "Shader Packs"
@@ -1619,7 +1622,9 @@ impl Launcher {
             let search_y = 98.0 + slide_y;
             let search_btn_w = 98.0;
             let field_w = (content_w - search_btn_w - 8.0).max(120.0);
-            let search_hint = if page == Page::Mods {
+            let search_hint = if page == Page::Modpacks {
+                "Search Modrinth modpacks..."
+            } else if page == Page::Mods {
                 "Search mods or paste .hmod HTTPS link..."
             } else {
                 "Search catalog..."
@@ -1650,27 +1655,29 @@ impl Launcher {
             );
 
             let kind = match page {
-                Page::Mods => crate::ha_launcher::client::content_files::Kind::Mods,
+                Page::Modpacks | Page::Mods => crate::ha_launcher::client::content_files::Kind::Mods,
                 Page::Shaders => crate::ha_launcher::client::content_files::Kind::Shaders,
                 _ => crate::ha_launcher::client::content_files::Kind::Packs,
             };
             let sub_y = 140.0 + slide_y;
-            button(
-                &mut ui,
-                &mut self.targets,
-                [content_x, sub_y, 114.0, 29.0],
-                "Open folder",
-                Action::OpenFolder(kind),
-                false,
-            );
-            button(
-                &mut ui,
-                &mut self.targets,
-                [content_x + 122.0, sub_y, 114.0, 29.0],
-                "Import file",
-                Action::Import(kind),
-                false,
-            );
+            if page != Page::Modpacks {
+                button(
+                    &mut ui,
+                    &mut self.targets,
+                    [content_x, sub_y, 114.0, 29.0],
+                    "Open folder",
+                    Action::OpenFolder(kind),
+                    false,
+                );
+                button(
+                    &mut ui,
+                    &mut self.targets,
+                    [content_x + 122.0, sub_y, 114.0, 29.0],
+                    "Import file",
+                    Action::Import(kind),
+                    false,
+                );
+            }
             if !compact {
                 let status_line = self.error.as_deref().unwrap_or(&self.catalog.status);
                 let fitted_status = ui.fit_text(
