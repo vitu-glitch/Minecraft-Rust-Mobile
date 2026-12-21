@@ -1264,13 +1264,12 @@ fn icon_buttons_show_their_tooltip_while_hovered() {
     let mut frame = 12_067_000;
     let (none, plain) = draw_hovered(&f.title, &atlas, (0.0, 0.0), &mut frame);
     assert_eq!(none, None);
-    // The Bedrock title stack places the desktop icon row at y 230, 20 high.
-    // MenuTooltipPositioner puts the tooltip 12 right of the pointer and 12 below.
-    // three icons, centred (its Mods stay in Options), 12 left of the fork's four.
+    // The Bedrock title stack places the desktop icon row at y 230. With little
+    // room below it, MenuTooltipPositioner places the tooltip above the hovered icon.
     for (id, text, top_left) in [
-        (5, "Friends", (228.0, 252.0)),
-        (6, "Change Language", (252.0, 252.0)),
-        (7, "Accessibility Settings", (276.0, 252.0)),
+        (5, "Friends", (228.0, 216.0)),
+        (6, "Change Language", (252.0, 216.0)),
+        (7, "Accessibility Settings", (276.0, 216.0)),
     ] {
         let mouse = button_middle(&f.title, id);
         let (tooltip, drawn) = draw_hovered(&f.title, &atlas, mouse, &mut frame);
