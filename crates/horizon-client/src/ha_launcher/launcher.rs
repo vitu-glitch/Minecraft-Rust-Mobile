@@ -50,6 +50,7 @@ pub(super) struct Launcher {
     pub(super) control_editor: Option<crate::ha_launcher::client::touch::TouchControls>,
     worker: Option<mpsc::Receiver<std::result::Result<(), String>>>,
     java_runtime_worker: Option<mpsc::Receiver<std::result::Result<String, String>>>,
+    java_runtime_progress: Arc<Mutex<(u64, u64)>>,
     error: Option<String>,
     catalog: Catalog,
     targets: Vec<([f32; 4], pages::Action)>,
@@ -201,6 +202,7 @@ impl Launcher {
             control_editor: None,
             worker: None,
             java_runtime_worker: None,
+            java_runtime_progress: Arc::new(Mutex::new((0, 0))),
             error: None,
             catalog,
             targets: vec![],
@@ -646,6 +648,18 @@ impl ApplicationHandler for Launcher {
                 } else {
                     self.fail(error);
                 }
+            }
+        }
+        if self.java_runtime_worker.is_some() {
+            let (done, total) = *self
+                .java_runtime_progress
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner);
+            if total > 0 {
+                let percent = ((done.saturating_mul(100) / total).min(100)) as u8;
+                self.catalog.status = format!("Downloading Java 25 runtime: {percent}%");
+            } else {
+                self.catalog.status = "Checking Java 25 runtime…".into();
             }
         }
         if let Some(result) = self
