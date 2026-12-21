@@ -5740,7 +5740,10 @@ impl Launcher {
                         crate::ha_launcher::catalog::RendererMode::Vulkan;
                 }
                 crate::ha_launcher::client::ui_theme::motion::set_reduced_motion(
-                    self.catalog.config.super_perf_mode || self.catalog.config.battery_perf_mode,
+                    self.catalog.config.disable_launcher_animations
+                        || self.catalog.config.low_end_mode
+                        || self.catalog.config.super_perf_mode
+                        || self.catalog.config.battery_perf_mode,
                 );
                 self.catalog.config.save(&self.home)?;
                 self.catalog.config.apply_experimental_to_game(&self.home);
@@ -5761,7 +5764,10 @@ impl Launcher {
                     self.catalog.config.max_fps_mode = false;
                 }
                 crate::ha_launcher::client::ui_theme::motion::set_reduced_motion(
-                    self.catalog.config.super_perf_mode || self.catalog.config.battery_perf_mode,
+                    self.catalog.config.disable_launcher_animations
+                        || self.catalog.config.low_end_mode
+                        || self.catalog.config.super_perf_mode
+                        || self.catalog.config.battery_perf_mode,
                 );
                 self.catalog.config.save(&self.home)?;
                 self.catalog.config.apply_experimental_to_game(&self.home);
