@@ -133,6 +133,21 @@ impl Launcher {
             }
         });
         let mut catalog = Catalog::new(&home);
+        let start_page_marker = home.join("launcher-start-page");
+        if let Ok(page) = std::fs::read_to_string(&start_page_marker) {
+            let _ = std::fs::remove_file(&start_page_marker);
+            match page.trim() {
+                "modpacks" => {
+                    catalog.page = Page::Modpacks;
+                    catalog.search(&home);
+                }
+                "skins" => {
+                    catalog.page = Page::Skins;
+                    catalog.scroll = 0.0;
+                }
+                _ => {}
+            }
+        }
         if crate::ha_launcher::diagnostics::previous_unclean(&home) {
             catalog.status = crate::ha_launcher::diagnostics::summary(&home);
         }
