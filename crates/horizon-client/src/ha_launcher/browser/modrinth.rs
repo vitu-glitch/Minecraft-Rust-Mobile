@@ -335,3 +335,39 @@ mod shader_tests {
         assert_eq!(facets(&query), r#"[["project_type:shader"]]"#);
     }
 }
+
+#[cfg(test)]
+mod modpack_catalog_tests {
+    use super::*;
+
+    #[test]
+    fn modpack_search_facets_only_include_modpack_projects_and_download_sort() {
+        let mut query = Query::new("", Kind::Modpack);
+        query.everything = true;
+        query.filters.sort = Some(details::Sort::Downloads);
+        assert_eq!(facets(&query), r#"[["project_type:modpack"]]"#);
+        assert!(search_url(&query).contains("index=downloads"));
+    }
+
+    #[test]
+    fn modrinth_search_hits_are_parsed_as_modpacks() {
+        let hit = serde_json::json!({
+            "project_type": "modpack",
+            "project_id": "AABBCCDD",
+            "slug": "example-pack",
+            "title": "Example Pack",
+            "description": "A test modpack",
+            "author": "Test Author",
+            "downloads": 12345,
+            "icon_url": "https://cdn.modrinth.com/data/AABBCCDD/icon.png",
+            "versions": ["1.21.1"],
+            "categories": ["fabric", "adventure"]
+        });
+        let project = parse_hit(&hit).unwrap();
+        assert_eq!(project.kind, Kind::Modpack);
+        assert_eq!(project.id, "AABBCCDD");
+        assert_eq!(project.title, "Example Pack");
+        assert_eq!(project.game_versions, vec!["1.21.1"]);
+        assert!(project.loaders.contains(&"fabric".to_owned()));
+    }
+}
