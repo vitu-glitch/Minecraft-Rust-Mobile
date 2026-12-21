@@ -199,7 +199,8 @@ impl Orientation {
     }
 }
 const LOW_END_BACKUP_DIR: &str = ".starling-low-end-backup";
-const LOW_END_SETTINGS_FILES: [&str; 2] = ["options.txt", "horizon-graphics.txt"];
+const LOW_END_SETTINGS_FILES: [&str; 3] =
+    ["options.txt", "horizon-graphics.txt", "horizon-touch.json"];
 
 /// Keep the player's exact graphics choices so Low-End Mode can be undone without
 /// guessing which options they had before enabling it.
@@ -490,7 +491,14 @@ impl Config {
             if let Err(error) = std::fs::remove_dir_all(&backup) {
                 log::warn!("Low-End Mode was disabled and settings restored, but {} remains: {error}", backup.display());
             }
-            self.apply_experimental_to_game(home);
+            // Settings files are restored byte-for-byte above. Only refresh the runtime flags;
+            // applying the whole profile here would overwrite some of the restored choices.
+            crate::ha_launcher::client::android_runtime::set_experimental_leaf_culling(
+                self.experimental_leaf_culling,
+            );
+            crate::ha_launcher::client::ui_theme::motion::set_game_animations_disabled(
+                self.disable_game_animations,
+            );
         }
         crate::ha_launcher::client::ui_theme::motion::set_reduced_motion(
             self.disable_launcher_animations || self.low_end_mode
@@ -2878,6 +2886,24 @@ mod low_end_backup_tests {
         assert!(game.join(LOW_END_BACKUP_DIR).join("ready").is_file());
 
         std::fs::remove_dir_all(game.join(LOW_END_BACKUP_DIR)).unwrap();
+        let _ = std::fs::remove_dir_all(game);
+    }
+
+    #[test]
+    fn low_end_backup_restores_existing_touch_settings_too() {
+        let game = scratch("touch");
+        let options = b"renderDistance:8\n";
+        let graphics = b"resolutionScale:100\n";
+        let touch = b"{\\"disable_game_animations\\":false,\\"resolution_scale_percent\\":75}";
+        std::fs::write(game.join("options.txt"), options).unwrap();
+        std::fs::write(game.join("horizon-graphics.txt"), graphics).unwrap();
+        std::fs::write(game.join("horizon-touch.json"), touch).unwrap();
+
+        backup_low_end_settings(&game).unwrap();
+        std::fs::write(game.join("horizon-touch.json"), b"changed").unwrap();
+        restore_low_end_settings(&game).unwrap();
+
+        assert_eq!(std::fs::read(game.join("horizon-touch.json")).unwrap(), touch);
         let _ = std::fs::remove_dir_all(game);
     }
 
