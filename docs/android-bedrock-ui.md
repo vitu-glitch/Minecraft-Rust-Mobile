@@ -17,7 +17,9 @@ revision and all SHA-1/size records together.
 Official UI definitions such as `resource_pack/ui/start_screen.json` and
 `resource_pack/ui/hud_screen.json` are reference material, not executable Rust UI code.
 The implementation recreates the useful layout in Starling's existing screen/input system and
-uses Mojang's images; it does not execute Bedrock's JSON UI runtime.
+uses Mojang's images; it does not execute Bedrock's JSON UI runtime. The in-game touch HUD and
+common menu buttons now prefer the downloaded Bedrock images; world rendering, panorama, and
+Marketplace services remain Starling's own.
 
 ## Main menu
 
@@ -33,6 +35,12 @@ On Android, the main title screen now uses a centered Bedrock-inspired stack:
 The main buttons use Mojang's light/classic button sprites and converted nine-slice metadata,
 so the borders keep their proportions as the button width changes. Profile and Dressing Room
 use the original Bedrock Steve/hangar icons.
+
+On Android, the same Bedrock button skin is also used by wide common GUI buttons and title-screen
+buttons on server lists, world selection, dialogs, settings and confirmations. Small icon buttons
+keep their compact shape. The change is gated on the downloaded Bedrock texture being present, so
+an offline first launch falls back to Starling's existing widgets rather than rendering blank
+buttons.
 
 The game keeps its existing title-screen panorama behind these controls. The sample repository's
 `start_screen.json` describes Bedrock's actual screen layout and bindings, but it does not supply
