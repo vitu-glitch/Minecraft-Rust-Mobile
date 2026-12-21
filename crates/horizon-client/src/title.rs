@@ -4227,7 +4227,7 @@ mod classic_tests {
             for (index, (id, label)) in [
                 (1, "Play"),
                 (4, "Servers"),
-                (8, "Modpacks"),
+                (8, if cfg!(target_os = "android") { "Modpacks" } else { "Realms" }),
                 (3, "Settings"),
             ]
             .into_iter()
@@ -4241,10 +4241,18 @@ mod classic_tests {
                 assert!(button.enabled);
                 if id == 8 {
                     assert!(button.label.contains(label));
+                    let expected_action = if cfg!(target_os = "android") {
+                        Action::Launcher
+                    } else {
+                        Action::None
+                    };
                     assert_eq!(
                         title.click(x + 10.0, button.y + button_h / 2.0, (w, h)),
-                        (Action::Launcher, true)
+                        (expected_action, true)
                     );
+                    if !cfg!(target_os = "android") {
+                        assert!(matches!(&title.mode, Mode::Realms(_)));
+                    }
                     title.mode = Mode::Main;
                 }
             }
@@ -4305,7 +4313,15 @@ mod classic_tests {
 
         title.mode = Mode::Main;
         let (x, y) = center(8);
-        assert_eq!(title.click(x, y, (480.0, 320.0)), (Action::Launcher, true));
+        let expected_action = if cfg!(target_os = "android") {
+            Action::Launcher
+        } else {
+            Action::None
+        };
+        assert_eq!(title.click(x, y, (480.0, 320.0)), (expected_action, true));
+        if !cfg!(target_os = "android") {
+            assert!(matches!(&title.mode, Mode::Realms(_)));
+        }
     }
 
     #[test]
