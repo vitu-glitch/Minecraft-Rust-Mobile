@@ -13,6 +13,10 @@ fn private_home() -> PathBuf {
     horizon_client::logging::private_home()
 }
 
+fn runtime_home(private: &Path, major: u32) -> PathBuf {
+    private.join(format!("java-runtime/jre{major}"))
+}
+
 /// The app-private folder holding a particular Java major.
 pub(crate) fn home_for_major(major: u32) -> Result<PathBuf, String> {
     if starling_account::java::android_runtime_for_major(major, std::env::consts::ARCH).is_none() {
@@ -21,12 +25,7 @@ pub(crate) fn home_for_major(major: u32) -> Result<PathBuf, String> {
             std::env::consts::ARCH
         ));
     }
-    Ok(private_home().join(format!("java-runtime/jre{major}")))
-}
-
-/// The preparation runtime. Kept as Java 25 so the existing setup flow does not change.
-pub(crate) fn home() -> PathBuf {
-    private_home().join("java-runtime/jre25")
+    Ok(runtime_home(&private_home(), major))
 }
 
 /// Download and unpack the Java 25 runtime used by Starling's preparation step.
@@ -54,7 +53,7 @@ pub(crate) fn install_for_major(
     let _guard = INSTALL_LOCK
         .lock()
         .unwrap_or_else(PoisonError::into_inner);
-    let home = private_home().join(format!("java-runtime/jre{major}"));
+    let home = runtime_home(&private_home(), major);
     // A valid marker with missing runtime files means the cache was damaged after installation.
     // Remove it so the installer cannot mistake the partial folder for a complete runtime.
     if starling_account::java::installed(runtime, &home) && validate_home(&home).is_err() {
@@ -190,8 +189,12 @@ mod tests {
     fn runtime_is_kept_in_private_app_storage() {
         let private = Path::new("/data/user/0/example/files");
         assert_eq!(
-            private.join("java-runtime/jre25"),
+            runtime_home(private, 25),
             private.join("java-runtime/jre25")
+        );
+        assert_eq!(
+            runtime_home(private, 21),
+            private.join("java-runtime/jre21")
         );
     }
 
