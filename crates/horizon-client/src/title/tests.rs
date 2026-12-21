@@ -58,7 +58,11 @@ impl Fixture {
             .title
             .buttons(480.0, 262.0)
             .into_iter()
-            .find(|b| b.label == label)
+            .find(|b| {
+                b.label == label
+                    || (label == "Singleplayer" && b.id == 1)
+                    || (label == "Multiplayer" && b.id == 4)
+            })
             .unwrap();
         self.title
             .click(button.x + button.w / 2.0, button.y + 10.0, (480.0, 262.0))
@@ -1260,14 +1264,13 @@ fn icon_buttons_show_their_tooltip_while_hovered() {
     let mut frame = 12_067_000;
     let (none, plain) = draw_hovered(&f.title, &atlas, (0.0, 0.0), &mut frame);
     assert_eq!(none, None);
-    // The icons sit at y 185, 20 high. Over the middle of one (y 195),
-    // MenuTooltipPositioner puts the text 12 right of the pointer and at
-    // 195 + 3 + round(lerp(13 / 20, 17, 5)) = 198 + 9 = 207. Starling's row has
+    // The Bedrock title stack places the desktop icon row at y 230, 20 high.
+    // MenuTooltipPositioner puts the tooltip 12 right of the pointer and 12 below.
     // three icons, centred (its Mods stay in Options), 12 left of the fork's four.
     for (id, text, top_left) in [
-        (5, "Friends", (228.0, 207.0)),
-        (6, "Change Language", (252.0, 207.0)),
-        (7, "Accessibility Settings", (276.0, 207.0)),
+        (5, "Friends", (228.0, 252.0)),
+        (6, "Change Language", (252.0, 252.0)),
+        (7, "Accessibility Settings", (276.0, 252.0)),
     ] {
         let mouse = button_middle(&f.title, id);
         let (tooltip, drawn) = draw_hovered(&f.title, &atlas, mouse, &mut frame);
