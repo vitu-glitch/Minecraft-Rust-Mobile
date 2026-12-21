@@ -78,6 +78,11 @@ and Java game process are not yet connected.
 
 The Android rendering/runtime integration research is tracked in [android-java-bridge.md](android-java-bridge.md), including the Amethyst/Pojav bridge findings and the required licensing gate.
 
+The current Rust game already has multiplayer server-list, direct-connect, LAN discovery and
+friend-invite screens. See [android-low-end-and-multiplayer.md](android-low-end-and-multiplayer.md)
+for the supported server path, protocol boundary and the reversible low-end graphics profile.
+This is native Rust-engine multiplayer, not yet Java modpack multiplayer.
+
 ## Validation status
 
 The fork's default branch is still `starling`. The Android and CI workflow files in this
