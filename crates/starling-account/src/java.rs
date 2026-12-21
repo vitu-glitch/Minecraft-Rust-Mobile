@@ -40,9 +40,6 @@ pub const JRE25_ANDROID_X86_64: Runtime = Runtime {
 
 // OpenJDK 8, 17 and 21 archives from AngelAuraMC's Android multi-architecture builds.
 // These are downloaded on demand, verified by SHA-256, and never bundled into the APK.
-const OPENJDK_ANDROID_RELEASE: &str =
-    "https://github.com/AngelAuraMC/angelauramc-openjdk-build/releases/download/download";
-
 pub const JRE8_ANDROID_ARM: Runtime = Runtime {
     url: "https://github.com/AngelAuraMC/angelauramc-openjdk-build/releases/download/download/jre8-android-arm.tar.xz",
     sha256: "9dbee3b09af5f170e2ed9dd596bc81d0e573c88f8bf760c59c8fadbb9073d1e7",
@@ -448,6 +445,39 @@ mod tests {
 #[cfg(test)]
 mod architecture_tests {
     use super::*;
+
+    #[test]
+    fn minecraft_versions_select_their_minimum_java_generation() {
+        for (version, java) in [
+            ("1.16.5", 8),
+            ("1.17", 17),
+            ("1.20.4", 17),
+            ("1.20.5", 21),
+            ("1.21.1", 21),
+            ("26.1", 25),
+            ("26.1-snapshot-1", 25),
+        ] {
+            assert_eq!(major_for_minecraft_version(version), Some(java), "{version}");
+        }
+        assert_eq!(major_for_minecraft_version("unknown"), None);
+    }
+
+    #[test]
+    fn multi_runtime_matrix_has_verified_architecture_specific_archives() {
+        for major in [8, 17, 21] {
+            for arch in ["arm", "aarch64", "x86", "x86_64"] {
+                let runtime = android_runtime_for_major(major, arch)
+                    .unwrap_or_else(|| panic!("missing Java {major} for {arch}"));
+                assert_eq!(runtime.sha256.len(), 64);
+                assert!(runtime.url.contains(&format!("jre{major}-android-{arch}.tar.xz")));
+                assert!(runtime.size > 20_000_000);
+            }
+        }
+        assert!(android_runtime_for_major(25, "aarch64").is_some());
+        assert!(android_runtime_for_major(25, "x86_64").is_some());
+        assert!(android_runtime_for_major(25, "x86").is_none());
+        assert!(android_runtime_for_major(8, "riscv64").is_none());
+    }
 
     #[test]
     fn runtime_downloads_match_the_process_and_never_substitute_another_cpu() {
