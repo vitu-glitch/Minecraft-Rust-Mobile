@@ -269,6 +269,48 @@ fn restore_low_end_settings(game: &Path) -> Result<(), String> {
     Ok(())
 }
 
+/// Conservative graphics profile for devices that struggle with the normal mobile preset.
+/// Keep native framebuffer resolution: the renderer's measured low-tier path can be geometry
+/// bound, and smaller intermediate targets have been slower on at least one Adreno 619 phone.
+fn apply_low_end_graphics(settings: &mut crate::ha_launcher::client::settings::Settings) {
+    use crate::ha_launcher::client::graphics::{FarDetail, LeafCullingMode, Preset};
+    // Performance preset enables asynchronous culling and block-entity caches.
+    crate::ha_launcher::client::graphics::apply_preset(Preset::Performance, settings);
+    settings.render_distance = 4;
+    settings.simulation_distance = 5;
+    settings.max_fps = 30;
+    settings.vsync = true;
+    settings.clouds = "false".into();
+    settings.cloud_range = 1;
+    settings.particles = 2;
+    settings.entity_distance = 0.5;
+    settings.entity_shadows = false;
+    settings.smooth_lighting = false;
+    settings.biome_blend = 0;
+    settings.mipmap_levels = 0;
+    settings.weather_radius = 1;
+    settings.cutout_leaves = false;
+    settings.graphics_preset = "fast".into();
+    settings.menu_blur = 0;
+    settings.chunk_fade = 0.0;
+    settings.horizon.resolution_scale = 100;
+    settings.horizon.dynamic_resolution = false;
+    settings.horizon.target_fps = 30;
+    settings.horizon.animated_textures = false;
+    settings.horizon.shader_pack.clear();
+    settings.horizon.taa = false;
+    settings.horizon.fxaa = false;
+    settings.horizon.hdr = crate::ha_launcher::client::graphics::HdrMode::Off;
+    settings.horizon.lod_distance = 0;
+    settings.horizon.far_detail = FarDetail::Mobile;
+    settings.horizon.leaf_culling = LeafCullingMode::Hidden;
+    settings.horizon.cave_culling = true;
+    // Small upload bursts limit sudden GPU work; automatic workers leave CPU room for rendering
+    // and the integrated server rather than pinning every core with chunk generation.
+    settings.horizon.upload_budget_kib = 1024;
+    settings.horizon.workers = 0;
+}
+
 impl Config {
     pub fn game_settings(&self, home: &Path) -> crate::ha_launcher::client::settings::Settings {
         crate::ha_launcher::client::settings::Settings::load(
@@ -475,43 +517,7 @@ impl Config {
             settings.menu_blur = 0;
         }
         if self.low_end_mode {
-            use crate::ha_launcher::client::graphics::{FarDetail, LeafCullingMode, Preset};
-            // The normal Performance preset enables its safe culling and block-entity caches.
-            // Override its distances and visuals for phones that struggle with even 6 chunks.
-            crate::ha_launcher::client::graphics::apply_preset(Preset::Performance, &mut settings);
-            settings.render_distance = 4;
-            settings.simulation_distance = 5;
-            settings.max_fps = 30;
-            settings.vsync = true;
-            settings.clouds = "false".into();
-            settings.cloud_range = 1;
-            settings.particles = 2;
-            settings.entity_distance = 0.5;
-            settings.entity_shadows = false;
-            settings.smooth_lighting = false;
-            settings.biome_blend = 0;
-            settings.mipmap_levels = 0;
-            settings.weather_radius = 1;
-            settings.cutout_leaves = false;
-            settings.graphics_preset = "fast".into();
-            settings.menu_blur = 0;
-            settings.chunk_fade = 0.0;
-            settings.horizon.resolution_scale = 100;
-            settings.horizon.dynamic_resolution = false;
-            settings.horizon.target_fps = 30;
-            settings.horizon.animated_textures = false;
-            settings.horizon.shader_pack.clear();
-            settings.horizon.taa = false;
-            settings.horizon.fxaa = false;
-            settings.horizon.hdr = crate::ha_launcher::client::graphics::HdrMode::Off;
-            settings.horizon.lod_distance = 0;
-            settings.horizon.far_detail = FarDetail::Mobile;
-            settings.horizon.leaf_culling = LeafCullingMode::Hidden;
-            settings.horizon.cave_culling = true;
-            // Smaller upload bursts reduce frame spikes on weak GPUs. Keep worker
-            // count automatic so the render thread is not starved by chunk generation.
-            settings.horizon.upload_budget_kib = 1024;
-            settings.horizon.workers = 0;
+            apply_low_end_graphics(&mut settings);
         } else if self.super_perf_mode {
             settings.render_distance = settings.render_distance.min(8);
             settings.simulation_distance = settings.simulation_distance.min(6);
@@ -2899,5 +2905,49 @@ mod low_end_backup_tests {
         let error = restore_low_end_settings(&game).unwrap_err();
         assert!(error.contains("backup is missing"));
         let _ = std::fs::remove_dir_all(game);
+    }
+}
+
+#[cfg(test)]
+mod low_end_profile_tests {
+    use super::*;
+
+    #[test]
+    fn very_low_end_profile_prioritizes_cpu_and_gpu_headroom_without_lowering_resolution() {
+        let mut settings = crate::ha_launcher::client::settings::Settings::default();
+        settings.horizon.resolution_scale = 75;
+        settings.horizon.shader_pack = "heavy-shader".into();
+        settings.horizon.workers = 12;
+
+        apply_low_end_graphics(&mut settings);
+
+        assert_eq!(settings.render_distance, 4);
+        assert_eq!(settings.simulation_distance, 5);
+        assert_eq!(settings.max_fps, 30);
+        assert!(settings.vsync);
+        assert_eq!(settings.clouds, "false");
+        assert_eq!(settings.particles, 2);
+        assert_eq!(settings.entity_distance, 0.5);
+        assert!(!settings.entity_shadows);
+        assert!(!settings.smooth_lighting);
+        assert_eq!(settings.biome_blend, 0);
+        assert_eq!(settings.mipmap_levels, 0);
+        assert_eq!(settings.horizon.resolution_scale, 100);
+        assert!(!settings.horizon.dynamic_resolution);
+        assert_eq!(settings.horizon.target_fps, 30);
+        assert!(!settings.horizon.animated_textures);
+        assert!(settings.horizon.shader_pack.is_empty());
+        assert_eq!(settings.horizon.upload_budget_kib, 1024);
+        assert_eq!(settings.horizon.workers, 0);
+        assert_eq!(
+            settings.horizon.entity_culling,
+            crate::ha_launcher::client::graphics::EntityCullingMode::Asynchronous
+        );
+        assert_eq!(
+            settings.horizon.particle_culling,
+            crate::ha_launcher::client::graphics::ParticleCullingMode::Asynchronous
+        );
+        assert!(settings.horizon.cache_chests);
+        assert!(settings.horizon.cache_signs);
     }
 }
