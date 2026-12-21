@@ -1991,6 +1991,11 @@ impl HudAtlas {
                 (root, "assets/minecraft/textures/gui/bedrock", "gui/bedrock"),
                 (
                     root,
+                    "assets/minecraft/textures/gui/sprites/bedrock/ui",
+                    "gui/sprites/bedrock/ui",
+                ),
+                (
+                    root,
                     "assets/starling/textures/gui/sprites/touch",
                     "starling:gui/sprites/touch",
                 ),
@@ -1998,6 +2003,11 @@ impl HudAtlas {
                     defaults,
                     "assets/minecraft/textures/gui/bedrock",
                     "gui/bedrock",
+                ),
+                (
+                    defaults,
+                    "assets/minecraft/textures/gui/sprites/bedrock/ui",
+                    "gui/sprites/bedrock/ui",
                 ),
                 (
                     defaults,
