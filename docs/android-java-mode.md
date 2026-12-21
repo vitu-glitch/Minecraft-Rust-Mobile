@@ -47,10 +47,19 @@ The Android branch now has the first reusable pieces for Java mode:
   reads the selected runtime's actual `JAVA_VERSION` from its `release` file rather than
   assuming every runtime is Java 25.
 
-These changes are a runtime and storage foundation, not yet a Minecraft Java game launch. The
-on-device acceptance check is the Java 25 version probe. It must be run on an ARM64 Android
-device before the next milestone can be considered proven. The instance store is not yet exposed
-as a profile editor in the UI.
+- `ha_launcher/java_modpack.rs` imports Modrinth `.mrpack` files into isolated Java instances.
+  It checks the archive paths, duplicate entries, symlinks, download URLs, SHA hashes and size
+  limits; copies `overrides/` and `client-overrides/`; skips files marked client-unsupported;
+  and leaves server-only overrides out. Mod files are downloaded only after their checksums and
+  sizes are present.
+- The Play page now exposes **Import Modrinth .mrpack** and uses Android's system document picker.
+  Import creates a separate instance and records the selected Fabric/Quilt/Forge/NeoForge version.
+  It does **not** install that loader or start the Java game yet.
+
+These changes are a runtime, storage and modpack-import foundation, not yet a Minecraft Java game
+launch. The Java 25 version probe and a real .mrpack import must both be tested on an ARM64 Android
+device. The instance store is not yet exposed as a full profile editor, and Fabric/Forge/NeoForge
+launchers are not yet connected.
 
 The Android rendering/runtime integration research is tracked in [android-java-bridge.md](android-java-bridge.md), including the Amethyst/Pojav bridge findings and the required licensing gate.
 
