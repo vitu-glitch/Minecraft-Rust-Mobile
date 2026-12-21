@@ -11,7 +11,7 @@ The Android game does not bundle Mojang's PNG files in this source repository or
 It downloads the selected small asset set from that exact revision at runtime, checks each
 Git blob SHA-1 and file size, writes assets atomically into the app-private resource directory,
 and retains Mojang's license file beside the downloaded textures. The manifest currently names
-133 PNG/nine-slice assets. When a new Bedrock sample revision is chosen, update the pinned
+181 PNG/nine-slice assets. When a new Bedrock sample revision is chosen, update the pinned
 revision and all SHA-1/size records together.
 
 Official UI definitions such as `resource_pack/ui/start_screen.json` and
@@ -60,6 +60,15 @@ sneak, sprint and movement. The verified Mojang textures are installed under the
 This keeps the existing multitouch, hold/toggle and movement logic intact. The visual editor and
 its saved control presets remain available; this pass changes the source textures, not the
 player's customized positions.
+
+## Gamepad glyphs
+
+The Bedrock asset set also includes generic face-button and D-pad glyphs, controller/bumper/
+trigger/thumbstick icons, and separate PS4 and PS5 face-button/D-pad artwork. The controller
+hint renderer now prefers these Bedrock textures: generic glyphs for Xbox and Nintendo layouts,
+and PS5 glyphs with PS4 fallback for PlayStation. Nintendo's configured A/B letter mapping is
+applied before choosing its glyph. If those textures are not yet installed, the existing
+controller-family art and text fallback remain available.
 
 ## HUD
 
