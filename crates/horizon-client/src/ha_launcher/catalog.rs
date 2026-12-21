@@ -1880,6 +1880,120 @@ impl Catalog {
             result
         });
     }
+    /// Installs the newest Modrinth version that publishes a .mrpack directly from the catalog.
+    /// The pack is staged in app-private storage, hash-checked, then imported as its own Java instance.
+    fn install_java_modpack(&mut self, _home: &Path, index: usize) {
+        let Some(project) = self.results.get(index).cloned() else {
+            return;
+        };
+        if project.source != browser::SourceId::Modrinth || project.kind != Kind::Modpack {
+            self.status = "Only Modrinth Java modpacks can be installed from this catalog.".into();
+            return;
+        }
+        if self.busy() || self.download_label(&project).is_some() {
+            return;
+        }
+
+        let private = crate::ha_launcher::client::logging::private_home();
+        self.downloading = Some((project.source, project.id.clone()));
+        self.downloading_title = project.title.clone();
+        self.downloading_size_mib = 64.0;
+        self.transfer.reset();
+        self.failed = None;
+        self.paused.store(false, Ordering::Relaxed);
+        self.cancelled.store(false, Ordering::Relaxed);
+        *self.progress.lock().unwrap_or_else(|e| e.into_inner()) = 0.0;
+
+        let progress = self.progress.clone();
+        let progress_stage = self.progress_stage.clone();
+        let paused = self.paused.clone();
+        let cancelled = self.cancelled.clone();
+        self.job("Resolving Modrinth modpack…", move || {
+            let report = |stage: &str, fraction: f32| {
+                while paused.load(Ordering::Relaxed) && !cancelled.load(Ordering::Relaxed) {
+                    std::thread::sleep(Duration::from_millis(50));
+                }
+                if !stage.is_empty() {
+                    *progress_stage.lock().unwrap_or_else(|e| e.into_inner()) = stage.to_owned();
+                }
+                if fraction.is_finite() {
+                    *progress.lock().unwrap_or_else(|e| e.into_inner()) =
+                        fraction.clamp(0.0, 1.0);
+                }
+            };
+
+            if cancelled.load(Ordering::Relaxed) {
+                return Err("Modpack installation cancelled.".into());
+            }
+            report("Finding the latest modpack release…", 0.02);
+            let versions = browser::modrinth::Modrinth.versions(&project)?;
+            let selected = versions.iter().find_map(|version| {
+                let file = version
+                    .files
+                    .iter()
+                    .find(|file| file.primary && file.name.to_ascii_lowercase().ends_with(".mrpack"))
+                    .or_else(|| {
+                        version
+                            .files
+                            .iter()
+                            .find(|file| file.name.to_ascii_lowercase().ends_with(".mrpack"))
+                    })?;
+                Some((version.clone(), file.clone()))
+            });
+            let Some((version, file)) = selected else {
+                return Err("Modrinth has no downloadable .mrpack release for this project.".into());
+            };
+            if file.size == 0 || file.size > (256 << 20) {
+                return Err("The selected .mrpack has an invalid size or exceeds 256 MiB.".into());
+            }
+            if let Some(reason) = browser::download::refuse(&file) {
+                return Err(format!("Modrinth's modpack file cannot be verified: {reason}"));
+            }
+            if cancelled.load(Ordering::Relaxed) {
+                return Err("Modpack installation cancelled.".into());
+            }
+
+            let staging = private.join("java-modpacks/downloads");
+            std::fs::create_dir_all(&staging)
+                .map_err(|e| format!("Could not prepare the modpack cache: {e}"))?;
+            report("Downloading the .mrpack file…", 0.04);
+            let archive = browser::download::fetch_cancellable(
+                &file,
+                &staging,
+                &|fraction| {
+                    report("Downloading the .mrpack file…", 0.04 + fraction.clamp(0.0, 1.0) * 0.20);
+                },
+                &|| cancelled.load(Ordering::Relaxed),
+            )?;
+
+            let result = (|| {
+                if cancelled.load(Ordering::Relaxed) {
+                    return Err("Modpack installation cancelled.".into());
+                }
+                report("Verifying pack and downloading its contents…", 0.25);
+                let store = crate::ha_launcher::java_instances::Store::new(&private);
+                let instance = crate::ha_launcher::java_modpack::import(
+                    &archive,
+                    &project.title,
+                    &store,
+                    &|stage, fraction| report(stage, 0.25 + fraction.clamp(0.0, 1.0) * 0.75),
+                    &|| cancelled.load(Ordering::Relaxed),
+                )?;
+                report("Modpack files installed", 1.0);
+                Ok(Reply::JavaModpackDone(
+                    format!(
+                        "Installed {} ({}) as a separate Java instance. The pack files are ready; Java game and loader launching are still being integrated.",
+                        instance.name, version.number
+                    ),
+                    project.source,
+                    project.id.clone(),
+                ))
+            })();
+            let _ = std::fs::remove_file(&archive);
+            result
+        });
+    }
+
     pub fn install(&mut self, home: &Path, index: usize) {
         let Some(project) = self.results.get(index).cloned() else {
             return;
