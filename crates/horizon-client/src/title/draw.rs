@@ -811,7 +811,13 @@ impl Title {
             let hover = b.enabled && (inside || is_focused);
             let bedrock_buttons = cfg!(target_os = "android")
                 && b.w >= 72.0
-                && atlas.sprites.contains_key("gui/sprites/bedrock/ui/classic-button");
+                && [
+                    "gui/sprites/bedrock/ui/classic-button",
+                    "gui/sprites/bedrock/ui/NormalButtonStroke",
+                    "gui/sprites/bedrock/ui/button_border_dark",
+                ]
+                .iter()
+                .all(|name| atlas.sprites.contains_key(*name));
             let sprite = if bedrock_buttons {
                 if !b.enabled {
                     "gui/sprites/bedrock/ui/button_border_dark"
