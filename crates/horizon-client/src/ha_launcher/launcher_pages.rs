@@ -236,6 +236,7 @@ pub(super) enum Action {
     Page(Page),
     SettingsCat(SettingsCategory),
     Play,
+    JavaRuntimeProbe,
     ChooseSetupDestination(bool),
     PauseInstall,
     CancelInstall,
@@ -1465,8 +1466,16 @@ impl Launcher {
                     ),
                 );
 
-                let btn_y = (h - 92.0).max(card_y + card_h + 12.0);
                 let play_w = content_w.min(256.0);
+                let minimum_y = card_y + card_h + 12.0;
+                let stacked_y = (h - 142.0).max(minimum_y);
+                let java_y = stacked_y + 54.0;
+                let show_java = java_y + 38.0 <= h - 44.0;
+                let btn_y = if show_java {
+                    stacked_y
+                } else {
+                    (h - 92.0).max(minimum_y)
+                };
                 let is_launching = self.launching;
                 if is_launching {
                     let radius = 19.0;
@@ -1514,6 +1523,29 @@ impl Launcher {
                         &format!("Profile {} v", self.catalog.config.profile + 1),
                         Action::Profile,
                         false,
+                    );
+                }
+                if show_java {
+                    let supported =
+                        starling_account::java::android_runtime(std::env::consts::ARCH).is_some();
+                    let java_busy = self.java_runtime_worker.is_some();
+                    let java_installed = crate::ha_launcher::java_runtime::installed();
+                    let label = if !supported {
+                        "Java 25 unavailable on this CPU"
+                    } else if java_busy {
+                        "Preparing Java 25 runtime…"
+                    } else if java_installed {
+                        "Test Java 25 runtime"
+                    } else {
+                        "Install & test Java 25"
+                    };
+                    button(
+                        &mut ui,
+                        &mut self.targets,
+                        [content_x, java_y, play_w, 38.0],
+                        label,
+                        Action::JavaRuntimeProbe,
+                        supported && !java_busy,
                     );
                 }
             }
