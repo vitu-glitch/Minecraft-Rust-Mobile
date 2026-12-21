@@ -6474,6 +6474,13 @@ impl Launcher {
                 self.chooser = None;
             }
             Some(Action::ChooseProfile(profile)) => {
+                // Low-End Mode's graphics backup belongs to the currently selected profile.
+                // Restore it before changing profiles so the saved settings never cross over.
+                if profile != self.catalog.config.profile && self.catalog.config.low_end_mode {
+                    self.catalog.config.set_low_end_mode(false, &self.home)?;
+                    self.catalog.status =
+                        "Potato Mode was turned off and the previous profile's graphics were restored.".into();
+                }
                 std::fs::create_dir_all(if profile == 0 {
                     self.home.clone()
                 } else {
@@ -6492,6 +6499,10 @@ impl Launcher {
                 self.chooser = Some(super::chooser::Chooser::confirm_delete_profile(profile));
             }
             Some(Action::ConfirmDeleteProfile(profile)) => {
+                // Restore the settings backup before deleting the profile that owns it.
+                if profile == self.catalog.config.profile && self.catalog.config.low_end_mode {
+                    self.catalog.config.set_low_end_mode(false, &self.home)?;
+                }
                 // Profile 0 is the game folder itself: it has no Delete.
                 if profile != 0 {
                     let dir = self
