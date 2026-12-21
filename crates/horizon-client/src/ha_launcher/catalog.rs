@@ -475,7 +475,9 @@ impl Config {
                 self.super_perf_mode = previous.0;
                 self.battery_perf_mode = previous.1;
                 self.max_fps_mode = previous.2;
-                let _ = restore_low_end_settings(&game);
+                if restore_low_end_settings(&game).is_ok() {
+                    let _ = std::fs::remove_dir_all(game.join(LOW_END_BACKUP_DIR));
+                }
                 return Err(error);
             }
             self.apply_experimental_to_game(home);
