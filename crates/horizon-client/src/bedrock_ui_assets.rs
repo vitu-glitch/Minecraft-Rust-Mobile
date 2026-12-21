@@ -323,6 +323,37 @@ mod tests {
     }
 
     #[test]
+    fn pinned_manifest_has_unique_safe_mojang_sources() {
+        let manifest: Value = serde_json::from_str(MANIFEST).unwrap();
+        let files = manifest["files"].as_array().unwrap();
+        assert!(!files.is_empty());
+        let mut names = std::collections::HashSet::new();
+        for entry in files {
+            let name = entry["name"].as_str().unwrap();
+            let source = entry["source"].as_str().unwrap();
+            let kind = entry["kind"].as_str().unwrap();
+            safe_asset_name(name).unwrap();
+            assert!(names.insert(name), "duplicate Bedrock UI asset name: {name}");
+            assert!(source.starts_with("resource_pack/textures/"), "{source}");
+            assert!(!source.contains(".."), "{source}");
+            match kind {
+                "png" => {
+                    assert!(name.ends_with(".png"));
+                    runtime_texture_alias(source).unwrap();
+                }
+                "nine_slice" => {
+                    assert!(!name.ends_with(".png"));
+                    assert!(source.ends_with(".json"));
+                }
+                _ => panic!("unsupported Bedrock UI asset kind: {kind}"),
+            }
+        }
+        let license = &manifest["license"];
+        assert_eq!(license["source"], "LICENSE.md");
+        assert!(license["size"].as_u64().unwrap() <= MAX_FILE_BYTES);
+    }
+
+    #[test]
     fn rejects_paths_and_unexpected_asset_kinds() {
         assert!(safe_asset_name("../escape.png").is_err());
         assert!(safe_asset_name("nested/icon.png").is_err());
