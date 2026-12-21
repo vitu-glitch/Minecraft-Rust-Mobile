@@ -10,6 +10,7 @@ impl Title {
             x,
             y,
             w,
+            height: 20.0,
             label: label.into(),
             enabled,
             id,
@@ -63,6 +64,9 @@ impl Title {
                         )
                         .does(crate::widgets::Action::Options),
                     ];
+                    for button in &mut buttons {
+                        button.height = button_h;
+                    }
 
                     let bottom_width = ((w - 36.0) / 2.0).clamp(80.0, 128.0);
                     let bottom_y = (h - 34.0).max(4.0);
@@ -74,6 +78,7 @@ impl Title {
                         true,
                         80,
                     );
+                    profile.height = 28.0;
                     profile.trailing = Some(("bedrock/ui/icon_steve", 16.0));
                     buttons.push(profile);
                     let mut dressing_room = b(
@@ -84,6 +89,7 @@ impl Title {
                         true,
                         81,
                     );
+                    dressing_room.height = 28.0;
                     dressing_room.trailing = Some(("bedrock/ui/icon_hangar", 16.0));
                     buttons.push(dressing_room);
                     buttons
