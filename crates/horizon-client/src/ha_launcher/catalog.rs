@@ -449,6 +449,25 @@ impl Page {
         matches!(self, Self::Modpacks | Self::Packs | Self::Mods | Self::Shaders)
     }
 }
+/// The newest available Modrinth project version that contains a distributable .mrpack file.
+fn newest_modrinth_mrpack(
+    versions: &[browser::Version],
+) -> Option<(browser::Version, browser::FileRef)> {
+    versions.iter().find_map(|version| {
+        let file = version
+            .files
+            .iter()
+            .find(|file| file.primary && file.name.to_ascii_lowercase().ends_with(".mrpack"))
+            .or_else(|| {
+                version
+                    .files
+                    .iter()
+                    .find(|file| file.name.to_ascii_lowercase().ends_with(".mrpack"))
+            })?;
+        Some((version.clone(), file.clone()))
+    })
+}
+
 enum Reply {
     Done(String, crate::ha_launcher::client::content_files::Kind),
     JavaModpackDone(String, browser::SourceId, String),
@@ -1960,19 +1979,7 @@ impl Catalog {
             }
             report("Finding the latest modpack release…", 0.02);
             let versions = browser::modrinth::Modrinth.versions(&project)?;
-            let selected = versions.iter().find_map(|version| {
-                let file = version
-                    .files
-                    .iter()
-                    .find(|file| file.primary && file.name.to_ascii_lowercase().ends_with(".mrpack"))
-                    .or_else(|| {
-                        version
-                            .files
-                            .iter()
-                            .find(|file| file.name.to_ascii_lowercase().ends_with(".mrpack"))
-                    })?;
-                Some((version.clone(), file.clone()))
-            });
+            let selected = newest_modrinth_mrpack(&versions);
             let Some((version, file)) = selected else {
                 return Err("Modrinth has no downloadable .mrpack release for this project.".into());
             };
@@ -2625,3 +2632,55 @@ mod package_id_tests {
         let _ = std::fs::remove_dir_all(&dir);
     }
 }
+
+#[cfg(test)]
+mod modpack_catalog_tests {
+    use super::*;
+
+    fn file(name: &str, primary: bool) -> browser::FileRef {
+        browser::FileRef {
+            url: "https://cdn.modrinth.com/data/test/test.mrpack".into(),
+            name: name.into(),
+            size: 1024,
+            sha512: Some("a".repeat(128)),
+            sha256: None,
+            sha1: None,
+            primary,
+        }
+    }
+
+    fn version(id: &str, files: Vec<browser::FileRef>) -> browser::Version {
+        browser::Version {
+            id: id.into(),
+            number: id.into(),
+            published: id.into(),
+            game_versions: vec!["1.21.1".into()],
+            loaders: vec!["fabric".into()],
+            files,
+            required: vec![],
+            blocked: None,
+        }
+    }
+
+    #[test]
+    fn chooses_newest_version_that_has_a_mrpack_file() {
+        let versions = vec![
+            version("newest-no-pack", vec![file("client.jar", true)]),
+            version(
+                "next-with-pack",
+                vec![file("server.zip", true), file("client.mrpack", false)],
+            ),
+            version("older-pack", vec![file("older.mrpack", true)]),
+        ];
+        let (selected, selected_file) = newest_modrinth_mrpack(&versions).unwrap();
+        assert_eq!(selected.id, "next-with-pack");
+        assert_eq!(selected_file.name, "client.mrpack");
+    }
+
+    #[test]
+    fn catalog_install_requires_a_mrpack_file() {
+        let versions = vec![version("jar-only", vec![file("modpack.jar", true)])];
+        assert!(newest_modrinth_mrpack(&versions).is_none());
+    }
+}
+
