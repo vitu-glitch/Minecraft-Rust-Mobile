@@ -56,14 +56,25 @@ The Android branch now has the first reusable pieces for Java mode:
   Import creates a separate instance and records the selected Fabric/Quilt/Forge/NeoForge version.
   It does **not** install that loader or start the Java game yet.
 
+- The launcher now has a dedicated **Modpacks** navigation page. It searches the public
+  Modrinth catalog (popular packs by default, text search when the player types), shows project
+  icons, descriptions, download counts, Minecraft versions and loader tags, and starts installation
+  from the row's **Install** action. No browser download or manual file picking is required.
+- Catalog installation resolves the newest Modrinth project version with a `.mrpack` file,
+  verifies the archive against its published checksum, imports its client files and overrides,
+  creates a separate Java instance, and saves the Modrinth project id so the catalog remembers it.
+  The card shows **Pack files ready** after import. It still does not download the base Minecraft
+  client, install the loader, or launch the Java game; those are the next runtime milestones.
+
 - The browser downloader now supports cancellation between read chunks. Cancelling a
   Modrinth artifact download removes its partial `.part` file; a failed pack import removes
   the incomplete Java instance. The tests cover both rollback and traversal rejection.
 
-These changes are a runtime, storage and modpack-import foundation, not yet a Minecraft Java game
-launch. The Java 25 version probe and a real .mrpack import must both be tested on an ARM64 Android
-device. The instance store is not yet exposed as a full profile editor, and Fabric/Forge/NeoForge
-launchers are not yet connected.
+These changes provide the in-app Modrinth catalog and automatic .mrpack download/import,
+alongside the Java runtime and instance-storage foundation. They are not yet a Minecraft Java game
+launch. The Java 25 probe and a real catalog installation must be tested on an ARM64 Android device.
+The base Minecraft client download, Fabric/Quilt/Forge/NeoForge installation, LWJGL rendering bridge
+and Java game process are not yet connected.
 
 The Android rendering/runtime integration research is tracked in [android-java-bridge.md](android-java-bridge.md), including the Amethyst/Pojav bridge findings and the required licensing gate.
 
