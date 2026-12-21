@@ -790,7 +790,7 @@ impl TouchControls {
                     Control::Sneak => "ui/sneak",
                     Control::Pause => "ui/pause_icon",
                     Control::Chat | Control::Debug | Control::Perspective => "gui",
-                    Control::Inventory => "ui/more-dots",
+                    Control::Inventory => "ui/inventory_icon",
                     Control::Settings => "ui/gear",
                     Control::Offhand | Control::Shield => "ui/joystick_knob",
                     _ => continue,
