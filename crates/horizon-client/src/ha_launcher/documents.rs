@@ -24,6 +24,7 @@ struct Request {
     target_dir: Option<PathBuf>,
     home: PathBuf,
     cache: PathBuf,
+    java_modpack: bool,
 }
 struct Conflict {
     kind: Kind,
@@ -122,6 +123,7 @@ pub fn begin(kind: Kind, home: PathBuf) -> std::result::Result<(), String> {
         target_dir: None,
         home,
         cache,
+        java_modpack: false,
     });
     if !crate::ha_launcher::native_ime::pick_document() {
         picker_failed("Android document picker is unavailable");
@@ -130,6 +132,32 @@ pub fn begin(kind: Kind, home: PathBuf) -> std::result::Result<(), String> {
     notice(format!("Choose a {} file", kind.label()), false);
     Ok(())
 }
+/// Opens Android's document picker for a Modrinth Java Edition modpack.
+pub fn begin_java_modpack_import() -> std::result::Result<(), String> {
+    if busy() {
+        return Err("Finish or cancel the current import first".into());
+    }
+    CANCEL.store(false, Ordering::Relaxed);
+    crate::ha_launcher::platform::hide();
+    let cache = crate::ha_launcher::platform::cache_dir()
+        .ok_or("Could not access the Android modpack import cache")?
+        .join("java-modpack-imports");
+    STATE.lock().unwrap_or_else(|e| e.into_inner()).request = Some(Request {
+        kind: Kind::Mods,
+        appearance: None,
+        target_dir: None,
+        home: crate::ha_launcher::client::logging::private_home(),
+        cache,
+        java_modpack: true,
+    });
+    if !crate::ha_launcher::native_ime::pick_document() {
+        picker_failed("Android document picker is unavailable");
+        return Err("Android document picker is unavailable".into());
+    }
+    notice("Choose a Modrinth .mrpack file", false);
+    Ok(())
+}
+
 pub fn picker_failed(error: &str) {
     STATE.lock().unwrap_or_else(|e| e.into_inner()).request = None;
     notice(error, false);
@@ -152,6 +180,7 @@ pub fn begin_appearance(
         target_dir: None,
         home,
         cache,
+        java_modpack: false,
     });
     if !crate::ha_launcher::native_ime::pick_document() {
         picker_failed("Android document picker is unavailable");
@@ -177,6 +206,7 @@ pub fn begin_into_dir(target_dir: PathBuf) -> std::result::Result<(), String> {
         target_dir: Some(target_dir),
         home: PathBuf::new(),
         cache,
+        java_modpack: false,
     });
     if !crate::ha_launcher::native_ime::pick_document() {
         picker_failed("Android document picker is unavailable");
@@ -279,7 +309,9 @@ pub fn document_result(
         .spawn(move || {
             let result = (|| -> Result<()> {
                 let mut env = vm.attach_current_thread()?;
-                let fallback = if pending.kind == Kind::Mods {
+                let fallback = if pending.java_modpack {
+                    "import.mrpack"
+                } else if pending.kind == Kind::Mods {
                     "import.hmod"
                 } else {
                     "import.zip"
@@ -307,6 +339,54 @@ pub fn document_result(
     }
 }
 fn stage(request: Request, mut input: std::fs::File, name: String) -> Result<()> {
+    if request.java_modpack {
+        if !name.to_ascii_lowercase().ends_with(".mrpack") {
+            return Err("Choose a Modrinth .mrpack file.".into());
+        }
+        std::fs::create_dir_all(&request.cache)?;
+        if std::fs::symlink_metadata(&request.cache)?.file_type().is_symlink() {
+            return Err("Refusing a redirected Java modpack import cache".into());
+        }
+        let stamp = SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos();
+        let staged = request.cache.join(format!(".java-mrpack-{stamp}.part"));
+        let result = (|| -> Result<()> {
+            let mut output = std::fs::OpenOptions::new()
+                .write(true)
+                .create_new(true)
+                .open(&staged)?;
+            content_files::copy_bounded(&mut input, &mut output, |bytes| {
+                notice(format!("Copying {name}: {} KiB", bytes / 1024), false);
+                !CANCEL.load(Ordering::Relaxed)
+            })?;
+            output.sync_all()?;
+            drop(output);
+            if CANCEL.load(Ordering::Relaxed) {
+                return Err("Modpack import cancelled".into());
+            }
+            notice("Checking Modrinth modpack and downloading its files…", false);
+            let store = crate::ha_launcher::java_instances::Store::new(&request.home);
+            let imported = crate::ha_launcher::java_modpack::import(
+                &staged,
+                &name,
+                &store,
+                &|line, fraction| {
+                    let percent = (fraction.clamp(0.0, 1.0) * 100.0) as u32;
+                    notice(format!("{line} ({percent}%)"), false);
+                },
+                &|| CANCEL.load(Ordering::Relaxed),
+            )?;
+            notice(
+                format!(
+                    "Imported '{}' as a separate Java instance. The pack files are ready; Java game and loader launching are still being integrated.",
+                    imported.name
+                ),
+                false,
+            );
+            Ok(())
+        })();
+        let _ = std::fs::remove_file(&staged);
+        return result;
+    }
     if let Some(target_dir) = request.target_dir {
         crate::ha_launcher::document_store::validate_entry_name(&name)?;
         std::fs::create_dir_all(&target_dir)?;
