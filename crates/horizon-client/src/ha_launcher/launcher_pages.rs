@@ -1905,7 +1905,27 @@ impl Launcher {
                     my3_muted(),
                     &summary,
                 );
-                let meta_tag = if p.downloads > 0 {
+                let meta_tag = if page == Page::Modpacks {
+                    let versions = p.game_versions.iter().take(2).cloned().collect::<Vec<_>>().join(", ");
+                    let loaders = p.loaders.iter().filter(|loader| {
+                        matches!(loader.as_str(), "fabric" | "forge" | "neoforge" | "quilt")
+                    }).take(3).cloned().collect::<Vec<_>>().join("/");
+                    let mut tags = Vec::new();
+                    if !versions.is_empty() {
+                        tags.push(format!("Minecraft {versions}"));
+                    }
+                    if !loaders.is_empty() {
+                        tags.push(loaders);
+                    }
+                    if p.downloads > 0 {
+                        tags.push(format!("{} downloads", format_downloads(p.downloads)));
+                    }
+                    if tags.is_empty() {
+                        "Modrinth • Java modpack".to_owned()
+                    } else {
+                        format!("Modrinth • {}", tags.join(" • "))
+                    }
+                } else if p.downloads > 0 {
                     format!(
                         "{} • {} downloads • Tap for versions & screenshots",
                         p.source.label(),
