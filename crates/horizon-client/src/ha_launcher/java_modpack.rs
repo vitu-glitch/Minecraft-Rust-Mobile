@@ -667,21 +667,37 @@ mod tests {
     }
 
     #[test]
-    fn rejects_path_traversal_and_removes_partial_instances() {
-        let root = scratch("unsafe");
+    fn rejects_path_traversal_before_creating_an_instance() {
+        let root = scratch("unsafe-path");
         let archive = root.join("bad.mrpack");
         write_pack(&archive, &[("overrides/../../escape.txt", b"no")]);
         let store = Store::new(&root.join("private"));
-        assert!(import_with_download(
+        assert!(read_pack(&archive, "bad.mrpack").is_err());
+        assert!(store.list().unwrap().is_empty());
+        assert!(!root.join("escape.txt").exists());
+        let _ = fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn removes_partial_instance_after_a_download_failure() {
+        let root = scratch("rollback");
+        let archive = root.join("broken-download.mrpack");
+        write_pack(&archive, &[("overrides/config/partial.cfg", b"partial")]);
+        let store = Store::new(&root.join("private"));
+        let result = import_with_download(
             &archive,
-            "bad.mrpack",
+            "broken-download.mrpack",
             &store,
             &|_, _| {},
             &|| false,
-            &|_, _, _| Err("should not download".into()),
-        ).is_err());
+            &|_, _, _| Err("simulated network failure".into()),
+        );
+        assert!(result.is_err());
         assert!(store.list().unwrap().is_empty());
-        assert!(!root.join("escape.txt").exists());
+        assert!(fs::read_dir(root.join("private/java-instances"))
+            .unwrap()
+            .next()
+            .is_none());
         let _ = fs::remove_dir_all(root);
     }
 
@@ -711,7 +727,10 @@ mod tests {
         zip.start_file(INDEX, zip::write::SimpleFileOptions::default()).unwrap();
         zip.write_all(index.to_string().as_bytes()).unwrap();
         zip.finish().unwrap();
-        let error = read_pack(&file, "large-pack.mrpack").unwrap_err();
+        let error = match read_pack(&file, "large-pack.mrpack") {
+            Err(error) => error,
+            Ok(_) => panic!("the importer accepted a pack larger than its total download limit"),
+        };
         assert!(error.contains("8 GiB safety limit"), "{error}");
         let _ = fs::remove_dir_all(root);
     }
