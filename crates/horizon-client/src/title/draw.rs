@@ -809,7 +809,7 @@ impl Title {
             }
             let is_focused = self.focused_button == Some(b.id);
             let hover = b.enabled && (inside || is_focused);
-            let sprite = if matches!(self.mode, Mode::Main) {
+            let sprite = if matches!(&self.mode, Mode::Main) {
                 if !b.enabled {
                     "gui/sprites/bedrock/ui/button_border_dark"
                 } else if hover {
