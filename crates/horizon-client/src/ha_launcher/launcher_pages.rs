@@ -1246,7 +1246,7 @@ impl Launcher {
             my3_border(),
         );
         let nav_start_y = 62.0;
-        let nav_step = ((h - nav_start_y - 14.0) / 7.0).clamp(36.0, 48.0);
+        let nav_step = ((h - nav_start_y - 14.0 - 36.0) / 7.0).clamp(36.0, 48.0);
         let nav_h = (nav_step - 5.0).clamp(32.0, 41.0);
         let selected_idx = Page::ALL
             .iter()
@@ -1328,11 +1328,15 @@ impl Launcher {
             } else {
                 format!("Installing {}", self.catalog.downloading_title)
             };
-            let sub_left = format!(
-                "Minecraft 26.3 • {} • Profile {}",
-                source_id.label(),
-                self.catalog.config.profile + 1
-            );
+            let sub_left = if page == Page::Modpacks {
+                format!("Java modpack • {} • Separate instance", source_id.label())
+            } else {
+                format!(
+                    "Minecraft 26.3 • {} • Profile {}",
+                    source_id.label(),
+                    self.catalog.config.profile + 1
+                )
+            };
             let sub_right = format!("{done_mib:.1} / {total_mib:.1} MiB ({:.0}%)", frac * 100.0);
             let stage = self.catalog.progress_stage();
             let step_idx = if frac < 0.15 {
