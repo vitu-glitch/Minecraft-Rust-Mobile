@@ -204,6 +204,34 @@
       "kind": "png"
     },
     {
+      "name": "controller_glyph_color_switch.png",
+      "source": "resource_pack/textures/ui/controller_glyph_color_switch.png",
+      "sha1": "190fc26c5398c61c23f28899289ac9f9b03b98df",
+      "size": 256,
+      "kind": "png"
+    },
+    {
+      "name": "controller_glyph_color.png",
+      "source": "resource_pack/textures/ui/controller_glyph_color.png",
+      "sha1": "3416e781a13eab04944dc6fc24c201c4fb6a41e6",
+      "size": 420,
+      "kind": "png"
+    },
+    {
+      "name": "controller_glyph_switch.png",
+      "source": "resource_pack/textures/ui/controller_glyph_switch.png",
+      "sha1": "2ad2bd8df8bc69f027a490e83e9652a4c6714650",
+      "size": 157,
+      "kind": "png"
+    },
+    {
+      "name": "controller_glyph.png",
+      "source": "resource_pack/textures/ui/controller_glyph.png",
+      "sha1": "019ce158ed2f70206a35121bf75886f7216cb64b",
+      "size": 167,
+      "kind": "png"
+    },
+    {
       "name": "dressing_room_banner",
       "source": "resource_pack/textures/ui/dressing_room_banner.json",
       "sha1": "8c165d156edefea134f2b5ce9b7115eb47f392e4",
@@ -278,6 +306,132 @@
       "source": "resource_pack/textures/ui/friendsbutton/navbar-friends-icon.png",
       "sha1": "f528a5caf36a9757c0d44522017cdb6cd14fd389",
       "size": 182,
+      "kind": "png"
+    },
+    {
+      "name": "gamepad_icon_button.png",
+      "source": "resource_pack/textures/ui/gamepad_icon_button.png",
+      "sha1": "b985e3f9a930d647415261487155928648522d01",
+      "size": 280,
+      "kind": "png"
+    },
+    {
+      "name": "gamepad_icon_dpad.png",
+      "source": "resource_pack/textures/ui/gamepad_icon_dpad.png",
+      "sha1": "1530f70ff3184bea2acf5afec4423a06d1192606",
+      "size": 226,
+      "kind": "png"
+    },
+    {
+      "name": "gamepad_icon_left_bumper.png",
+      "source": "resource_pack/textures/ui/gamepad_icon_left_bumper.png",
+      "sha1": "2f997e6590f4791415fbc20a2530ddba729eb177",
+      "size": 240,
+      "kind": "png"
+    },
+    {
+      "name": "gamepad_icon_left_trigger.png",
+      "source": "resource_pack/textures/ui/gamepad_icon_left_trigger.png",
+      "sha1": "96721d4017bf62d3f37a932a5e5074853804faaa",
+      "size": 205,
+      "kind": "png"
+    },
+    {
+      "name": "gamepad_icon_right_bumper.png",
+      "source": "resource_pack/textures/ui/gamepad_icon_right_bumper.png",
+      "sha1": "ab28bc4bc92413afe164f091b6c1956b1e6d6eea",
+      "size": 269,
+      "kind": "png"
+    },
+    {
+      "name": "gamepad_icon_right_trigger.png",
+      "source": "resource_pack/textures/ui/gamepad_icon_right_trigger.png",
+      "sha1": "f3097b0215829653262a909729d7941f27861c7d",
+      "size": 231,
+      "kind": "png"
+    },
+    {
+      "name": "gamepad_icon_thumbstick.png",
+      "source": "resource_pack/textures/ui/gamepad_icon_thumbstick.png",
+      "sha1": "ce11097db7d1ffa24ee44de47ef8a11c0d169420",
+      "size": 165,
+      "kind": "png"
+    },
+    {
+      "name": "generic_dpad_down.png",
+      "source": "resource_pack/textures/ui/generic_dpad_down.png",
+      "sha1": "cb0fbd862de471173f12607ace5d850b327a481d",
+      "size": 326,
+      "kind": "png"
+    },
+    {
+      "name": "generic_dpad_left.png",
+      "source": "resource_pack/textures/ui/generic_dpad_left.png",
+      "sha1": "ed2815e191d523eb3a70b5d4828b16fec265cc03",
+      "size": 324,
+      "kind": "png"
+    },
+    {
+      "name": "generic_dpad_right.png",
+      "source": "resource_pack/textures/ui/generic_dpad_right.png",
+      "sha1": "24836c13afbfd7c9c458a5426897b3a517e557a3",
+      "size": 324,
+      "kind": "png"
+    },
+    {
+      "name": "generic_dpad_up.png",
+      "source": "resource_pack/textures/ui/generic_dpad_up.png",
+      "sha1": "e81d06db53eab66da95d2f52f264e223fff5712c",
+      "size": 323,
+      "kind": "png"
+    },
+    {
+      "name": "generic_dpad.png",
+      "source": "resource_pack/textures/ui/generic_dpad.png",
+      "sha1": "c7316819686aa62142adfa7f83b40281559e06a1",
+      "size": 313,
+      "kind": "png"
+    },
+    {
+      "name": "generic_face_button_down.png",
+      "source": "resource_pack/textures/ui/generic_face_button_down.png",
+      "sha1": "37a4c53a000d5becb4a48f97e1e7088992250a3e",
+      "size": 5362,
+      "kind": "png"
+    },
+    {
+      "name": "generic_face_button_left.png",
+      "source": "resource_pack/textures/ui/generic_face_button_left.png",
+      "sha1": "2e5ee25392c916a8e0f9294c7bfa08da9bf86fb0",
+      "size": 5265,
+      "kind": "png"
+    },
+    {
+      "name": "generic_face_button_right.png",
+      "source": "resource_pack/textures/ui/generic_face_button_right.png",
+      "sha1": "bf4ba9346288af4e605ea161479635ae0edcc7af",
+      "size": 5282,
+      "kind": "png"
+    },
+    {
+      "name": "generic_face_button_up.png",
+      "source": "resource_pack/textures/ui/generic_face_button_up.png",
+      "sha1": "362461ef7a33e08647360c0732ec50ca14cf8ef2",
+      "size": 5312,
+      "kind": "png"
+    },
+    {
+      "name": "generic_select_button.png",
+      "source": "resource_pack/textures/ui/generic_select_button.png",
+      "sha1": "49754bbcf6c3f4bab205ffaabf326904efb3e823",
+      "size": 297,
+      "kind": "png"
+    },
+    {
+      "name": "generic_start_button.png",
+      "source": "resource_pack/textures/ui/generic_start_button.png",
+      "sha1": "0b5aaade6650c7b16990fae4560e71056ace8b8c",
+      "size": 286,
       "kind": "png"
     },
     {
@@ -838,6 +992,146 @@
       "source": "resource_pack/textures/ui/profile_glyph.png",
       "sha1": "f66fc86a0380a332782673d04e07caebccf7056c",
       "size": 125,
+      "kind": "png"
+    },
+    {
+      "name": "ps4_dpad_down.png",
+      "source": "resource_pack/textures/ui/ps4_dpad_down.png",
+      "sha1": "80980c1c90daa562ed0d56005b51645ab1e2d851",
+      "size": 262,
+      "kind": "png"
+    },
+    {
+      "name": "ps4_dpad_left.png",
+      "source": "resource_pack/textures/ui/ps4_dpad_left.png",
+      "sha1": "518f3f694cbe3e95f5a2f9844338dc7bb568cabe",
+      "size": 244,
+      "kind": "png"
+    },
+    {
+      "name": "ps4_dpad_right.png",
+      "source": "resource_pack/textures/ui/ps4_dpad_right.png",
+      "sha1": "efa1a2ba25c4a02aae04c8fadd92238989b88bec",
+      "size": 232,
+      "kind": "png"
+    },
+    {
+      "name": "ps4_dpad_up.png",
+      "source": "resource_pack/textures/ui/ps4_dpad_up.png",
+      "sha1": "a8563419f6636df9ebad52c9a6d9d28ff525afa4",
+      "size": 253,
+      "kind": "png"
+    },
+    {
+      "name": "ps4_face_button_down.png",
+      "source": "resource_pack/textures/ui/ps4_face_button_down.png",
+      "sha1": "906300f9b68720a715117b0b99f2cd01a7d69ef5",
+      "size": 310,
+      "kind": "png"
+    },
+    {
+      "name": "ps4_face_button_left.png",
+      "source": "resource_pack/textures/ui/ps4_face_button_left.png",
+      "sha1": "d8c2780e057f2a0a05c079c688a68e8036a1db3d",
+      "size": 294,
+      "kind": "png"
+    },
+    {
+      "name": "ps4_face_button_right.png",
+      "source": "resource_pack/textures/ui/ps4_face_button_right.png",
+      "sha1": "bb60df999a5ec450c569d7f12154dd0ba4caf923",
+      "size": 320,
+      "kind": "png"
+    },
+    {
+      "name": "ps4_face_button_up.png",
+      "source": "resource_pack/textures/ui/ps4_face_button_up.png",
+      "sha1": "e03a123dcf85dd25bdbb62e9346a84822858af70",
+      "size": 302,
+      "kind": "png"
+    },
+    {
+      "name": "ps4_select_button.png",
+      "source": "resource_pack/textures/ui/ps4_select_button.png",
+      "sha1": "19604e2d54155a4b5827838bbf4bd51e91fd8e68",
+      "size": 242,
+      "kind": "png"
+    },
+    {
+      "name": "ps4_start_button.png",
+      "source": "resource_pack/textures/ui/ps4_start_button.png",
+      "sha1": "f1e752474fa534b767bc676b96b77e9bf77000a1",
+      "size": 219,
+      "kind": "png"
+    },
+    {
+      "name": "ps5_dpad_down.png",
+      "source": "resource_pack/textures/ui/ps5_dpad_down.png",
+      "sha1": "838795474a1d40150e71e830fdc527a32453e9ff",
+      "size": 228,
+      "kind": "png"
+    },
+    {
+      "name": "ps5_dpad_left.png",
+      "source": "resource_pack/textures/ui/ps5_dpad_left.png",
+      "sha1": "2c0ce372a398de31de46000e06e7eeba936ba9ce",
+      "size": 228,
+      "kind": "png"
+    },
+    {
+      "name": "ps5_dpad_right.png",
+      "source": "resource_pack/textures/ui/ps5_dpad_right.png",
+      "sha1": "ea2573c22f4f1d342479ed2cfcece0db463325f0",
+      "size": 224,
+      "kind": "png"
+    },
+    {
+      "name": "ps5_dpad_up.png",
+      "source": "resource_pack/textures/ui/ps5_dpad_up.png",
+      "sha1": "e8d6efa3fd5ebf6cd394d00c0a7200829997be86",
+      "size": 244,
+      "kind": "png"
+    },
+    {
+      "name": "ps5_face_button_down.png",
+      "source": "resource_pack/textures/ui/ps5_face_button_down.png",
+      "sha1": "08832f685d990bcf595150a35a8af0969df57eef",
+      "size": 222,
+      "kind": "png"
+    },
+    {
+      "name": "ps5_face_button_left.png",
+      "source": "resource_pack/textures/ui/ps5_face_button_left.png",
+      "sha1": "e32c7911eea198085a42f76982e8996e5f72f877",
+      "size": 221,
+      "kind": "png"
+    },
+    {
+      "name": "ps5_face_button_right.png",
+      "source": "resource_pack/textures/ui/ps5_face_button_right.png",
+      "sha1": "c5865358dfcb60e069392414310421c87bc43fc4",
+      "size": 217,
+      "kind": "png"
+    },
+    {
+      "name": "ps5_face_button_up.png",
+      "source": "resource_pack/textures/ui/ps5_face_button_up.png",
+      "sha1": "ac1a963b5ed84cb29904b013b2c8a25a654be415",
+      "size": 222,
+      "kind": "png"
+    },
+    {
+      "name": "ps5_select_button.png",
+      "source": "resource_pack/textures/ui/ps5_select_button.png",
+      "sha1": "b2e391c97eedd50c11901178f19614b7fc7d0e1f",
+      "size": 173,
+      "kind": "png"
+    },
+    {
+      "name": "ps5_start_button.png",
+      "source": "resource_pack/textures/ui/ps5_start_button.png",
+      "sha1": "f3e1cacab088e6df5a6eb4a16b51960413700633",
+      "size": 245,
       "kind": "png"
     },
     {
