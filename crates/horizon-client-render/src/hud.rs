@@ -1992,6 +1992,11 @@ impl HudAtlas {
                 (root, "assets/minecraft/textures/ui", "ui"),
                 (
                     root,
+                    "assets/minecraft/textures/ui/hardcore",
+                    "ui/hardcore",
+                ),
+                (
+                    root,
                     "assets/minecraft/textures/gui/sprites/bedrock/ui",
                     "gui/sprites/bedrock/ui",
                 ),
@@ -2006,6 +2011,11 @@ impl HudAtlas {
                     "gui/bedrock",
                 ),
                 (defaults, "assets/minecraft/textures/ui", "ui"),
+                (
+                    defaults,
+                    "assets/minecraft/textures/ui/hardcore",
+                    "ui/hardcore",
+                ),
                 (
                     defaults,
                     "assets/minecraft/textures/gui/sprites/bedrock/ui",
