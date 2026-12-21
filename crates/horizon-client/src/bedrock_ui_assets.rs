@@ -26,17 +26,25 @@ fn git_blob_sha1(bytes: &[u8]) -> String {
 
 /// Maps an official Mojang resource-pack texture path to the classic asset path used by
 /// Starling's HUD and touch renderer (for example ui/sprint.png -> textures/ui/sprint.png).
-fn runtime_texture_alias(source: &str) -> Result<std::path::PathBuf, String> {
+fn runtime_texture_alias(source: &str, name: &str) -> Result<std::path::PathBuf, String> {
     let relative = source
         .strip_prefix("resource_pack/textures/")
         .ok_or_else(|| format!("Unexpected Bedrock texture source path: {source}"))?;
-    let path = Path::new(relative);
-    if path.as_os_str().is_empty()
-        || path.components().any(|component| !matches!(component, Component::Normal(_)))
+    let source_path = Path::new(relative);
+    if source_path.as_os_str().is_empty()
+        || source_path.components().any(|component| !matches!(component, Component::Normal(_)))
     {
         return Err(format!("Invalid Bedrock texture source path: {source}"));
     }
-    Ok(path.to_path_buf())
+    safe_asset_name(name)?;
+    if !name.ends_with(".png") {
+        return Err(format!("Invalid Bedrock PNG alias: {name}"));
+    }
+    // The sample's hardcore HUD assets live in ui/hardcore/, while Starling's HUD resolver
+    // intentionally uses flat ui/hardcore_* keys. Keep a flattened, collision-free alias
+    // from the manifest's unique asset name, while preserving the Mojang directory in the
+    // verified source URL.
+    Ok(Path::new("ui").join(name))
 }
 
 fn safe_asset_name(name: &str) -> Result<(), String> {
@@ -178,7 +186,7 @@ pub fn fetch(root: &Path) -> Result<usize, String> {
                     return Err(format!("Expected a PNG asset: {name}"));
                 }
                 let target = directory.join(name);
-                let relative_path = runtime_texture_alias(source)?;
+                let relative_path = runtime_texture_alias(source, name)?;
                 // The GUI sprite atlas uses gui/sprites paths; the mobile controls and HUD use
                 // the same original images through the classic textures/ui names (ui/sprint,
                 // ui/attack, ui/heart, etc.). Keep both names in the private resource overlay.
@@ -299,9 +307,19 @@ mod tests {
         ] {
             let entry = files.iter().find(|entry| entry["name"] == name).unwrap();
             let source = entry["source"].as_str().unwrap();
-            let alias = runtime_texture_alias(source).unwrap();
+            let alias = runtime_texture_alias(source, name).unwrap();
             assert_eq!(alias, Path::new("ui").join(name));
         }
+    }
+
+    #[test]
+    fn flattens_hardcore_heart_texture_paths_to_the_hud_aliases() {
+        let path = runtime_texture_alias(
+            "resource_pack/textures/ui/hardcore/heart.png",
+            "hardcore_heart.png",
+        )
+        .unwrap();
+        assert_eq!(path, Path::new("ui/hardcore_heart.png"));
     }
 
     #[test]
