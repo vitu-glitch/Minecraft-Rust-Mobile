@@ -239,7 +239,7 @@ pub fn fetch(root: &Path) -> Result<usize, String> {
     // Refresh it after the files are in place so newly downloaded Bedrock buttons can stretch
     // their centres while preserving their original corners.
     let resources = horizon_assets::resource_source::ResourceSource::directory(root.to_path_buf());
-    horizon_client_render::ui::load_metadata(&resources);
+    horizon_client_render::ui::merge_metadata(&resources);
 
     log::info!(
         "Bedrock UI overlay: checked {} Mojang assets from {revision}; downloaded/repaired {written}",
