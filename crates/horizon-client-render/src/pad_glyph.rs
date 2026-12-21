@@ -12,7 +12,7 @@ use crate::pad_cursor;
 /// at GUI scale 2 and to whole pixels at 4.
 const DRAWN_HEIGHT: f32 = 16.0;
 /// The clear edge the art has all round.
-const MARGIN: f32 = 2.0;
+pub const MARGIN: f32 = 2.0;
 /// How tall a glyph shows, art or key: the text line and 2 above and below it.
 pub const HEIGHT: f32 = DRAWN_HEIGHT - 2.0 * MARGIN;
 /// How wide a face button's art shows; a declared button's label leaves it room.
