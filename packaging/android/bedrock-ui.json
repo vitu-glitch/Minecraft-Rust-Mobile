@@ -8,48 +8,6 @@
   },
   "files": [
     {
-      "name": "NormalButtonNoStroke",
-      "source": "ui/NormalButtonNoStroke.json",
-      "sha1": "03da676b99885d935f13cea9dab0034f83733d3f",
-      "size": 62,
-      "kind": "nine_slice"
-    },
-    {
-      "name": "NormalButtonNoStroke.png",
-      "source": "ui/NormalButtonNoStroke.png",
-      "sha1": "857c4d3d646d0ff4928f7c72c609d9a2e9bffd7f",
-      "size": 115,
-      "kind": "png"
-    },
-    {
-      "name": "NormalButtonStroke",
-      "source": "ui/NormalButtonStroke.json",
-      "sha1": "91abf1eab35fb8dbe7c3f5438c02b72dad74a69b",
-      "size": 62,
-      "kind": "nine_slice"
-    },
-    {
-      "name": "NormalButtonStroke.png",
-      "source": "ui/NormalButtonStroke.png",
-      "sha1": "12148f7c4f98cd8dbabcdbd5606146591f8d9c2b",
-      "size": 139,
-      "kind": "png"
-    },
-    {
-      "name": "NormalButtonThin",
-      "source": "ui/NormalButtonThin.json",
-      "sha1": "22d7d0cc06386798413b842f92aec202d11729b1",
-      "size": 60,
-      "kind": "nine_slice"
-    },
-    {
-      "name": "NormalButtonThin.png",
-      "source": "ui/NormalButtonThin.png",
-      "sha1": "2bb96146b418e28d3e1daa79787d3b3c92cc1ebe",
-      "size": 91,
-      "kind": "png"
-    },
-    {
       "name": "armor_empty.png",
       "source": "ui/armor_empty.png",
       "sha1": "db2c7db97434f8c6902942f1768da0c4486b9e3d",
@@ -71,13 +29,6 @@
       "kind": "png"
     },
     {
-      "name": "attack.png",
-      "source": "ui/attack.png",
-      "sha1": "851e5e076366e6f328fc452d94269fcd39b14b76",
-      "size": 696,
-      "kind": "png"
-    },
-    {
       "name": "attack_pressed.png",
       "source": "ui/attack_pressed.png",
       "sha1": "6e0b72f47dc819ee3e34735d4f9f10519a0acd5d",
@@ -85,10 +36,10 @@
       "kind": "png"
     },
     {
-      "name": "background.png",
-      "source": "ui/background.png",
-      "sha1": "f8219b9dce2125d0056558f83c51e51268f756ed",
-      "size": 286,
+      "name": "attack.png",
+      "source": "ui/attack.png",
+      "sha1": "851e5e076366e6f328fc452d94269fcd39b14b76",
+      "size": 696,
       "kind": "png"
     },
     {
@@ -103,6 +54,13 @@
       "source": "ui/background_image.png",
       "sha1": "9f256ed23609c6046f06665e3eeaf8a577d4147f",
       "size": 183,
+      "kind": "png"
+    },
+    {
+      "name": "background.png",
+      "source": "ui/background.png",
+      "sha1": "f8219b9dce2125d0056558f83c51e51268f756ed",
+      "size": 286,
       "kind": "png"
     },
     {
@@ -239,13 +197,6 @@
       "kind": "png"
     },
     {
-      "name": "heart.png",
-      "source": "ui/heart.png",
-      "sha1": "f36ef01e0a51c4bf52d8c0df1095831a8f63c1c8",
-      "size": 129,
-      "kind": "png"
-    },
-    {
       "name": "heart_background.png",
       "source": "ui/heart_background.png",
       "sha1": "b47f46f02467edef0d9c701d8def37d81bf05181",
@@ -271,6 +222,13 @@
       "source": "ui/heart_half.png",
       "sha1": "c0bad6629dfe9fb4ac86f353e97a6118162a663d",
       "size": 124,
+      "kind": "png"
+    },
+    {
+      "name": "heart.png",
+      "source": "ui/heart.png",
+      "sha1": "f36ef01e0a51c4bf52d8c0df1095831a8f63c1c8",
+      "size": 129,
       "kind": "png"
     },
     {
@@ -407,6 +365,20 @@
       "kind": "png"
     },
     {
+      "name": "interact_pressed.png",
+      "source": "ui/interact_pressed.png",
+      "sha1": "c1253f5994d9b834c5c9c2cd8bb4d2242d4e4ffc",
+      "size": 273,
+      "kind": "png"
+    },
+    {
+      "name": "interact.png",
+      "source": "ui/interact.png",
+      "sha1": "75d677e3346003c489d9aeb45e5b612cef157e95",
+      "size": 2958,
+      "kind": "png"
+    },
+    {
       "name": "joystick_frame.png",
       "source": "ui/joystick_frame.png",
       "sha1": "79a291966875ffe9dbe726cef6cdb460b4cb6475",
@@ -421,16 +393,16 @@
       "kind": "png"
     },
     {
-      "name": "jump.png",
-      "source": "ui/jump.png",
-      "sha1": "c680defa5618a55cc9319008b6839bc310f4c048",
+      "name": "jump_pressed.png",
+      "source": "ui/jump_pressed.png",
+      "sha1": "80491cfcefca3d10a4c55716131f4819c920b960",
       "size": 696,
       "kind": "png"
     },
     {
-      "name": "jump_pressed.png",
-      "source": "ui/jump_pressed.png",
-      "sha1": "80491cfcefca3d10a4c55716131f4819c920b960",
+      "name": "jump.png",
+      "source": "ui/jump.png",
+      "sha1": "c680defa5618a55cc9319008b6839bc310f4c048",
       "size": 696,
       "kind": "png"
     },
@@ -449,13 +421,6 @@
       "kind": "png"
     },
     {
-      "name": "multiplayer_glyph.png",
-      "source": "ui/multiplayer_glyph.png",
-      "sha1": "51f93e20896763cda93c7fea7bc2497249fb89de",
-      "size": 152,
-      "kind": "png"
-    },
-    {
       "name": "multiplayer_glyph_color.png",
       "source": "ui/multiplayer_glyph_color.png",
       "sha1": "56511c10e5ba2da8dfa1563f5988b38a94911a9e",
@@ -463,10 +428,52 @@
       "kind": "png"
     },
     {
-      "name": "profile_glyph.png",
-      "source": "ui/profile_glyph.png",
-      "sha1": "f66fc86a0380a332782673d04e07caebccf7056c",
-      "size": 125,
+      "name": "multiplayer_glyph.png",
+      "source": "ui/multiplayer_glyph.png",
+      "sha1": "51f93e20896763cda93c7fea7bc2497249fb89de",
+      "size": 152,
+      "kind": "png"
+    },
+    {
+      "name": "NormalButtonNoStroke",
+      "source": "ui/NormalButtonNoStroke.json",
+      "sha1": "03da676b99885d935f13cea9dab0034f83733d3f",
+      "size": 62,
+      "kind": "nine_slice"
+    },
+    {
+      "name": "NormalButtonNoStroke.png",
+      "source": "ui/NormalButtonNoStroke.png",
+      "sha1": "857c4d3d646d0ff4928f7c72c609d9a2e9bffd7f",
+      "size": 115,
+      "kind": "png"
+    },
+    {
+      "name": "NormalButtonStroke",
+      "source": "ui/NormalButtonStroke.json",
+      "sha1": "91abf1eab35fb8dbe7c3f5438c02b72dad74a69b",
+      "size": 62,
+      "kind": "nine_slice"
+    },
+    {
+      "name": "NormalButtonStroke.png",
+      "source": "ui/NormalButtonStroke.png",
+      "sha1": "12148f7c4f98cd8dbabcdbd5606146591f8d9c2b",
+      "size": 139,
+      "kind": "png"
+    },
+    {
+      "name": "NormalButtonThin",
+      "source": "ui/NormalButtonThin.json",
+      "sha1": "22d7d0cc06386798413b842f92aec202d11729b1",
+      "size": 60,
+      "kind": "nine_slice"
+    },
+    {
+      "name": "NormalButtonThin.png",
+      "source": "ui/NormalButtonThin.png",
+      "sha1": "2bb96146b418e28d3e1daa79787d3b3c92cc1ebe",
+      "size": 91,
       "kind": "png"
     },
     {
@@ -484,17 +491,17 @@
       "kind": "png"
     },
     {
+      "name": "profile_glyph.png",
+      "source": "ui/profile_glyph.png",
+      "sha1": "f66fc86a0380a332782673d04e07caebccf7056c",
+      "size": 125,
+      "kind": "png"
+    },
+    {
       "name": "settings_glyph_2x.png",
       "source": "ui/settings_glyph_2x.png",
       "sha1": "169ff2f8d416f4ae2d829dcb0bbfb45d2927077d",
       "size": 216,
-      "kind": "png"
-    },
-    {
-      "name": "sneak.png",
-      "source": "ui/sneak.png",
-      "sha1": "10a83b2ab415da2f12dd156452563069e0d21f79",
-      "size": 696,
       "kind": "png"
     },
     {
@@ -505,9 +512,9 @@
       "kind": "png"
     },
     {
-      "name": "sprint.png",
-      "source": "ui/sprint.png",
-      "sha1": "feac835b4cfefcae57cc7f40810bdda039a5b14c",
+      "name": "sneak.png",
+      "source": "ui/sneak.png",
+      "sha1": "10a83b2ab415da2f12dd156452563069e0d21f79",
       "size": 696,
       "kind": "png"
     },
@@ -526,10 +533,10 @@
       "kind": "png"
     },
     {
-      "name": "world_glyph.png",
-      "source": "ui/world_glyph.png",
-      "sha1": "141b9a088cc89a51e396b46e4199922d299fba21",
-      "size": 144,
+      "name": "sprint.png",
+      "source": "ui/sprint.png",
+      "sha1": "feac835b4cfefcae57cc7f40810bdda039a5b14c",
+      "size": 696,
       "kind": "png"
     },
     {
@@ -544,6 +551,13 @@
       "source": "ui/world_glyph_desaturated.png",
       "sha1": "55b6a1e56d5083c61b82c77c9395c02da1679003",
       "size": 467,
+      "kind": "png"
+    },
+    {
+      "name": "world_glyph.png",
+      "source": "ui/world_glyph.png",
+      "sha1": "141b9a088cc89a51e396b46e4199922d299fba21",
+      "size": 144,
       "kind": "png"
     }
   ]
