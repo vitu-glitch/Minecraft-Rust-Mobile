@@ -686,6 +686,37 @@ mod tests {
     }
 
     #[test]
+    fn rejects_packs_with_more_than_eight_gib_of_client_downloads() {
+        let root = scratch("download-limit");
+        let file = root.join("large-pack.mrpack");
+        let files: Vec<Value> = (0..9)
+            .map(|index| {
+                json!({
+                    "path": format!("mods/mod-{index}.jar"),
+                    "hashes": {"sha512": "0".repeat(128)},
+                    "downloads": [format!("https://cdn.modrinth.com/data/mod-{index}/mod-{index}.jar")],
+                    "fileSize": 1u64 << 30,
+                    "env": {"client": "required"}
+                })
+            })
+            .collect();
+        let index = json!({
+            "formatVersion": 1,
+            "game": "minecraft",
+            "name": "Too Large",
+            "dependencies": {"minecraft": "1.21.1"},
+            "files": files
+        });
+        let mut zip = zip::ZipWriter::new(fs::File::create(&file).unwrap());
+        zip.start_file(INDEX, zip::write::SimpleFileOptions::default()).unwrap();
+        zip.write_all(index.to_string().as_bytes()).unwrap();
+        zip.finish().unwrap();
+        let error = read_pack(&file, "large-pack.mrpack").unwrap_err();
+        assert!(error.contains("8 GiB safety limit"), "{error}");
+        let _ = fs::remove_dir_all(root);
+    }
+
+    #[test]
     fn refuses_files_without_checksums_or_supported_urls() {
         let root = scratch("bad-download");
         let file = root.join("bad.mrpack");
