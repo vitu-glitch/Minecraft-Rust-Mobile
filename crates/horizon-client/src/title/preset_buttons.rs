@@ -19,88 +19,107 @@ impl Title {
         };
         match &self.mode {
             Mode::Main => {
-                let cx = (w / 2.0).floor();
-                let y = (h / 4.0).floor() + 48.0;
+                // Bedrock's centered main stack: larger light buttons with even vertical spacing.
+                let button_w = (w - 32.0).min(340.0);
+                let button_x = ((w - button_w) * 0.5).floor();
+                let button_h = 34.0;
+                let gap = 6.0;
+                let total_h = button_h * 4.0 + gap * 3.0;
+                let top = (((h - total_h - 62.0) * 0.5).max(80.0))
+                    .min((h - total_h - 42.0).max(28.0));
                 let mut buttons = vec![
                     b(
-                        cx - 100.0,
-                        y,
-                        200.0,
-                        &lang::get_or("menu.singleplayer", "Singleplayer"),
+                        button_x,
+                        top,
+                        button_w,
+                        &lang::get_or("menu.singleplayer", "Play"),
                         true,
                         1,
                     ),
                     b(
-                        cx - 100.0,
-                        y + 24.0,
-                        200.0,
-                        &lang::get_or("menu.multiplayer", "Multiplayer"),
+                        button_x,
+                        top + button_h + gap,
+                        button_w,
+                        &lang::get_or("horizon.multiplayer.servers", "Servers"),
                         self.allows_multiplayer,
                         4,
                     ),
                     b(
-                        cx - 100.0,
-                        y + 48.0,
-                        200.0,
-                        &lang::get_or("menu.online", "Minecraft Realms"),
-                        // TitleScreen.createNormalMenuOptions: Realms is off when
-                        // multiplayer is.
-                        self.allows_multiplayer,
+                        button_x,
+                        top + (button_h + gap) * 2.0,
+                        button_w,
+                        &lang::get_or("horizon.launcher.modpacks", "Modpacks"),
+                        true,
                         8,
                     ),
                     b(
-                        cx - 100.0,
-                        y + 96.0,
-                        98.0,
-                        &lang::get_or("menu.options", "Options..."),
+                        button_x,
+                        top + (button_h + gap) * 3.0,
+                        button_w,
+                        &lang::get_or("menu.options", "Settings"),
                         true,
                         3,
                     )
                     .does(crate::widgets::Action::Options),
-                    b(
-                        cx + 2.0,
-                        y + 96.0,
-                        98.0,
+                ];
+
+                // Android follows the Bedrock layout: account/profile on the lower left and
+                // appearance/skins on the lower right. The latter opens the launcher's wardrobe.
+                if cfg!(target_os = "android") {
+                    buttons.push(b(
+                        12.0,
+                        h - 34.0,
+                        128.0,
+                        &account::main_label(),
+                        true,
+                        80,
+                    ));
+                    buttons.push(b(
+                        (w - 140.0).max(12.0),
+                        h - 34.0,
+                        128.0,
+                        &lang::get_or("horizon.title.dressing_room", "Dressing Room"),
+                        true,
+                        81,
+                    ));
+                } else {
+                    // Desktop keeps the existing friends, language, accessibility and quit controls.
+                    for (i, (key, plain, id, icon)) in [
+                        ("gui.friends.open", "Friends", 5, "friends/friends"),
+                        ("options.language", "Language...", 6, "icon/language"),
+                        (
+                            "options.accessibility",
+                            "Accessibility Settings...",
+                            7,
+                            "icon/accessibility",
+                        ),
+                    ]
+                    .into_iter()
+                    .enumerate()
+                    {
+                        let mut button = b(
+                            (w / 2.0).floor() - 34.0 + i as f32 * 24.0,
+                            top + total_h + 10.0,
+                            20.0,
+                            &lang::get_or(key, plain),
+                            id != 5 || crate::net::joins_friends(),
+                            id,
+                        );
+                        button.icon = Some((icon, 15.0));
+                        buttons.push(button);
+                    }
+                    buttons.push(b(
+                        (w / 2.0).floor() - 50.0,
+                        top + total_h + 38.0,
+                        100.0,
                         &lang::get_or("menu.quit", "Quit Game"),
                         true,
                         2,
-                    )
-                    .does(crate::widgets::Action::Exit),
-                ];
-                // CommonButtons' icon buttons; Horizon's Join a Friend (an
-                // invite code) sits behind vanilla's Friends button. Starling keeps its Mods in
-                // Options > Mods (the switches and Compile), as in 0.8.0: three icons, centred.
-                for (i, (key, plain, id, icon)) in [
-                    ("gui.friends.open", "Friends", 5, "friends/friends"),
-                    ("options.language", "Language...", 6, "icon/language"),
-                    (
-                        "options.accessibility",
-                        "Accessibility Settings...",
-                        7,
-                        "icon/accessibility",
-                    ),
-                ]
-                .into_iter()
-                .enumerate()
-                {
-                    let mut button = b(
-                        cx - 34.0 + i as f32 * 24.0,
-                        y + 72.0,
-                        20.0,
-                        &lang::get_or(key, plain),
-                        id != 5 || crate::net::joins_friends(),
-                        id,
-                    );
-                    button.icon = Some((icon, 15.0));
-                    buttons.push(button);
+                    ));
+                    if crate::accounts::in_game() {
+                        buttons.push(b(4.0, 4.0, 120.0, &account::main_label(), true, 80));
+                    }
                 }
-                // Starling's account, where the game signs in itself: in the top left corner,
-                // clear of the logo, so vanilla's buttons stay as they are.
-                if crate::accounts::in_game() {
-                    buttons.push(b(4.0, 4.0, 120.0, &account::main_label(), true, 80));
-                }
-                // Starling on Android: the way back to the launcher is the control hub's "H"
-                // (android_control_ui's Launcher), from any screen.
                 buttons
             }
             Mode::Select { worlds, selected } => {
