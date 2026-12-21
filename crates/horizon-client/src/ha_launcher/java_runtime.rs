@@ -19,6 +19,11 @@ fn runtime_home(private: &Path, major: u32) -> PathBuf {
 
 /// The app-private folder holding a particular Java major.
 pub(crate) fn home_for_major(major: u32) -> Result<PathBuf, String> {
+    if major == 8 {
+        return Err(
+            "Java 8 needs an unpack200 step that is not included yet. Older Minecraft versions currently use the Java 17 fallback.".into()
+        );
+    }
     if starling_account::java::android_runtime_for_major(major, std::env::consts::ARCH).is_none() {
         return Err(format!(
             "Java {major} is not available for this Android architecture ({}).",
@@ -67,6 +72,9 @@ pub(crate) fn install_for_major(
 
 /// Whether a complete, verified runtime of this Java major is cached.
 pub(crate) fn installed_for_major(major: u32) -> bool {
+    if major == 8 {
+        return false;
+    }
     let Some(runtime) =
         starling_account::java::android_runtime_for_major(major, std::env::consts::ARCH)
     else {
