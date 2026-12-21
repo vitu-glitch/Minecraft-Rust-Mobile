@@ -470,6 +470,11 @@ mod architecture_tests {
                     .unwrap_or_else(|| panic!("missing Java {major} for {arch}"));
                 assert_eq!(runtime.sha256.len(), 64);
                 assert!(runtime.url.contains(&format!("jre{major}-android-{arch}.tar.xz")));
+                assert!(
+                    runtime.url.contains(&format!("/download_jre{major}/")),
+                    "Java {major} must use its published release tag: {}",
+                    runtime.url
+                );
                 assert!(runtime.size > 20_000_000);
             }
         }
