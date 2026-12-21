@@ -75,7 +75,7 @@ impl Title {
                         12.0,
                         bottom_y,
                         bottom_width,
-                        &account::main_label(),
+                        &lang::get_or("horizon.title.profile", "Profile"),
                         true,
                         80,
                     );
