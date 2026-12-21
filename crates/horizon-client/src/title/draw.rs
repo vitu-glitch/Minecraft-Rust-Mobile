@@ -851,6 +851,17 @@ impl Title {
                 continue;
             }
             b.draw_label(batch, atlas, color);
+            if let Some((icon, size)) = b.leading {
+                batch.sprite_scaled(
+                    atlas,
+                    &format!("gui/sprites/{icon}"),
+                    b.x + 2.0,
+                    b.y + (button_h / 2.0).floor() - (size / 2.0).floor(),
+                    size,
+                    size,
+                    u32::MAX,
+                );
+            }
             if let Some((icon, size)) = b.trailing {
                 // TextAndIcon: `x + width - spriteWidth - 2`, centred in the height.
                 batch.sprite_scaled(
