@@ -125,12 +125,12 @@ pub fn major_for_minecraft_version(version: &str) -> Option<u32> {
     }
 }
 
-/// Choose the smallest runtime generation we publish that can run the requested Java
-/// bytecode. Java 16 programs can run on 17, Java 18-20 on 21, and Java 22-25 on 25.
+/// Choose the smallest runtime generation we currently launch on Android that can run the
+/// requested Java bytecode. Java 8-17 bytecode can run on 17, Java 18-20 on 21, and Java 22-25 on 25.
+/// Java 8 is not launched directly yet because its packed JARs need an unpack200 stage.
 pub fn compatible_runtime_major(required_major: u32) -> Option<u32> {
     match required_major {
-        1..=8 => Some(8),
-        9..=17 => Some(17),
+        1..=17 => Some(17),
         18..=21 => Some(21),
         22..=25 => Some(25),
         _ => None,
@@ -474,7 +474,7 @@ mod architecture_tests {
     #[test]
     fn minecraft_versions_select_their_minimum_java_generation() {
         for (version, java) in [
-            ("1.16.5", 8),
+            ("1.16.5", 17),
             ("1.17", 17),
             ("1.20.4", 17),
             ("1.20.5", 21),
@@ -505,6 +505,8 @@ mod architecture_tests {
             runtime_major_for_minecraft_version("1.20.4", None),
             Some(17)
         );
+        assert_eq!(compatible_runtime_major(8), Some(17));
+        assert_eq!(compatible_runtime_major(16), Some(17));
         assert_eq!(compatible_runtime_major(26), None);
     }
 
