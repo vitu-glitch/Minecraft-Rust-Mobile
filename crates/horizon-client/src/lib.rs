@@ -23,6 +23,7 @@ pub mod ha_launcher;
 static ALLOCATOR: horizon_threads::GameAllocator = horizon_threads::GAME_ALLOCATOR;
 pub mod game;
 
+pub mod bedrock_ui_assets;
 pub mod diagnostics;
 pub mod orb_limits;
 pub mod performance;
