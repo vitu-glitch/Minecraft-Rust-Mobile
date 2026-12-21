@@ -242,7 +242,6 @@ pub fn fetch_cancellable(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use sha2::Digest;
     use std::cell::Cell;
     use std::io::Cursor;
 
