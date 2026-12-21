@@ -7,8 +7,8 @@ and separates that engine from the Java Edition modpack work tracked in
 ## Very weak phones: Potato Mode
 
 The launcher now has a reversible **Potato Mode (Very weak phones)** option under
-**Settings → Experimental**. It saves copies of the selected profile's `options.txt` and
-`horizon-graphics.txt` before changing them. Turning the mode off restores those saved files.
+**Settings → Experimental**. It saves copies of the selected profile's `options.txt`, `horizon-graphics.txt` and
+`horizon-touch.json` before changing them. Turning the mode off restores those saved files.
 The mode is disabled before switching or deleting the profile that owns the backup.
 
 The profile deliberately reduces work instead of relying on an unverified graphics trick:
