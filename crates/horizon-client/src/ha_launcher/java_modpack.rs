@@ -56,7 +56,9 @@ pub(crate) fn import(
         store,
         progress,
         cancelled,
-        &|file, folder, progress| browser::download::fetch(file, folder, progress),
+        &|file, folder, progress, cancelled| {
+            browser::download::fetch_cancellable(file, folder, progress, cancelled)
+        },
     )
 }
 
@@ -70,6 +72,7 @@ fn import_with_download(
         &FileRef,
         &Path,
         &dyn Fn(f32),
+        &dyn Fn() -> bool,
     ) -> Result<PathBuf, String>,
 ) -> Result<JavaInstance, String> {
     let metadata = fs::metadata(archive_path)
@@ -139,7 +142,7 @@ fn import_with_download(
                     );
                 }
             };
-            let downloaded = download(&item.file, parent, &update)
+            let downloaded = download(&item.file, parent, &update, cancelled)
                 .map_err(|e| format!("{relative}: {e}"))?;
             if downloaded != target && downloaded.file_name() != target.file_name() {
                 return Err(format!("The downloader returned the wrong filename for {relative}."));
@@ -645,7 +648,7 @@ mod tests {
             &store,
             &|_, _| {},
             &|| false,
-            &|file, folder, _| {
+            &|file, folder, _, _| {
                 fs::create_dir_all(folder).unwrap();
                 let path = folder.join(&file.name);
                 fs::write(&path, downloaded).unwrap();
@@ -690,7 +693,7 @@ mod tests {
             &store,
             &|_, _| {},
             &|| false,
-            &|_, _, _| Err("simulated network failure".into()),
+            &|_, _, _, _| Err("simulated network failure".into()),
         );
         assert!(result.is_err());
         assert!(store.list().unwrap().is_empty());
