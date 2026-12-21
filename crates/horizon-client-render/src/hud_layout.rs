@@ -101,6 +101,18 @@ pub fn pose_apply(m: &mut Pose, op: PoseOp) {
     }
 }
 
+const BEDROCK_HOTBAR_SLOTS: [&str; 9] = [
+    "ui/hotbar_0",
+    "ui/hotbar_1",
+    "ui/hotbar_2",
+    "ui/hotbar_3",
+    "ui/hotbar_4",
+    "ui/hotbar_5",
+    "ui/hotbar_6",
+    "ui/hotbar_7",
+    "ui/hotbar_8",
+];
+
 pub const WHITE: u32 = 0xFFFF_FFFF;
 
 /// The highest top, in GUI px, of the draws that sit on the view (`None` for none): where a row
@@ -262,6 +274,8 @@ pub fn hotbar_with_attack_side(
 ) -> Vec<GuiDraw> {
     let mut out = Vec::new();
     let center = w / 2;
+    // Keep vanilla's bar as a fallback; paint() replaces it with nine official Bedrock
+    // slot tiles once the verified mobile UI overlay has been downloaded.
     out.push(sprite("hud/hotbar", center - 91, h - 22, 182, 22));
     out.push(sprite(
         "hud/hotbar_selection",
@@ -269,6 +283,28 @@ pub fn hotbar_with_attack_side(
         h - 22 - 1,
         24,
         23,
+    ));
+    for (slot, tile) in BEDROCK_HOTBAR_SLOTS.iter().enumerate() {
+        const SLOT_NAMES: [&str; 9] = [
+            "hud/hotbar_0",
+            "hud/hotbar_1",
+            "hud/hotbar_2",
+            "hud/hotbar_3",
+            "hud/hotbar_4",
+            "hud/hotbar_5",
+            "hud/hotbar_6",
+            "hud/hotbar_7",
+            "hud/hotbar_8",
+        ];
+        let _ = tile;
+        out.push(sprite(SLOT_NAMES[slot], center - 90 + slot as i32 * 20, h - 22, 20, 22));
+    }
+    out.push(sprite(
+        "hud/selected_hotbar_slot",
+        center - 90 + i.selected.clamp(0, 8) * 20,
+        h - 22,
+        20,
+        22,
     ));
     // The off hand is opposite the main arm.
     let offhand_left = i.right_handed;
@@ -759,8 +795,70 @@ impl HealthHud {
 /// Draws the calls with the HUD batch under their poses; items are left to
 /// the caller (they need the item renderer) and so are the vignette and
 /// nausea blits (their blending needs the screen-effect pipeline).
-pub fn paint(batch: &mut crate::hud::HudBatch, atlas: &crate::hud::HudAtlas, draws: &[GuiDraw]) {
-    let mut stack = vec![IDENTITY];
+fn bedrock_hud_alias(sprite: &str) -> Option<&'static str> {
+    Some(match sprite {
+        "hud/armor_empty" => "ui/armor_empty",
+        "hud/armor_half" => "ui/armor_half",
+        "hud/armor_full" => "ui/armor_full",
+        "hud/heart/container" => "ui/heart_background",
+        "hud/heart/container_blinking" => "ui/heart_blink",
+        "hud/heart/full" => "ui/heart",
+        "hud/heart/full_blinking" => "ui/heart_flash",
+        "hud/heart/half" => "ui/heart_half",
+        "hud/heart/half_blinking" => "ui/heart_flash_half",
+        "hud/heart/absorbing_full" | "hud/heart/absorbing_full_blinking" => "ui/absorption_heart",
+        "hud/heart/absorbing_half" | "hud/heart/absorbing_half_blinking" => "ui/absorption_heart_half",
+        "hud/heart/absorbing_hardcore_full" | "hud/heart/absorbing_hardcore_full_blinking" => "ui/hardcore_absorption_heart",
+        "hud/heart/absorbing_hardcore_half" | "hud/heart/absorbing_hardcore_half_blinking" => "ui/hardcore_absorption_heart_half",
+        "hud/heart/hardcore_full" => "ui/hardcore_heart",
+        "hud/heart/hardcore_full_blinking" => "ui/hardcore_heart_flash",
+        "hud/heart/hardcore_half" => "ui/hardcore_heart_half",
+        "hud/heart/hardcore_half_blinking" => "ui/hardcore_heart_flash_half",
+        "hud/heart/poisoned_full" => "ui/poison_heart",
+        "hud/heart/poisoned_full_blinking" => "ui/poison_heart_flash",
+        "hud/heart/poisoned_half" => "ui/poison_heart_half",
+        "hud/heart/poisoned_half_blinking" => "ui/poison_heart_flash_half",
+        "hud/heart/poisoned_hardcore_full" => "ui/hardcore_poison_heart",
+        "hud/heart/poisoned_hardcore_full_blinking" => "ui/hardcore_poison_heart_flash",
+        "hud/heart/poisoned_hardcore_half" => "ui/hardcore_poison_heart_half",
+        "hud/heart/poisoned_hardcore_half_blinking" => "ui/hardcore_poison_heart_flash_half",
+        "hud/heart/withered_full" => "ui/wither_heart",
+        "hud/heart/withered_full_blinking" => "ui/wither_heart_flash",
+        "hud/heart/withered_half" => "ui/wither_heart_half",
+        "hud/heart/withered_half_blinking" => "ui/wither_heart_flash_half",
+        "hud/heart/withered_hardcore_full" => "ui/hardcore_wither_heart",
+        "hud/heart/withered_hardcore_full_blinking" => "ui/hardcore_wither_heart_flash",
+        "hud/heart/withered_hardcore_half" => "ui/hardcore_wither_heart_half",
+        "hud/heart/withered_hardcore_half_blinking" => "ui/hardcore_wither_heart_flash_half",
+        "hud/heart/frozen_full" => "ui/freeze_heart",
+        "hud/heart/frozen_full_blinking" => "ui/freeze_heart_flash",
+        "hud/heart/frozen_half" => "ui/freeze_heart_half",
+        "hud/heart/frozen_half_blinking" => "ui/freeze_heart_flash_half",
+        "hud/heart/frozen_hardcore_full" => "ui/hardcore_freeze_heart",
+        "hud/heart/frozen_hardcore_full_blinking" => "ui/hardcore_freeze_heart_flash",
+        "hud/heart/frozen_hardcore_half" => "ui/hardcore_freeze_heart_half",
+        "hud/heart/frozen_hardcore_half_blinking" => "ui/hardcore_freeze_heart_flash_half",
+        "hud/heart/vehicle_container" => "ui/heart_background",
+        "hud/heart/vehicle_full" => "ui/horse_heart",
+        "hud/heart/vehicle_half" => "ui/horse_heart_half",
+        "hud/food_empty" => "ui/hunger_background",
+        "hud/food_half" => "ui/hunger_half",
+        "hud/food_full" => "ui/hunger_full",
+        "hud/food_empty_hunger" => "ui/hunger_effect_background",
+        "hud/food_half_hunger" => "ui/hunger_effect_half",
+        "hud/food_full_hunger" => "ui/hunger_effect_full",
+        "hud/air" => "ui/bubbles_full",
+        "hud/air_empty" => "ui/bubbles_empty",
+        "hud/air_bursting" => "ui/bubble_pop",
+        "hud/experience_bar_background" => "ui/experiencebarempty",
+        "hud/experience_bar_progress" => "ui/experiencebarfull",
+        "hud/hotbar_selection" => "ui/selected_hotbar_slot",
+        _ => return None,
+    })
+}
+
+/// Draws the calls with the HUD batch under their poses; items are left to
+/// the caller (they need the item renderer) and so are the vignette and
     // One buffer for the sprite keys, instead of a string per drawn sprite.
     let mut name = String::new();
     for d in draws {
@@ -777,18 +875,44 @@ pub fn paint(batch: &mut crate::hud::HudBatch, atlas: &crate::hud::HudAtlas, dra
                 color,
                 blend,
             } => {
-                // Effect sprites belong to the mob_effect atlas directory (a
-                // content mod's under its namespace); the other blitSprite
-                // ids refer to GUI sprites.
+                // Prefer the official Bedrock HUD set when it is installed. Older layouts
+                // remain the fallback, so this works before the first asset download as well.
+                let sprite_name = sprite.as_ref();
+                let bedrock_hotbar = BEDROCK_HOTBAR_SLOTS
+                    .iter()
+                    .all(|tile| atlas.sprites.contains_key(tile))
+                    && atlas.sprites.contains_key("ui/selected_hotbar_slot");
+                if bedrock_hotbar
+                    && matches!(sprite_name, "hud/hotbar" | "hud/hotbar_selection")
+                {
+                    continue;
+                }
+                let hotbar_tile = sprite_name
+                    .strip_prefix("hud/hotbar_")
+                    .and_then(|slot| slot.parse::<usize>().ok())
+                    .filter(|slot| *slot < 9);
+                if hotbar_tile.is_some() && !bedrock_hotbar {
+                    continue;
+                }
                 name.clear();
-                let effect = sprite.starts_with("mob_effect/")
-                    || sprite
+                let effect = sprite_name.starts_with("mob_effect/")
+                    || sprite_name
                         .split_once(':')
                         .is_some_and(|(_, path)| path.starts_with("mob_effect/"));
-                if !effect {
-                    name.push_str("gui/sprites/");
+                if let Some(slot) = hotbar_tile {
+                    name.push_str(BEDROCK_HOTBAR_SLOTS[slot]);
+                } else if sprite_name == "hud/selected_hotbar_slot" {
+                    name.push_str("ui/selected_hotbar_slot");
+                } else if let Some(alias) = bedrock_hud_alias(sprite_name)
+                    .filter(|alias| atlas.sprites.contains_key(*alias))
+                {
+                    name.push_str(alias);
+                } else {
+                    if !effect {
+                        name.push_str("gui/sprites/");
+                    }
+                    name.push_str(sprite_name);
                 }
-                name.push_str(sprite);
                 let found = match effect {
                     true => atlas.sprite_or_missing(&name),
                     false => atlas.sprites.get(name.as_str()).copied(),
