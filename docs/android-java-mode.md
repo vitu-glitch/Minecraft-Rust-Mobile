@@ -56,12 +56,24 @@ The Android branch now has the first reusable pieces for Java mode:
   Import creates a separate instance and records the selected Fabric/Quilt/Forge/NeoForge version.
   It does **not** install that loader or start the Java game yet.
 
+- The browser downloader now supports cancellation between read chunks. Cancelling a
+  Modrinth artifact download removes its partial `.part` file; a failed pack import removes
+  the incomplete Java instance. The tests cover both rollback and traversal rejection.
+
 These changes are a runtime, storage and modpack-import foundation, not yet a Minecraft Java game
 launch. The Java 25 version probe and a real .mrpack import must both be tested on an ARM64 Android
 device. The instance store is not yet exposed as a full profile editor, and Fabric/Forge/NeoForge
 launchers are not yet connected.
 
 The Android rendering/runtime integration research is tracked in [android-java-bridge.md](android-java-bridge.md), including the Amethyst/Pojav bridge findings and the required licensing gate.
+
+## Validation status
+
+The fork's default branch is still `starling`. The Android and CI workflow files in this
+development branch include `dev/launcher-foundation`, but the workflow definitions on the
+default branch do not. GitHub has therefore not created any push runs for this branch yet.
+The base branch has been left untouched; enabling its push filters would require a separate
+base-branch change or a pull request. No APK build or Rust test run has been reported as passing.
 
 ## Architecture
 
