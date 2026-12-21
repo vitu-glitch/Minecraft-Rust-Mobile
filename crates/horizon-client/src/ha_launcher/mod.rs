@@ -23,6 +23,7 @@ pub(crate) mod document_store;
 pub(crate) mod documents;
 pub(crate) mod gallery;
 pub(crate) mod java_runtime;
+pub(crate) mod java_instances;
 pub(crate) mod launcher;
 pub(crate) mod native_ime;
 pub(crate) mod platform;
