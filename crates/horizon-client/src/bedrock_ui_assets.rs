@@ -24,6 +24,21 @@ fn git_blob_sha1(bytes: &[u8]) -> String {
     hash.finalize().iter().map(|byte| format!("{byte:02x}")).collect()
 }
 
+/// Maps an official Mojang resource-pack texture path to the classic asset path used by
+/// Starling's HUD and touch renderer (for example ui/sprint.png -> textures/ui/sprint.png).
+fn runtime_texture_alias(source: &str) -> Result<std::path::PathBuf, String> {
+    let relative = source
+        .strip_prefix("resource_pack/textures/")
+        .ok_or_else(|| format!("Unexpected Bedrock texture source path: {source}"))?;
+    let path = Path::new(relative);
+    if path.as_os_str().is_empty()
+        || path.components().any(|component| !matches!(component, Component::Normal(_)))
+    {
+        return Err(format!("Invalid Bedrock texture source path: {source}"));
+    }
+    Ok(path.to_path_buf())
+}
+
 fn safe_asset_name(name: &str) -> Result<(), String> {
     let path = Path::new(name);
     if name.is_empty()
@@ -163,15 +178,7 @@ pub fn fetch(root: &Path) -> Result<usize, String> {
                     return Err(format!("Expected a PNG asset: {name}"));
                 }
                 let target = directory.join(name);
-                let relative = source
-                    .strip_prefix("resource_pack/textures/")
-                    .ok_or_else(|| format!("Unexpected Bedrock texture source path: {source}"))?;
-                let relative_path = Path::new(relative);
-                if relative_path.components().any(|component| {
-                    !matches!(component, Component::Normal(_))
-                }) {
-                    return Err(format!("Invalid Bedrock texture source path: {source}"));
-                }
+                let relative_path = runtime_texture_alias(source)?;
                 // The GUI sprite atlas uses gui/sprites paths; the mobile controls and HUD use
                 // the same original images through the classic textures/ui names (ui/sprint,
                 // ui/attack, ui/heart, etc.). Keep both names in the private resource overlay.
@@ -260,6 +267,31 @@ mod tests {
         assert_eq!(value["gui"]["scaling"]["border"]["top"], 2);
         assert_eq!(value["gui"]["scaling"]["border"]["right"], 3);
         assert_eq!(value["gui"]["scaling"]["border"]["bottom"], 4);
+    }
+
+    #[test]
+    fn official_mobile_control_textures_are_declared_and_get_classic_aliases() {
+        let manifest: Value = serde_json::from_str(MANIFEST).unwrap();
+        let files = manifest["files"].as_array().unwrap();
+        for name in [
+            "attack.png",
+            "attack_pressed.png",
+            "interact.png",
+            "interact_pressed.png",
+            "jump.png",
+            "jump_pressed.png",
+            "sneak.png",
+            "sneak_pressed.png",
+            "sprint.png",
+            "sprint_pressed.png",
+            "joystick_frame.png",
+            "joystick_knob.png",
+        ] {
+            let entry = files.iter().find(|entry| entry["name"] == name).unwrap();
+            let source = entry["source"].as_str().unwrap();
+            let alias = runtime_texture_alias(source).unwrap();
+            assert_eq!(alias, Path::new("ui").join(name));
+        }
     }
 
     #[test]
