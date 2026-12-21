@@ -2012,6 +2012,18 @@ impl Catalog {
                     &|stage, fraction| report(stage, 0.25 + fraction.clamp(0.0, 1.0) * 0.75),
                     &|| cancelled.load(Ordering::Relaxed),
                 )?;
+                if let Ok(instance_dir) = store.instance_dir(&instance) {
+                    let marker = serde_json::json!({
+                        "project_id": project.id,
+                        "project_slug": project.slug,
+                        "version_id": version.id,
+                    });
+                    if let Ok(bytes) = serde_json::to_vec_pretty(&marker) {
+                        if let Err(error) = std::fs::write(instance_dir.join("modrinth-project.json"), bytes) {
+                            log::warn!("Could not save imported Modrinth modpack marker: {error}");
+                        }
+                    }
+                }
                 report("Modpack files installed", 1.0);
                 Ok(Reply::JavaModpackDone(
                     format!(
