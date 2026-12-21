@@ -128,18 +128,39 @@ pub fn save(
     folder: &Path,
     progress: &dyn Fn(f32),
 ) -> Result<PathBuf, String> {
+    save_cancellable(file, reader, folder, progress, &|| false)
+}
+
+/// Like [`save`], but stops reading immediately when the caller requests cancellation.
+pub fn save_cancellable(
+    file: &FileRef,
+    reader: impl Read,
+    folder: &Path,
+    progress: &dyn Fn(f32),
+    cancelled: &dyn Fn() -> bool,
+) -> Result<PathBuf, String> {
     if let Some(why) = refuse(file) {
         return Err(why);
     }
-    save_from_anywhere(file, reader, folder, progress)
+    save_inner(file, reader, folder, progress, cancelled)
 }
 
 /// [`save`] for a file that comes from no host: a local test registry's.
 pub(super) fn save_from_anywhere(
     file: &FileRef,
+    reader: impl Read,
+    folder: &Path,
+    progress: &dyn Fn(f32),
+) -> Result<PathBuf, String> {
+    save_inner(file, reader, folder, progress, &|| false)
+}
+
+fn save_inner(
+    file: &FileRef,
     mut reader: impl Read,
     folder: &Path,
     progress: &dyn Fn(f32),
+    cancelled: &dyn Fn() -> bool,
 ) -> Result<PathBuf, String> {
     if let Some(why) = refuse_file(file) {
         return Err(why);
@@ -153,6 +174,9 @@ pub(super) fn save_from_anywhere(
         let mut hasher = Hasher::for_file(file);
         let (mut done, mut buf) = (0u64, vec![0u8; 1 << 16]);
         loop {
+            if cancelled() {
+                return Err("Download cancelled.".to_string());
+            }
             let n = reader
                 .read(&mut buf)
                 .map_err(|e| format!("Download interrupted: {e}"))?;
@@ -189,8 +213,21 @@ pub(super) fn save_from_anywhere(
 
 /// Downloads `file` into `folder`, checked as [`save`] does.
 pub fn fetch(file: &FileRef, folder: &Path, progress: &dyn Fn(f32)) -> Result<PathBuf, String> {
+    fetch_cancellable(file, folder, progress, &|| false)
+}
+
+/// Downloads a source file with hash verification and immediate cancellation between read chunks.
+pub fn fetch_cancellable(
+    file: &FileRef,
+    folder: &Path,
+    progress: &dyn Fn(f32),
+    cancelled: &dyn Fn() -> bool,
+) -> Result<PathBuf, String> {
     if let Some(why) = refuse(file) {
         return Err(why);
+    }
+    if cancelled() {
+        return Err("Download cancelled.".into());
     }
     let response = agent(&file.url)
         .get(&file.url)
@@ -199,5 +236,5 @@ pub fn fetch(file: &FileRef, folder: &Path, progress: &dyn Fn(f32)) -> Result<Pa
             ureq::Error::Status(code, _) => format!("{} answered {code}.", file.url),
             ureq::Error::Transport(t) => format!("No connection: {t}"),
         })?;
-    save(file, response.into_reader(), folder, progress)
+    save_cancellable(file, response.into_reader(), folder, progress, cancelled)
 }
