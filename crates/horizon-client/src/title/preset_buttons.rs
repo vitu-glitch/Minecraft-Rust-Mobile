@@ -70,10 +70,12 @@ impl Title {
                 // Android follows the Bedrock layout: account/profile on the lower left and
                 // appearance/skins on the lower right. The latter opens the launcher's wardrobe.
                 if cfg!(target_os = "android") {
+                    let bottom_width = ((w - 36.0) / 2.0).clamp(80.0, 128.0);
+                    let bottom_y = (h - 34.0).max(4.0);
                     let mut profile = b(
                         12.0,
-                        h - 34.0,
-                        128.0,
+                        bottom_y,
+                        bottom_width,
                         &account::main_label(),
                         true,
                         80,
@@ -81,9 +83,9 @@ impl Title {
                     profile.trailing = Some(("bedrock/ui/icon_steve", 16.0));
                     buttons.push(profile);
                     let mut dressing_room = b(
-                        (w - 140.0).max(12.0),
-                        h - 34.0,
-                        128.0,
+                        (w - bottom_width - 12.0).max(12.0),
+                        bottom_y,
+                        bottom_width,
                         &lang::get_or("horizon.title.dressing_room", "Dressing Room"),
                         true,
                         81,
