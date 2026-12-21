@@ -32,6 +32,12 @@ pub(crate) fn install(
         .lock()
         .unwrap_or_else(PoisonError::into_inner);
     let home = home();
+    // A valid marker with missing runtime files means the cache was damaged after installation.
+    // Remove it so the installer cannot mistake the partial folder for a complete runtime.
+    if starling_account::java::installed(runtime, &home) && validate_home(&home).is_err() {
+        std::fs::remove_dir_all(&home)
+            .map_err(|e| format!("Could not repair the Java runtime cache: {e}"))?;
+    }
     starling_account::java::install(runtime, &home, progress, cancelled)?;
     validate_home(&home)?;
     Ok(home)
