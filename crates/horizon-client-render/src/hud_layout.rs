@@ -859,6 +859,9 @@ fn bedrock_hud_alias(sprite: &str) -> Option<&'static str> {
 
 /// Draws the calls with the HUD batch under their poses; items are left to
 /// the caller (they need the item renderer) and so are the vignette and
+/// nausea blits (their blending needs the screen-effect pipeline).
+pub fn paint(batch: &mut crate::hud::HudBatch, atlas: &crate::hud::HudAtlas, draws: &[GuiDraw]) {
+    let mut stack = vec![IDENTITY];
     // One buffer for the sprite keys, instead of a string per drawn sprite.
     let mut name = String::new();
     for d in draws {
