@@ -37,6 +37,15 @@ The Android branch now has the first reusable pieces for Java mode:
   do not need duplicate copies.
 - Android preparation now reuses the same persistent runtime rather than deleting it after
   preparing Starling's own game files.
+- The runtime catalog now has pinned Android OpenJDK 8, 17, 21 and 25 archives for
+  the available device ABIs. Runtime selection uses Mojang's `javaVersion.majorVersion`
+  when available, with a Minecraft-version fallback for older manifests. Java 8 is currently
+  **not launched directly**: its legacy `.pack` JARs need an `unpack200` conversion stage that
+  is not yet bundled. Releases requiring Java 8 currently select Java 17 as a best-effort
+  compatibility runtime; old Forge packs still need dedicated device tests.
+- The Android JLI launcher now searches the architecture-specific runtime library folders and
+  reads the selected runtime's actual `JAVA_VERSION` from its `release` file rather than
+  assuming every runtime is Java 25.
 
 These changes are a runtime and storage foundation, not yet a Minecraft Java game launch. The
 on-device acceptance check is the Java 25 version probe. It must be run on an ARM64 Android
