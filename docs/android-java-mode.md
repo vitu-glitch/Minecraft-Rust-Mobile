@@ -23,6 +23,26 @@ Those modules are not currently wired into the Android launch path. The Android 
 `packaging/android/native/java_launcher.c` is used by the preparation flow; its existence alone
 does not mean the Android app can launch Minecraft Java as a game.
 
+## Implementation progress on `dev/launcher-foundation`
+
+The Android branch now has the first reusable pieces for Java mode:
+
+- `ha_launcher/java_runtime.rs` reuses Starling's SHA-256-verified OpenJDK 25 download,
+  keeps it in app-private storage at `java-runtime/jre25`, validates the JRE files and exposes
+  a probe through the APK-bundled `libstarling_java.so` launcher. The Play page has an
+  experimental **Install & test Java 25** action; the download and probe run off the UI thread.
+- `ha_launcher/java_instances.rs` provides isolated instance manifests and per-instance
+  `game/`, `mods/`, `config/`, `saves/`, `resourcepacks/` and `shaderpacks/` folders.
+  Immutable `versions/`, `libraries/` and `assets/` are assigned a shared cache so instances
+  do not need duplicate copies.
+- Android preparation now reuses the same persistent runtime rather than deleting it after
+  preparing Starling's own game files.
+
+These changes are a runtime and storage foundation, not yet a Minecraft Java game launch. The
+on-device acceptance check is the Java 25 version probe. It must be run on an ARM64 Android
+device before the next milestone can be considered proven. The instance store is not yet exposed
+as a profile editor in the UI.
+
 ## Architecture
 
 1. **Shared instance manager.** Each instance owns its game directory, saves, options, mods,
