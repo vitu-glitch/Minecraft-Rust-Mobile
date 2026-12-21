@@ -235,6 +235,12 @@ pub fn fetch(root: &Path) -> Result<usize, String> {
             written += 1;
         }
     }
+    // Nine-slice metadata is kept in a renderer-side table separate from the texture atlas.
+    // Refresh it after the files are in place so newly downloaded Bedrock buttons can stretch
+    // their centres while preserving their original corners.
+    let resources = horizon_assets::resource_source::ResourceSource::directory(root.to_path_buf());
+    horizon_client_render::ui::load_metadata(&resources);
+
     log::info!(
         "Bedrock UI overlay: checked {} Mojang assets from {revision}; downloaded/repaired {written}",
         files.len()
