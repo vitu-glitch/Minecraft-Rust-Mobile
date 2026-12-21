@@ -331,9 +331,10 @@ mod tests {
 
         assert_ne!(first.id, second.id);
         assert_ne!(store.game_dir(&first).unwrap(), store.game_dir(&second).unwrap());
+        let second_store = Store::new(&root);
         assert_eq!(
             store.shared_minecraft_dir(),
-            store.shared_minecraft_dir()
+            second_store.shared_minecraft_dir()
         );
         for instance in [&first, &second] {
             assert!(store.game_dir(instance).unwrap().join("mods").is_dir());
