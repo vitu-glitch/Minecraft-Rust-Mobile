@@ -153,6 +153,33 @@ fn nine_slice_metadata(sprite: &str) -> Option<NineSlice> {
         .as_ref()
         .and_then(|m| m.get(sprite).copied())
 }
+fn bedrock_button_sprite_alias(sprite: &str) -> Option<&'static str> {
+    Some(match sprite {
+        "gui/sprites/widget/button" => "gui/sprites/bedrock/ui/classic-button",
+        "gui/sprites/widget/button_highlighted" => "gui/sprites/bedrock/ui/NormalButtonStroke",
+        "gui/sprites/widget/button_disabled" => "gui/sprites/bedrock/ui/button_border_dark",
+        _ => return None,
+    })
+}
+
+/// The original Bedrock button skin is preferred for Android widgets once all three
+/// states are in the atlas. Keeping the state mapping here also styles settings, dialogs
+/// and other shared UI buttons, not only the title screen.
+fn bedrock_button_sprite<'a>(atlas: &HudAtlas, sprite: &'a str) -> &'a str {
+    if !cfg!(target_os = "android")
+        || ![
+            "gui/sprites/bedrock/ui/classic-button",
+            "gui/sprites/bedrock/ui/NormalButtonStroke",
+            "gui/sprites/bedrock/ui/button_border_dark",
+        ]
+        .iter()
+        .all(|name| atlas.sprites.contains_key(*name))
+    {
+        return sprite;
+    }
+    bedrock_button_sprite_alias(sprite).unwrap_or(sprite)
+}
+
 /// The sprite's nine-slice metadata; without any (no resources loaded), its
 /// GUI size and the widgets' usual borders.
 fn scaling(sprite: &str, r: &Rect) -> NineSlice {
@@ -250,6 +277,7 @@ pub fn nine_slice(
     h: f32,
     color: u32,
 ) {
+    let sprite = bedrock_button_sprite(atlas, sprite);
     if let Some(r) = atlas.sprites.get(sprite) {
         match crate::hud::sprite_modifiers::draws(atlas, sprite, *r, [x, y, w, h], color) {
             Some(draws) => {
@@ -274,6 +302,7 @@ pub fn blit_sprite(
     h: f32,
     color: u32,
 ) {
+    let sprite = bedrock_button_sprite(atlas, sprite);
     if let Some(r) = atlas.sprites.get(sprite) {
         match crate::hud::sprite_modifiers::draws(atlas, sprite, *r, [x, y, w, h], color) {
             Some(draws) => {
@@ -3035,3 +3064,25 @@ mod tests {
         assert_eq!(edit.text_start_x(5.0), 64.0);
     }
 }
+#[cfg(test)]
+mod bedrock_button_theme_tests {
+    use super::*;
+
+    #[test]
+    fn maps_the_shared_widget_button_states_to_bedrock_sprites() {
+        assert_eq!(
+            bedrock_button_sprite_alias("gui/sprites/widget/button"),
+            Some("gui/sprites/bedrock/ui/classic-button")
+        );
+        assert_eq!(
+            bedrock_button_sprite_alias("gui/sprites/widget/button_highlighted"),
+            Some("gui/sprites/bedrock/ui/NormalButtonStroke")
+        );
+        assert_eq!(
+            bedrock_button_sprite_alias("gui/sprites/widget/button_disabled"),
+            Some("gui/sprites/bedrock/ui/button_border_dark")
+        );
+        assert_eq!(bedrock_button_sprite_alias("gui/sprites/widget/slider_handle"), None);
+    }
+}
+
