@@ -1,58 +1,88 @@
-//! The optional Android Java runtime shared by preparation and future Java Edition instances.
+//! The optional Android Java runtimes shared by preparation and Java Edition instances.
 //!
-//! Keep the verified OpenJDK archive in app-private storage instead of deleting it after
-//! horizon-prepare. The APK's launcher executables remain in nativeLibraryDir: Android does not
-//! let an app execute arbitrary binaries from its data directory.
-use std::path::PathBuf;
+//! Runtime archives are verified by starling-account and live in app-private storage. The APK's
+//! launcher executable remains in nativeLibraryDir: Android does not let an app execute arbitrary
+//! binaries from its data directory.
+use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::{Mutex, PoisonError};
 
-const RUNTIME_FOLDER: &str = "java-runtime/jre25";
 static INSTALL_LOCK: Mutex<()> = Mutex::new(());
 
-/// The app-private folder holding the verified Java 25 runtime.
-pub(crate) fn home() -> PathBuf {
-    horizon_client::logging::private_home().join(RUNTIME_FOLDER)
+fn private_home() -> PathBuf {
+    horizon_client::logging::private_home()
 }
 
-/// Download and unpack the runtime for this device's ABI, verifying the pinned SHA-256.
-/// A single lock prevents preparation and Java-mode setup from unpacking into the same folder.
+/// The app-private folder holding a particular Java major.
+pub(crate) fn home_for_major(major: u32) -> Result<PathBuf, String> {
+    if starling_account::java::android_runtime_for_major(major, std::env::consts::ARCH).is_none() {
+        return Err(format!(
+            "Java {major} is not available for this Android architecture ({}).",
+            std::env::consts::ARCH
+        ));
+    }
+    Ok(private_home().join(format!("java-runtime/jre{major}")))
+}
+
+/// The preparation runtime. Kept as Java 25 so the existing setup flow does not change.
+pub(crate) fn home() -> PathBuf {
+    private_home().join("java-runtime/jre25")
+}
+
+/// Download and unpack the Java 25 runtime used by Starling's preparation step.
 pub(crate) fn install(
     progress: &dyn Fn(u64, u64),
     cancelled: &dyn Fn() -> bool,
 ) -> Result<PathBuf, String> {
-    let runtime = starling_account::java::android_runtime(std::env::consts::ARCH)
+    install_for_major(25, progress, cancelled)
+}
+
+/// Download and unpack a Java runtime for this device's ABI, verifying the pinned SHA-256.
+/// A single lock prevents two runtime archives from being unpacked at the same time.
+pub(crate) fn install_for_major(
+    major: u32,
+    progress: &dyn Fn(u64, u64),
+    cancelled: &dyn Fn() -> bool,
+) -> Result<PathBuf, String> {
+    let runtime = starling_account::java::android_runtime_for_major(major, std::env::consts::ARCH)
         .ok_or_else(|| {
             format!(
-                "Java 25 is not available for this Android architecture ({}).",
+                "Java {major} is not available for this Android architecture ({}).",
                 std::env::consts::ARCH
             )
         })?;
     let _guard = INSTALL_LOCK
         .lock()
         .unwrap_or_else(PoisonError::into_inner);
-    let home = home();
+    let home = private_home().join(format!("java-runtime/jre{major}"));
     // A valid marker with missing runtime files means the cache was damaged after installation.
     // Remove it so the installer cannot mistake the partial folder for a complete runtime.
     if starling_account::java::installed(runtime, &home) && validate_home(&home).is_err() {
         std::fs::remove_dir_all(&home)
-            .map_err(|e| format!("Could not repair the Java runtime cache: {e}"))?;
+            .map_err(|e| format!("Could not repair the Java {major} runtime cache: {e}"))?;
     }
     starling_account::java::install(runtime, &home, progress, cancelled)?;
     validate_home(&home)?;
     Ok(home)
 }
 
-/// Whether the cached runtime has the core files needed by the Android JLI launcher.
-pub(crate) fn installed() -> bool {
-    let Some(runtime) = starling_account::java::android_runtime(std::env::consts::ARCH) else {
+/// Whether a complete, verified runtime of this Java major is cached.
+pub(crate) fn installed_for_major(major: u32) -> bool {
+    let Some(runtime) =
+        starling_account::java::android_runtime_for_major(major, std::env::consts::ARCH)
+    else {
         return false;
     };
-    let home = home();
+    let home = private_home().join(format!("java-runtime/jre{major}"));
     starling_account::java::installed(runtime, &home) && validate_home(&home).is_ok()
 }
 
-fn validate_home(home: &std::path::Path) -> Result<(), String> {
+/// Whether the Java 25 preparation runtime is cached.
+pub(crate) fn installed() -> bool {
+    installed_for_major(25)
+}
+
+fn validate_home(home: &Path) -> Result<(), String> {
     for relative in ["release", "lib/libjli.so", "lib/modules"] {
         let path = home.join(relative);
         if !path.is_file() {
@@ -70,11 +100,17 @@ fn validate_home(home: &std::path::Path) -> Result<(), String> {
 }
 
 /// Build a command using the executable bundled in the APK's native library directory.
-/// The Java runtime itself stays in app-private data and is loaded by libjli.so.
+/// The selected runtime stays in app-private data and is loaded by libjli.so.
 pub(crate) fn command() -> Result<Command, String> {
-    let home = home();
-    if !installed() {
-        return Err("The Java runtime is not installed. Install it from Java Mode first.".into());
+    command_for_major(25)
+}
+
+pub(crate) fn command_for_major(major: u32) -> Result<Command, String> {
+    let home = home_for_major(major)?;
+    if !installed_for_major(major) {
+        return Err(format!(
+            "Java {major} is not installed. Install it from Java Mode first."
+        ));
     }
     let library = crate::platform::library_dir()
         .ok_or("Android could not locate the app's native library folder.")?;
@@ -82,7 +118,7 @@ pub(crate) fn command() -> Result<Command, String> {
     if !launcher.is_file() {
         return Err("This APK has no Android Java launcher. Update the app and try again.".into());
     }
-    let temp = horizon_client::logging::private_home().join("java-runtime/tmp");
+    let temp = private_home().join("java-runtime/tmp");
     std::fs::create_dir_all(&temp)
         .map_err(|e| format!("Could not create Java's temporary folder: {e}"))?;
     let mut command = Command::new(launcher);
@@ -100,18 +136,22 @@ pub(crate) fn command() -> Result<Command, String> {
     Ok(command)
 }
 
-/// Run the bundled Java launcher once and return its version line.
-/// This is the first on-device acceptance check before attempting to start Minecraft.
+/// Run the Java 25 launcher once. This is the first on-device JVM acceptance check.
 pub(crate) fn probe() -> Result<String, String> {
-    let output = command()?
+    probe_for_major(25)
+}
+
+/// Run the selected Android Java launcher and verify the runtime reports the expected major.
+pub(crate) fn probe_for_major(major: u32) -> Result<String, String> {
+    let output = command_for_major(major)?
         .arg("-version")
         .output()
-        .map_err(|e| format!("Could not start the Android Java runtime: {e}"))?;
+        .map_err(|e| format!("Could not start the Android Java {major} runtime: {e}"))?;
     let text = String::from_utf8_lossy(&output.stdout).to_string()
         + &String::from_utf8_lossy(&output.stderr);
     if !output.status.success() {
         return Err(format!(
-            "The Android Java runtime test failed ({}): {}",
+            "The Android Java {major} runtime test failed ({}): {}",
             output.status,
             text.trim()
         ));
@@ -122,10 +162,24 @@ pub(crate) fn probe() -> Result<String, String> {
         .unwrap_or("Java started, but did not report its version.")
         .trim()
         .to_owned();
-    if !line.contains("\"25") && !line.contains("25.") {
-        return Err(format!("Expected Java 25, but the runtime reported: {line}"));
+    let actual = reported_major(&line);
+    if actual != Some(major) {
+        return Err(format!(
+            "Expected Java {major}, but the runtime reported: {line}"
+        ));
     }
     Ok(line)
+}
+
+fn reported_major(line: &str) -> Option<u32> {
+    let version = line.split('"').nth(1)?;
+    let mut parts = version.split('.');
+    let first = parts.next()?.parse::<u32>().ok()?;
+    if first == 1 {
+        parts.next()?.split('_').next()?.parse().ok()
+    } else {
+        Some(first)
+    }
 }
 
 #[cfg(test)]
@@ -134,11 +188,20 @@ mod tests {
 
     #[test]
     fn runtime_is_kept_in_private_app_storage() {
-        let private = std::path::Path::new("/data/user/0/example/files");
+        let private = Path::new("/data/user/0/example/files");
         assert_eq!(
-            private.join(RUNTIME_FOLDER),
+            private.join("java-runtime/jre25"),
             private.join("java-runtime/jre25")
         );
+    }
+
+    #[test]
+    fn version_output_is_parsed_for_all_supported_generations() {
+        assert_eq!(reported_major("openjdk version \"1.8.0_412\""), Some(8));
+        assert_eq!(reported_major("openjdk version \"17.0.12\""), Some(17));
+        assert_eq!(reported_major("openjdk version \"21.0.7\""), Some(21));
+        assert_eq!(reported_major("openjdk version \"25.0.1\""), Some(25));
+        assert_eq!(reported_major("not a Java version"), None);
     }
 
     #[test]
