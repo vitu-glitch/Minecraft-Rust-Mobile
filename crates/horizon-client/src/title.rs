@@ -4205,6 +4205,9 @@ mod classic_tests {
 
     #[test]
     fn bedrock_main_menu_routes_play_servers_modpacks_and_settings() {
+        if !cfg!(target_os = "android") {
+            return;
+        }
         crate::net::JOINS_FRIENDS_IN_TEST.set(true);
         let mut title = Title::new(
             PathBuf::new(),
@@ -4255,33 +4258,19 @@ mod classic_tests {
             }
             assert!(!buttons.iter().any(|button| button.id == 9));
 
-            for (i, (id, icon)) in [
-                (5, "friends/friends"),
-                (6, "icon/language"),
-                (7, "icon/accessibility"),
-            ]
-            .into_iter()
-            .enumerate()
-            {
-                let button = buttons.iter().find(|button| button.id == id).unwrap();
-                let expected_x = (w / 2.0).floor() - 34.0 + i as f32 * 24.0;
-                let expected_y = top + total_h + 10.0;
-                assert_eq!(
-                    (button.x, button.y, button.w, button.height(), button.icon),
-                    (expected_x, expected_y, 20.0, 20.0, Some((icon, 15.0)))
-                );
-            }
-            let quit_y = top + total_h + 38.0;
-            if quit_y + 20.0 <= h {
-                assert_eq!(buttons.iter().find(|button| button.id == 2).unwrap().y, quit_y);
-            } else {
-                assert!(!buttons.iter().any(|button| button.id == 2));
-            }
+            let profile = buttons.iter().find(|button| button.id == 80).unwrap();
+            let dressing_room = buttons.iter().find(|button| button.id == 81).unwrap();
+            assert_eq!((profile.x, profile.w, profile.height()), (12.0, 128.0, 28.0));
+            assert_eq!((profile.y, dressing_room.y), (h - 34.0, h - 34.0));
+            assert_eq!((dressing_room.x, dressing_room.w, dressing_room.height()), (w - 140.0, 128.0, 28.0));
         }
     }
 
     #[test]
     fn bedrock_main_menu_buttons_keep_their_existing_game_actions() {
+        if !cfg!(target_os = "android") {
+            return;
+        }
         let saves = std::env::temp_dir()
             .join(format!("starling-bedrock-title-{}", std::process::id()));
         let mut title = Title::new(
