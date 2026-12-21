@@ -791,24 +791,33 @@ impl Title {
         // The hovered button's `Tooltip`, drawn once the widgets are.
         let mut button_tooltip = None;
         for b in self.buttons(w, h) {
-            crate::widgets::record(&b.label, [b.x, b.y, b.w, 20.0], b.enabled);
+            let button_h = b.height();
+            crate::widgets::record(&b.label, [b.x, b.y, b.w, button_h], b.enabled);
             // Realms' icon buttons have no label to record.
             if b.enabled && b.label.trim().is_empty() {
-                crate::widgets::target([b.x, b.y, b.w, 20.0]);
+                crate::widgets::target([b.x, b.y, b.w, button_h]);
             }
             if let Some(action) = b.action.filter(|_| !self.preparing) {
-                crate::widgets::declare_action(action, [b.x, b.y, b.w, 20.0], b.enabled);
+                crate::widgets::declare_action(action, [b.x, b.y, b.w, button_h], b.enabled);
             }
             let inside =
-                cursor.0 >= b.x && cursor.0 < b.x + b.w && cursor.1 >= b.y && cursor.1 < b.y + 20.0;
+                cursor.0 >= b.x && cursor.0 < b.x + b.w && cursor.1 >= b.y && cursor.1 < b.y + button_h;
             crate::widgets::narratable(|| self.button_narration(&b).hovered(inside));
             crate::widgets::widget_cursor(inside, b.enabled);
             if inside && let Some(key) = self.button_tooltip(b.id) {
-                button_tooltip = Some((key, [b.x, b.y, b.w, 20.0]));
+                button_tooltip = Some((key, [b.x, b.y, b.w, button_h]));
             }
             let is_focused = self.focused_button == Some(b.id);
             let hover = b.enabled && (inside || is_focused);
-            let sprite = if !b.enabled {
+            let sprite = if matches!(self.mode, Mode::Main) {
+                if !b.enabled {
+                    "gui/sprites/bedrock/ui/button_border_dark"
+                } else if hover {
+                    "gui/sprites/bedrock/ui/NormalButtonStroke"
+                } else {
+                    "gui/sprites/bedrock/ui/classic-button"
+                }
+            } else if !b.enabled {
                 "gui/sprites/widget/button_disabled"
             } else if hover {
                 "gui/sprites/widget/button_highlighted"
@@ -818,7 +827,7 @@ impl Title {
             // `blitSprite`: nine-sliced as the sprite's `gui.scaling` says, as the options'
             // buttons are. Halves of a sprite taken as 200 wide read past a pack's smaller one
             // (Unique Dark's is 20 x 20) into its neighbours in the atlas.
-            crate::ui::nine_slice(batch, atlas, sprite, b.x, b.y, b.w, 20.0, u32::MAX);
+            crate::ui::nine_slice(batch, atlas, sprite, b.x, b.y, b.w, button_h, u32::MAX);
             let color = if b.enabled {
                 u32::MAX
             } else {
@@ -831,7 +840,7 @@ impl Title {
                     atlas,
                     &format!("gui/sprites/{icon}"),
                     b.x + (b.w / 2.0).floor() - (size / 2.0).floor(),
-                    b.y + 10.0 - (size / 2.0).floor(),
+                    b.y + (button_h / 2.0).floor() - (size / 2.0).floor(),
                     size,
                     size,
                     u32::MAX,
