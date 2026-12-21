@@ -19,57 +19,51 @@ impl Title {
         };
         match &self.mode {
             Mode::Main => {
-                // Bedrock's centered main stack: larger light buttons with even vertical spacing.
-                let button_w = (w - 32.0).min(340.0);
-                let button_x = ((w - button_w) * 0.5).floor();
-                let button_h = 34.0;
-                let gap = 6.0;
-                let total_h = button_h * 4.0 + gap * 3.0;
-                let top = (((h - total_h - 62.0) * 0.5).max(80.0))
-                    .min((h - total_h - 42.0).max(28.0));
-                let mut buttons = vec![
-                    b(
-                        button_x,
-                        top,
-                        button_w,
-                        &lang::get_or("menu.play", "Play"),
-                        true,
-                        1,
-                    ),
-                    b(
-                        button_x,
-                        top + button_h + gap,
-                        button_w,
-                        &lang::get_or("horizon.multiplayer.servers", "Servers"),
-                        self.allows_multiplayer,
-                        4,
-                    ),
-                    b(
-                        button_x,
-                        top + (button_h + gap) * 2.0,
-                        button_w,
-                        if cfg!(target_os = "android") {
-                            &lang::get_or("horizon.launcher.modpacks", "Modpacks")
-                        } else {
-                            &lang::get_or("menu.realms", "Realms")
-                        },
-                        true,
-                        8,
-                    ),
-                    b(
-                        button_x,
-                        top + (button_h + gap) * 3.0,
-                        button_w,
-                        &lang::get_or("menu.settings", "Settings"),
-                        true,
-                        3,
-                    )
-                    .does(crate::widgets::Action::Options),
-                ];
-
-                // Android follows the Bedrock layout: account/profile on the lower left and
-                // appearance/skins on the lower right. The latter opens the launcher's wardrobe.
                 if cfg!(target_os = "android") {
+                    // Bedrock's centered mobile stack and bottom profile/appearance actions.
+                    let button_w = (w - 32.0).min(340.0);
+                    let button_x = ((w - button_w) * 0.5).floor();
+                    let button_h = 34.0;
+                    let gap = 6.0;
+                    let total_h = button_h * 4.0 + gap * 3.0;
+                    let top = (((h - total_h - 62.0) * 0.5).max(80.0))
+                        .min((h - total_h - 42.0).max(28.0));
+                    let mut buttons = vec![
+                        b(
+                            button_x,
+                            top,
+                            button_w,
+                            &lang::get_or("menu.play", "Play"),
+                            true,
+                            1,
+                        ),
+                        b(
+                            button_x,
+                            top + button_h + gap,
+                            button_w,
+                            &lang::get_or("horizon.multiplayer.servers", "Servers"),
+                            self.allows_multiplayer,
+                            4,
+                        ),
+                        b(
+                            button_x,
+                            top + (button_h + gap) * 2.0,
+                            button_w,
+                            &lang::get_or("horizon.launcher.modpacks", "Modpacks"),
+                            true,
+                            8,
+                        ),
+                        b(
+                            button_x,
+                            top + (button_h + gap) * 3.0,
+                            button_w,
+                            &lang::get_or("menu.settings", "Settings"),
+                            true,
+                            3,
+                        )
+                        .does(crate::widgets::Action::Options),
+                    ];
+
                     let bottom_width = ((w - 36.0) / 2.0).clamp(80.0, 128.0);
                     let bottom_y = (h - 34.0).max(4.0);
                     let mut profile = b(
@@ -92,8 +86,55 @@ impl Title {
                     );
                     dressing_room.trailing = Some(("bedrock/ui/icon_hangar", 16.0));
                     buttons.push(dressing_room);
+                    buttons
                 } else {
-                    // Desktop keeps the existing friends, language, accessibility and quit controls.
+                    // Keep the original desktop menu untouched.
+                    let cx = (w / 2.0).floor();
+                    let y = (h / 4.0).floor() + 48.0;
+                    let mut buttons = vec![
+                        b(
+                            cx - 100.0,
+                            y,
+                            200.0,
+                            &lang::get_or("menu.singleplayer", "Singleplayer"),
+                            true,
+                            1,
+                        ),
+                        b(
+                            cx - 100.0,
+                            y + 24.0,
+                            200.0,
+                            &lang::get_or("menu.multiplayer", "Multiplayer"),
+                            self.allows_multiplayer,
+                            4,
+                        ),
+                        b(
+                            cx - 100.0,
+                            y + 48.0,
+                            200.0,
+                            &lang::get_or("menu.online", "Minecraft Realms"),
+                            self.allows_multiplayer,
+                            8,
+                        ),
+                        b(
+                            cx - 100.0,
+                            y + 96.0,
+                            98.0,
+                            &lang::get_or("menu.options", "Options..."),
+                            true,
+                            3,
+                        )
+                        .does(crate::widgets::Action::Options),
+                        b(
+                            cx + 2.0,
+                            y + 96.0,
+                            98.0,
+                            &lang::get_or("menu.quit", "Quit Game"),
+                            true,
+                            2,
+                        )
+                        .does(crate::widgets::Action::Exit),
+                    ];
                     for (i, (key, plain, id, icon)) in [
                         ("gui.friends.open", "Friends", 5, "friends/friends"),
                         ("options.language", "Language...", 6, "icon/language"),
@@ -108,8 +149,8 @@ impl Title {
                     .enumerate()
                     {
                         let mut button = b(
-                            (w / 2.0).floor() - 34.0 + i as f32 * 24.0,
-                            top + total_h + 10.0,
+                            cx - 34.0 + i as f32 * 24.0,
+                            y + 72.0,
                             20.0,
                             &lang::get_or(key, plain),
                             id != 5 || crate::net::joins_friends(),
@@ -118,21 +159,11 @@ impl Title {
                         button.icon = Some((icon, 15.0));
                         buttons.push(button);
                     }
-                    if top + total_h + 58.0 <= h {
-                        buttons.push(b(
-                            (w / 2.0).floor() - 50.0,
-                            top + total_h + 38.0,
-                            100.0,
-                            &lang::get_or("menu.quit", "Quit Game"),
-                            true,
-                            2,
-                        ));
-                    }
                     if crate::accounts::in_game() {
                         buttons.push(b(4.0, 4.0, 120.0, &account::main_label(), true, 80));
                     }
+                    buttons
                 }
-                buttons
             }
             Mode::Select { worlds, selected } => {
                 let world = selected.and_then(|i| worlds.get(i));
