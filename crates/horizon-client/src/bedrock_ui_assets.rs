@@ -163,12 +163,33 @@ pub fn fetch(root: &Path) -> Result<usize, String> {
                     return Err(format!("Expected a PNG asset: {name}"));
                 }
                 let target = directory.join(name);
-                let already_present = fs::read(&target)
+                let relative = source
+                    .strip_prefix("resource_pack/textures/")
+                    .ok_or_else(|| format!("Unexpected Bedrock texture source path: {source}"))?;
+                let relative_path = Path::new(relative);
+                if relative_path.components().any(|component| {
+                    !matches!(component, Component::Normal(_))
+                }) {
+                    return Err(format!("Invalid Bedrock texture source path: {source}"));
+                }
+                // The GUI sprite atlas uses gui/sprites paths; the mobile controls and HUD use
+                // the same original images through the classic textures/ui names (ui/sprint,
+                // ui/attack, ui/heart, etc.). Keep both names in the private resource overlay.
+                let direct = root.join("assets/minecraft/textures").join(relative_path);
+                let sprite_ok = fs::read(&target)
                     .is_ok_and(|existing| git_blob_sha1(&existing) == sha1);
-                if !already_present {
+                let direct_ok = fs::read(&direct)
+                    .is_ok_and(|existing| git_blob_sha1(&existing) == sha1);
+                if !sprite_ok || !direct_ok {
                     let bytes = fetch_verified(&agent, repository, revision, source, size, sha1)?;
-                    write_atomically(&target, &bytes)?;
-                    written += 1;
+                    if !sprite_ok {
+                        write_atomically(&target, &bytes)?;
+                        written += 1;
+                    }
+                    if !direct_ok {
+                        write_atomically(&direct, &bytes)?;
+                        written += 1;
+                    }
                 }
             }
             "nine_slice" => {
