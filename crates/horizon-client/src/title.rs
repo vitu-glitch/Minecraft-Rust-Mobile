@@ -4245,6 +4245,39 @@ mod classic_tests {
     }
 
     #[test]
+    fn bedrock_main_menu_buttons_keep_their_existing_game_actions() {
+        let saves = std::env::temp_dir()
+            .join(format!("starling-bedrock-title-{}", std::process::id()));
+        let mut title = Title::new(
+            saves,
+            Path::new("/nonexistent/horizon-test-resources"),
+            "",
+        );
+        let buttons = title.buttons(480.0, 320.0);
+        let center = |id: u8| {
+            let button = buttons.iter().find(|button| button.id == id).unwrap();
+            (button.x + button.w / 2.0, button.y + button.height() / 2.0)
+        };
+
+        let (x, y) = center(1);
+        assert_eq!(title.click(x, y, (480.0, 320.0)), (Action::None, true));
+        assert!(matches!(&title.mode, Mode::Select { .. }));
+
+        title.mode = Mode::Main;
+        let (x, y) = center(4);
+        assert_eq!(title.click(x, y, (480.0, 320.0)), (Action::None, true));
+        assert!(matches!(&title.mode, Mode::MultiplayerWarning { .. }));
+
+        title.mode = Mode::Main;
+        let (x, y) = center(3);
+        assert_eq!(title.click(x, y, (480.0, 320.0)), (Action::Options, true));
+
+        title.mode = Mode::Main;
+        let (x, y) = center(8);
+        assert_eq!(title.click(x, y, (480.0, 320.0)), (Action::Launcher, true));
+    }
+
+    #[test]
     fn splash_selection_filters_the_forbidden_hash_and_has_no_fallback() {
         let hidden = "This message will never appear on the splash screen, isn't that weird?";
         assert_eq!(
