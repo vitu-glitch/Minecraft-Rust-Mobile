@@ -344,6 +344,7 @@ pub(super) enum Action {
     CloseDiagnosticsSummary,
     OpenReportsFolder,
     // Experimental settings actions
+    ToggleLowEndMode,
     ToggleSuperPerf,
     ToggleBatteryPerf,
     ToggleMaxFpsMode,
@@ -5309,12 +5310,14 @@ impl Launcher {
             }
             SettingsCategory::Experimental => {
                 let c = &self.catalog.config;
-                let count = 10;
+                let count = 11;
                 let max_scroll = (count as f32 * step_y - (list_bottom - list_top)).max(0.0);
                 self.catalog.scroll = self.catalog.scroll.clamp(0.0, max_scroll);
                 self.list_view = Some([list_top, list_bottom, max_scroll]);
 
-                let active_mode_badge = if c.super_perf_mode {
+                let active_mode_badge = if c.low_end_mode {
+                    "Potato Mode Active"
+                } else if c.super_perf_mode {
                     "Super Perf Active"
                 } else if c.battery_perf_mode {
                     "Battery Saver Active"
@@ -5324,11 +5327,16 @@ impl Launcher {
                     "Balanced Default"
                 };
 
-                let rows: [(&str, &str, SettingControl<'_>); 10] = [
+                let rows: [(&str, &str, SettingControl<'_>); 11] = [
                     (
                         "PERFORMANCE PROFILES & GPU PIPELINE",
                         "Hardware-tuned presets for Mali-G52 / Adreno GPUs and high-refresh displays",
                         SettingControl::SectionHeader(active_mode_badge, Icon::Flask),
+                    ),
+                    (
+                        "Potato Mode (Very weak phones)",
+                        "4 view chunks, 5 simulation chunks, stripped visuals and a 30 FPS cap. Restores your old graphics settings when turned off.",
+                        SettingControl::Toggle(c.low_end_mode, Action::ToggleLowEndMode),
                     ),
                     (
                         "Super Performance Mode",
@@ -5360,7 +5368,7 @@ impl Launcher {
                     ),
                     (
                         "Fast Chunk Mesh Upload Boost",
-                        "Increases per-frame GPU upload budget to 4 MiB to eliminate movement stutter",
+                        "Increases per-frame GPU upload budget to 4 MiB; temporarily overridden by Potato Mode",
                         SettingControl::Toggle(c.fast_chunk_upload, Action::ToggleFastChunkUpload),
                     ),
                     (
@@ -5705,10 +5713,29 @@ impl Launcher {
                 });
             }
             // Experimental settings mutations
+            Some(Action::ToggleLowEndMode) => {
+                let enabled = !self.catalog.config.low_end_mode;
+                match self.catalog.config.set_low_end_mode(enabled, &self.home) {
+                    Ok(()) => {
+                        self.catalog.status = if enabled {
+                            "Potato Mode enabled: 4 view chunks, 5 simulation chunks, native resolution and a 30 FPS cap. Your previous graphics settings are backed up."
+                        } else {
+                            "Potato Mode disabled. Your previous graphics settings were restored."
+                        }.into();
+                    }
+                    Err(error) => {
+                        self.catalog.status = format!("Could not change Potato Mode: {error}");
+                    }
+                }
+            }
             Some(Action::ToggleSuperPerf) => {
+                if !self.catalog.config.super_perf_mode && self.catalog.config.low_end_mode {
+                    self.catalog.config.set_low_end_mode(false, &self.home)?;
+                }
                 self.catalog.config.super_perf_mode = !self.catalog.config.super_perf_mode;
                 if self.catalog.config.super_perf_mode {
                     self.catalog.config.battery_perf_mode = false;
+                    self.catalog.config.max_fps_mode = false;
                     self.catalog.config.renderer =
                         crate::ha_launcher::catalog::RendererMode::Vulkan;
                 }
@@ -5725,6 +5752,9 @@ impl Launcher {
                 .into();
             }
             Some(Action::ToggleBatteryPerf) => {
+                if !self.catalog.config.battery_perf_mode && self.catalog.config.low_end_mode {
+                    self.catalog.config.set_low_end_mode(false, &self.home)?;
+                }
                 self.catalog.config.battery_perf_mode = !self.catalog.config.battery_perf_mode;
                 if self.catalog.config.battery_perf_mode {
                     self.catalog.config.super_perf_mode = false;
@@ -5743,6 +5773,9 @@ impl Launcher {
                 .into();
             }
             Some(Action::ToggleMaxFpsMode) => {
+                if !self.catalog.config.max_fps_mode && self.catalog.config.low_end_mode {
+                    self.catalog.config.set_low_end_mode(false, &self.home)?;
+                }
                 self.catalog.config.max_fps_mode = !self.catalog.config.max_fps_mode;
                 if self.catalog.config.max_fps_mode {
                     self.catalog.config.battery_perf_mode = false;
