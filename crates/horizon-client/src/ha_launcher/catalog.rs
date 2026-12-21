@@ -221,7 +221,7 @@ fn backup_low_end_settings(game: &Path) -> Result<(), String> {
             Ok(bytes) => std::fs::write(backup.join(name), bytes)
                 .map_err(|e| format!("Could not back up {name}: {e}"))?,
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
-                std::fs::write(backup.join(format!("{name}.missing")), [])
+                std::fs::write(backup.join(format!("{name}.missing")), b"")
                     .map_err(|e| format!("Could not record missing {name}: {e}"))?;
             }
             Err(error) => {
@@ -240,7 +240,7 @@ fn backup_low_end_settings(game: &Path) -> Result<(), String> {
 fn restore_low_end_settings(game: &Path) -> Result<(), String> {
     let backup = game.join(LOW_END_BACKUP_DIR);
     if !backup.exists() {
-        return Ok(());
+        return Err("The Low-End Mode backup is missing; refusing to guess the player's original settings.".into());
     }
     if !backup.join("ready").is_file() {
         return Err("The Low-End Mode backup is incomplete; keeping it for recovery.".into());
@@ -266,8 +266,6 @@ fn restore_low_end_settings(game: &Path) -> Result<(), String> {
             return Err(format!("The Low-End Mode backup is missing {name}; keeping it for recovery."));
         }
     }
-    std::fs::remove_dir_all(&backup)
-        .map_err(|e| format!("Settings restored, but the backup folder could not be removed: {e}"))?;
     Ok(())
 }
 
@@ -441,7 +439,15 @@ impl Config {
         } else {
             restore_low_end_settings(&game)?;
             self.low_end_mode = false;
-            self.save(home)?;
+            if let Err(error) = self.save(home) {
+                self.low_end_mode = true;
+                self.apply_experimental_to_game(home);
+                return Err(error);
+            }
+            let backup = game.join(LOW_END_BACKUP_DIR);
+            if let Err(error) = std::fs::remove_dir_all(&backup) {
+                log::warn!("Low-End Mode was disabled and settings restored, but {} remains: {error}", backup.display());
+            }
             self.apply_experimental_to_game(home);
         }
         crate::ha_launcher::client::ui_theme::motion::set_reduced_motion(
@@ -2834,3 +2840,64 @@ mod modpack_catalog_tests {
     }
 }
 
+
+
+#[cfg(test)]
+mod low_end_backup_tests {
+    use super::*;
+
+    fn scratch(label: &str) -> PathBuf {
+        let root = std::env::temp_dir().join(format!(
+            "starling-low-end-backup-{label}-{}",
+            std::process::id()
+        ));
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir_all(&root).unwrap();
+        root
+    }
+
+    #[test]
+    fn low_end_backup_restores_exact_graphics_files_and_removes_new_files() {
+        let game = scratch("roundtrip");
+        let options = b"renderDistance:12\nmaxFps:120\n";
+        std::fs::write(game.join("options.txt"), options).unwrap();
+
+        backup_low_end_settings(&game).unwrap();
+        std::fs::write(game.join("options.txt"), b"renderDistance:4\nmaxFps:30\n").unwrap();
+        std::fs::write(game.join("horizon-graphics.txt"), b"resolutionScale:75\n").unwrap();
+
+        restore_low_end_settings(&game).unwrap();
+        assert_eq!(std::fs::read(game.join("options.txt")).unwrap(), options);
+        assert!(!game.join("horizon-graphics.txt").exists());
+        assert!(game.join(LOW_END_BACKUP_DIR).join("ready").is_file());
+
+        std::fs::remove_dir_all(game.join(LOW_END_BACKUP_DIR)).unwrap();
+        let _ = std::fs::remove_dir_all(game);
+    }
+
+    #[test]
+    fn low_end_backup_restores_preexisting_horizon_graphics_file() {
+        let game = scratch("graphics");
+        let options = b"renderDistance:8\n";
+        let graphics = b"resolutionScale:100\nfarDetail:mobile\n";
+        std::fs::write(game.join("options.txt"), options).unwrap();
+        std::fs::write(game.join("horizon-graphics.txt"), graphics).unwrap();
+
+        backup_low_end_settings(&game).unwrap();
+        std::fs::write(game.join("options.txt"), b"changed\n").unwrap();
+        std::fs::write(game.join("horizon-graphics.txt"), b"changed\n").unwrap();
+        restore_low_end_settings(&game).unwrap();
+
+        assert_eq!(std::fs::read(game.join("options.txt")).unwrap(), options);
+        assert_eq!(std::fs::read(game.join("horizon-graphics.txt")).unwrap(), graphics);
+        let _ = std::fs::remove_dir_all(game);
+    }
+
+    #[test]
+    fn missing_backup_is_not_silently_treated_as_a_successful_restore() {
+        let game = scratch("missing");
+        let error = restore_low_end_settings(&game).unwrap_err();
+        assert!(error.contains("backup is missing"));
+        let _ = std::fs::remove_dir_all(game);
+    }
+}
