@@ -48,7 +48,11 @@ impl Title {
                         button_x,
                         top + (button_h + gap) * 2.0,
                         button_w,
-                        &lang::get_or("horizon.launcher.modpacks", "Modpacks"),
+                        if cfg!(target_os = "android") {
+                            &lang::get_or("horizon.launcher.modpacks", "Modpacks")
+                        } else {
+                            &lang::get_or("menu.realms", "Realms")
+                        },
                         true,
                         8,
                     ),
