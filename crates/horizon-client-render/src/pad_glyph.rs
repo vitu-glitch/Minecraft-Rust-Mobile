@@ -493,10 +493,7 @@ mod tests {
             letters: true,
         };
         let nintendo = bedrock_sprite_names(Glyph { part: Button::South, glyphs: nintendo_letters });
-        assert!(matches!(
-            nintendo.0,
-            Some("ui/generic_face_button_down" | "ui/generic_face_button_right")
-        ));
+        assert_eq!(nintendo.0, Some("ui/generic_face_button_right"));
     }
 
     #[test]
