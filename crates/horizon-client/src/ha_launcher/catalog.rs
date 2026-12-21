@@ -414,6 +414,7 @@ impl Config {
 #[derive(Clone, Copy, PartialEq)]
 pub enum Page {
     Play,
+    Modpacks,
     Mods,
     Packs,
     Shaders,
@@ -422,8 +423,9 @@ pub enum Page {
     Skins,
 }
 impl Page {
-    pub const ALL: [Self; 7] = [
+    pub const ALL: [Self; 8] = [
         Self::Play,
+        Self::Modpacks,
         Self::Mods,
         Self::Packs,
         Self::Shaders,
@@ -434,6 +436,7 @@ impl Page {
     pub fn name(self) -> &'static str {
         match self {
             Self::Play => "Play",
+            Self::Modpacks => "Modpacks",
             Self::Mods => "Mods",
             Self::Packs => "Resource Pack",
             Self::Shaders => "Shaders",
@@ -443,7 +446,7 @@ impl Page {
         }
     }
     pub fn is_catalog(self) -> bool {
-        matches!(self, Self::Packs | Self::Mods | Self::Shaders)
+        matches!(self, Self::Modpacks | Self::Packs | Self::Mods | Self::Shaders)
     }
 }
 enum Reply {
@@ -1722,7 +1725,7 @@ impl Catalog {
         }
         self.scroll = 0.0;
         let source = match self.page {
-            Page::Packs => browser::SourceId::Modrinth,
+            Page::Modpacks | Page::Packs => browser::SourceId::Modrinth,
             Page::Shaders => self.config.shader_source.source(),
             Page::Mods => self.config.mod_source.source(),
             _ => browser::SourceId::Horizon,
@@ -1738,7 +1741,9 @@ impl Catalog {
         self.start_search();
     }
     fn show_results(&mut self, items: Vec<Project>) {
-        self.status = if self.page == Page::Shaders
+        self.status = if self.page == Page::Modpacks {
+            format!("{} Modrinth modpacks • select Install to create a Java instance", items.len())
+        } else if self.page == Page::Shaders
             && items.is_empty()
             && self.config.shader_source == crate::ha_launcher::shader_catalog::Origin::Horizon
         {
@@ -1772,6 +1777,7 @@ impl Catalog {
         self.search_worker = Some(rx);
         std::thread::spawn(move || {
             let kind = match page {
+                Page::Modpacks => Kind::Modpack,
                 Page::Mods => Kind::Mod,
                 Page::Shaders => Kind::Shader,
                 _ => Kind::ResourcePack,
@@ -1780,10 +1786,13 @@ impl Catalog {
             query.offset = offset;
             query.limit = 100;
             query.everything = true;
+            if page == Page::Modpacks && text.is_empty() {
+                query.filters.sort = Some(browser::details::Sort::Downloads);
+            }
             let result = if page == Page::Shaders && source == browser::SourceId::Modrinth {
                 query.everything = true;
                 browser::modrinth::search_shader_packs(&query)
-            } else if page == Page::Packs
+            } else if matches!(page, Page::Packs | Page::Modpacks)
                 || (page == Page::Mods && source == browser::SourceId::Modrinth)
             {
                 query.everything = true;
