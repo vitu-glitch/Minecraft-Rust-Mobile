@@ -33,8 +33,9 @@ On Android, the main title screen now uses a centered Bedrock-inspired stack:
 - Profile/account and Dressing Room/appearance shortcuts sit along the lower edge.
 
 The main buttons use Mojang's light/classic button sprites and converted nine-slice metadata,
-so the borders keep their proportions as the button width changes. Profile and Dressing Room
-use the original Bedrock Steve/hangar icons.
+so the borders keep their proportions as the button width changes. The same Android skin is also
+applied to shared widget buttons in settings and dialogs once all three button states are present.
+Profile uses the original Bedrock Steve icon; Dressing Room opens the existing Skins wardrobe.
 
 On Android, the same Bedrock button skin is also used by wide common GUI buttons and title-screen
 buttons on server lists, world selection, dialogs, settings and confirmations. Small icon buttons
