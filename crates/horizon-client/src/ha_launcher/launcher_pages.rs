@@ -6241,11 +6241,19 @@ impl Launcher {
                     self.catalog.status = "Downloading and verifying the Android Java 25 runtime…".into();
                     let (sender, receiver) = std::sync::mpsc::channel();
                     self.java_runtime_worker = Some(receiver);
+                    if let Ok(mut progress) = self.java_runtime_progress.lock() {
+                        *progress = (0, 0);
+                    }
+                    let progress = self.java_runtime_progress.clone();
                     let spawned = std::thread::Builder::new()
                         .name("java-runtime".into())
                         .spawn(move || {
                             let result = crate::ha_launcher::java_runtime::install(
-                                &|_, _| {},
+                                &|done, total| {
+                                    if let Ok(mut current) = progress.lock() {
+                                        *current = (done, total);
+                                    }
+                                },
                                 &|| false,
                             )
                             .and_then(|_| crate::ha_launcher::java_runtime::probe());
