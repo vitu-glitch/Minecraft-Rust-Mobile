@@ -40,11 +40,12 @@ fn action_for_job(job: MenuJob, declared: &[DeclaredAction]) -> Option<DeclaredA
 fn glyph_at(
     [x, y, w, h]: [f32; 4],
     wide: f32,
+    tall: f32,
     (view_w, view_h): (f32, f32),
     right: bool,
 ) -> Option<(f32, f32)> {
     const INSET: f32 = 4.0;
-    let fits = w >= wide + 2.0 * INSET && h >= pad_glyph::HEIGHT;
+    let fits = w >= wide + 2.0 * INSET && h >= tall + 2.0 * pad_glyph::MARGIN;
     let shown = x >= 0.0 && y >= 0.0 && x + w <= view_w && y + h <= view_h;
     (fits && shown).then(|| {
         let at = if right {
@@ -52,7 +53,9 @@ fn glyph_at(
         } else {
             x + INSET
         };
-        (at, y + ((h - 8.0) / 2.0).floor())
+        // pad_glyph::rect starts 2px above this baseline, then draw adds its 2px clear margin.
+        let baseline = y + ((h - tall + 2.0 * pad_glyph::MARGIN) / 2.0).floor();
+        (at, baseline)
     })
 }
 
@@ -125,7 +128,13 @@ impl Game<'_> {
         if let Some(focus) = focus.filter(|f| {
             f.kind == Kind::Field
                 || matches!(f.kind, Kind::Slider { .. }) && self.pad.menu.slider_hold.is_none()
-        }) && let Some((x, y)) = glyph_at(focus.rect, width(confirm), view, true)
+        }) && let Some((x, y)) = glyph_at(
+            focus.rect,
+            width(confirm),
+            pad_glyph::height(atlas, confirm),
+            view,
+            true,
+        )
         {
             glyphs.push((confirm, x, y));
         }
@@ -139,7 +148,13 @@ impl Game<'_> {
             } else {
                 glyph(job)
             };
-            if let Some((x, y)) = glyph_at(d.rect, width(shown), view, false) {
+            if let Some((x, y)) = glyph_at(
+                d.rect,
+                width(shown),
+                pad_glyph::height(atlas, shown),
+                view,
+                false,
+            ) {
                 glyphs.push((shown, x, y));
             }
         }
@@ -267,6 +282,7 @@ mod tests {
         let (x, y) = glyph_at(
             [10.0, 20.0, 150.0, 20.0],
             pad_glyph::FACE_WIDTH,
+            pad_glyph::HEIGHT,
             (640.0, 480.0),
             false,
         )
@@ -283,19 +299,23 @@ mod tests {
     fn a_glyph_goes_on_a_button_it_fits_in_the_view() {
         let view = (320.0, 240.0);
         let button = [10.0, 20.0, 150.0, 20.0];
-        assert_eq!(glyph_at(button, 10.0, view, false), Some((14.0, 26.0)));
-        // A text field's is at its right end.
-        assert_eq!(glyph_at(button, 10.0, view, true), Some((148.0, 26.0)));
+        assert_eq!(glyph_at(button, 10.0, 12.0, view, false), Some((14.0, 26.0)));
+        // A text field's glyph is at its right end.
+        assert_eq!(glyph_at(button, 10.0, 12.0, view, true), Some((148.0, 26.0)));
         // Too narrow, too short, running off a small split view.
-        assert_eq!(glyph_at([10.0, 20.0, 15.0, 20.0], 10.0, view, false), None);
-        assert_eq!(glyph_at([10.0, 20.0, 150.0, 8.0], 10.0, view, false), None);
-        // Art as tall as the row fits; a row any shorter would clip it.
+        assert_eq!(glyph_at([10.0, 20.0, 15.0, 20.0], 10.0, 12.0, view, false), None);
+        assert_eq!(glyph_at([10.0, 20.0, 150.0, 8.0], 10.0, 12.0, view, false), None);
+        assert_eq!(glyph_at([10.0, 20.0, 150.0, 12.0], 12.0, 12.0, view, false), None);
+        // A short Bedrock trigger glyph keeps its natural height instead of being stretched.
         assert_eq!(
-            glyph_at([10.0, 20.0, 150.0, 12.0], 12.0, view, false),
-            Some((14.0, 22.0))
+            glyph_at([10.0, 20.0, 150.0, 12.0], 12.0, 5.0, view, false),
+            Some((14.0, 25.0))
         );
-        assert_eq!(glyph_at([10.0, 20.0, 150.0, 11.0], 12.0, view, false), None);
-        assert_eq!(glyph_at(button, 10.0, (120.0, 240.0), false), None);
+        assert_eq!(
+            glyph_at([10.0, 20.0, 150.0, 10.0], 12.0, 5.0, view, false),
+            None
+        );
+        assert_eq!(glyph_at(button, 10.0, 12.0, (120.0, 240.0), false), None);
     }
 
     #[test]
