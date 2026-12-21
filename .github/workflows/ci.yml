@@ -7,7 +7,7 @@ on:
   push:
     # starling and integration in starling-client/starling (android: Horizon Android's, and JuanLuci/starling's);
     # sync-horizon-7, where Starling's pull requests go now, so its runs save the Rust cache they read.
-    branches: [android, starling, integration, sync-horizon-7]
+    branches: [android, starling, integration, sync-horizon-7, dev/launcher-foundation]
   pull_request:
     types: [opened, synchronize, reopened]
   workflow_dispatch:
