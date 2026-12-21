@@ -517,6 +517,14 @@ pub(crate) struct Button {
     action: Option<crate::widgets::Action>,
 }
 impl Button {
+    /// Bedrock-style title buttons are taller than the classic Java menu widgets.
+    pub(crate) fn height(&self) -> f32 {
+        if matches!(self.id, 1 | 2 | 3 | 4 | 8) {
+            34.0
+        } else {
+            20.0
+        }
+    }
     fn does(mut self, action: crate::widgets::Action) -> Self {
         self.action = Some(action);
         self
@@ -558,8 +566,8 @@ impl Button {
             self.x + 2.0 + room,
             right,
             self.y,
-            self.y + 20.0,
-            self.y + 6.0,
+            self.y + self.height(),
+            self.y + ((self.height() - 9.0) / 2.0).floor(),
             now_ms,
             color,
         );
@@ -2105,7 +2113,7 @@ Would you like to enable the Narrator or visit the Accessibility Settings?",
     /// buttons' own message and tooltip, in the order the screen adds them.
     fn button_narration(&self, b: &Button) -> crate::widgets::Narratable {
         use crate::widgets::Narratable;
-        let rect = [b.x, b.y, b.w, 20.0];
+        let rect = [b.x, b.y, b.w, b.height()];
         match &self.mode {
             Mode::Main => {}
             Mode::Create {
@@ -2326,7 +2334,7 @@ Would you like to enable the Narrator or visit the Accessibility Settings?",
         let hit = self
             .buttons(w, h)
             .into_iter()
-            .find(|b| b.enabled && x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + 20.0)
+            .find(|b| b.enabled && x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.height())
             .map(|b| b.id);
         if hit.is_some() {
             self.focused_button = hit;
@@ -2418,10 +2426,9 @@ Would you like to enable the Narrator or visit the Accessibility Settings?",
                 Action::None
             }
             (Mode::Main, Some(8)) => {
-                // The upload screen lists the game's own worlds (`saves`).
-                self.mode =
-                    Mode::Realms(crate::realms::Screen::from_title(Some(self.saves.clone())));
-                Action::None
+                // Bedrock-style main menu: the third central tile opens the Rust launcher,
+                // where the Modpacks catalog and installed instances live.
+                Action::Launcher
             }
             (Mode::Realms(screen), hit) => {
                 let outcome = screen.click(hit, x, y, (w, h));
