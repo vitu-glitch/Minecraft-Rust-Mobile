@@ -33,6 +33,11 @@ Copying only `egl_bridge.c` or only the GLFW jar would leave missing JNI entry p
 4. Use a small launch contract between Rust and Java: instance id, Minecraft version, Java runtime path, classpath/version metadata, loader profile, memory limit, selected account and game directory. Do not pass secrets through logs or command-line diagnostics.
 5. Reuse the instance storage layer for per-instance saves, mods, configs and resource packs. Keep immutable Minecraft libraries/assets in a shared cache and use atomic downloads with official hashes.
 6. Select Java runtimes by Minecraft version and loader requirements. The current Java 25 runtime is a useful first probe and is used by Starling's preparation, but it must not be treated as the only runtime for every older modded version. Validate a runtime matrix against Mojang version metadata and the target loaders before selecting it automatically.
+   The runtime catalog now pins Java 8, 17, 21 and 25 archives. Mojang's
+   `javaVersion.majorVersion` wins when present. Java 8 is not launched directly yet:
+   Amethyst runs an `unpack200` conversion over the legacy `.pack` JARs after extraction.
+   Until Starling bundles a compatible, license-audited unpacker, older Java 8-required releases
+   use Java 17 as a best-effort fallback, not a certified Forge compatibility claim.
 
 ## First proof sequence
 
