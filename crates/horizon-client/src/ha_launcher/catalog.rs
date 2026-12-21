@@ -862,6 +862,32 @@ impl Catalog {
             .filter(|e| game.join(&e.file).exists())
             .map(|e| (e.source, e.project.clone()))
             .collect();
+        // Java modpack instances live outside Starling's native profile. Read their
+        // Modrinth project marker so the catalog keeps showing them as imported after restart.
+        let java_store = crate::ha_launcher::java_instances::Store::new(
+            &crate::ha_launcher::client::logging::private_home(),
+        );
+        if let Ok(instances) = java_store.list() {
+            for instance in instances {
+                let Ok(instance_dir) = java_store.instance_dir(&instance) else {
+                    continue;
+                };
+                let marker = instance_dir.join("modrinth-project.json");
+                let Ok(bytes) = std::fs::read(marker) else {
+                    continue;
+                };
+                let Ok(value) = serde_json::from_slice::<serde_json::Value>(&bytes) else {
+                    continue;
+                };
+                if let Some(id) = value["project_id"].as_str()
+                    && !self.downloaded.iter().any(|(source, saved)| {
+                        *source == browser::SourceId::Modrinth && saved == id
+                    })
+                {
+                    self.downloaded.push((browser::SourceId::Modrinth, id.to_owned()));
+                }
+            }
+        }
         let on = crate::ha_launcher::client::mod_list::ModList::load(&game);
         self.bundled_enabled = on.enabled.difference(&on.disabled).cloned().collect();
         let settings =
@@ -1314,7 +1340,14 @@ impl Catalog {
             .downloaded
             .iter()
             .any(|(source, id)| *source == project.source && *id == project.id)
-            || (project.kind == Kind::Mod
+        {
+            return Some(if project.kind == Kind::Modpack {
+                "Pack files ready".into()
+            } else {
+                "Installed".into()
+            });
+        }
+        if (project.kind == Kind::Mod
                 && self.local.iter().any(|item| {
                     item.kind == crate::ha_launcher::client::content_files::Kind::Mods
                         // The registry's id is its mod's: a package under any name (the
