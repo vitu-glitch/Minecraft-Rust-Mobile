@@ -358,6 +358,13 @@
       "kind": "png"
     },
     {
+      "name": "gear.png",
+      "source": "resource_pack/textures/ui/gear.png",
+      "sha1": "51702eb09569a005895eba2f2e6a06f7c83fcaf3",
+      "size": 310,
+      "kind": "png"
+    },
+    {
       "name": "generic_dpad_down.png",
       "source": "resource_pack/textures/ui/generic_dpad_down.png",
       "sha1": "cb0fbd862de471173f12607ace5d850b327a481d",
@@ -432,6 +439,13 @@
       "source": "resource_pack/textures/ui/generic_start_button.png",
       "sha1": "0b5aaade6650c7b16990fae4560e71056ace8b8c",
       "size": 286,
+      "kind": "png"
+    },
+    {
+      "name": "grey_gamepad_icon_button.png",
+      "source": "resource_pack/textures/ui/grey_gamepad_icon_button.png",
+      "sha1": "84a5cb6db6da8cf27948d26b2668ce45208ad701",
+      "size": 184,
       "kind": "png"
     },
     {
@@ -848,6 +862,13 @@
       "kind": "png"
     },
     {
+      "name": "inventory_icon.png",
+      "source": "resource_pack/textures/ui/inventory_icon.png",
+      "sha1": "3211a9d6306384c97255bae8f827d91f85118473",
+      "size": 376,
+      "kind": "png"
+    },
+    {
       "name": "joystick_frame.png",
       "source": "resource_pack/textures/ui/joystick_frame.png",
       "sha1": "79a291966875ffe9dbe726cef6cdb460b4cb6475",
@@ -873,6 +894,20 @@
       "source": "resource_pack/textures/ui/jump.png",
       "sha1": "c680defa5618a55cc9319008b6839bc310f4c048",
       "size": 696,
+      "kind": "png"
+    },
+    {
+      "name": "keyboard_and_mouse_glyph_color.png",
+      "source": "resource_pack/textures/ui/keyboard_and_mouse_glyph_color.png",
+      "sha1": "297e0b26015ec94d9b0b6e7f85884cb70192a23e",
+      "size": 273,
+      "kind": "png"
+    },
+    {
+      "name": "keyboard_and_mouse_glyph.png",
+      "source": "resource_pack/textures/ui/keyboard_and_mouse_glyph.png",
+      "sha1": "265f86228c819611cc2bc5a4ef2189f6517097ee",
+      "size": 137,
       "kind": "png"
     },
     {
@@ -943,6 +978,13 @@
       "source": "resource_pack/textures/ui/NormalButtonThin.png",
       "sha1": "2bb96146b418e28d3e1daa79787d3b3c92cc1ebe",
       "size": 91,
+      "kind": "png"
+    },
+    {
+      "name": "pause_icon.png",
+      "source": "resource_pack/textures/ui/pause_icon.png",
+      "sha1": "440c5d29902b31496b5f3862cad78eb487f4c59d",
+      "size": 142,
       "kind": "png"
     },
     {
