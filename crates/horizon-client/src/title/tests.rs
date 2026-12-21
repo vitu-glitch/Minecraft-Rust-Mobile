@@ -1252,6 +1252,7 @@ fn button_middle(title: &Title, id: u8) -> (f32, f32) {
 /// The icon row's buttons carry vanilla's tooltips (`CommonButtons.language`,
 /// `accessibility`, `FriendsButton`), shown while the pointer is on one, beside
 /// it as `MenuTooltipPositioner` puts them (#12067).
+#[cfg(not(target_os = "android"))]
 #[test]
 fn icon_buttons_show_their_tooltip_while_hovered() {
     let f = Fixture::new();
@@ -1264,12 +1265,11 @@ fn icon_buttons_show_their_tooltip_while_hovered() {
     let mut frame = 12_067_000;
     let (none, plain) = draw_hovered(&f.title, &atlas, (0.0, 0.0), &mut frame);
     assert_eq!(none, None);
-    // The Bedrock title stack places the desktop icon row at y 230. With little
-    // room below it, MenuTooltipPositioner places the tooltip above the hovered icon.
+    // Desktop keeps the original icon row at y 185.
     for (id, text, top_left) in [
-        (5, "Friends", (228.0, 216.0)),
-        (6, "Change Language", (252.0, 216.0)),
-        (7, "Accessibility Settings", (276.0, 216.0)),
+        (5, "Friends", (228.0, 207.0)),
+        (6, "Change Language", (252.0, 207.0)),
+        (7, "Accessibility Settings", (276.0, 207.0)),
     ] {
         let mouse = button_middle(&f.title, id);
         let (tooltip, drawn) = draw_hovered(&f.title, &atlas, mouse, &mut frame);
