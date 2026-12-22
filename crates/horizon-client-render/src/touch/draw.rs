@@ -451,7 +451,15 @@ mod tests {
                 unicode: false,
             },
         );
-        button(&mut b, a, bounds, None, label, pressed, rgba(255, 255, 255, 128));
+        button(
+            &mut b,
+            a,
+            bounds,
+            None,
+            label,
+            pressed,
+            rgba(255, 255, 255, 128),
+        );
         b
     }
 
