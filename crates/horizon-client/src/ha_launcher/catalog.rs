@@ -2896,7 +2896,7 @@ mod low_end_backup_tests {
         let game = scratch("touch");
         let options = b"renderDistance:8\n";
         let graphics = b"resolutionScale:100\n";
-        let touch = b"{\\"disable_game_animations\\":false,\\"resolution_scale_percent\\":75}";
+        let touch = br#"{"disable_game_animations":false,"resolution_scale_percent":75}"#;
         std::fs::write(game.join("options.txt"), options).unwrap();
         std::fs::write(game.join("horizon-graphics.txt"), graphics).unwrap();
         std::fs::write(game.join("horizon-touch.json"), touch).unwrap();
