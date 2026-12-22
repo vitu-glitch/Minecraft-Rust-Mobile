@@ -875,7 +875,15 @@ impl Title {
             // buttons are. Halves of a sprite taken as 200 wide read past a pack's smaller one
             // (Unique Dark's is 20 x 20) into its neighbours in the atlas.
             crate::ui::nine_slice(batch, atlas, sprite, b.x, b.y, b.w, button_h, u32::MAX);
-            let color = if b.enabled {
+            let color = if bedrock_buttons {
+                if b.enabled && hover {
+                    u32::MAX
+                } else {
+                    // Mojang's light-button palette: 30% grey by default/locked,
+                    // switching to white while hovered or focused.
+                    rgba(77, 77, 77, 255)
+                }
+            } else if b.enabled {
                 u32::MAX
             } else {
                 rgba(160, 160, 160, 255)
