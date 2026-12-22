@@ -509,10 +509,12 @@ pub(super) fn buttons(
         x,
         y,
         w,
+        height: 20.0,
         label,
         enabled,
         id,
         icon: None,
+        leading: None,
         trailing: None,
         action: None,
     };
