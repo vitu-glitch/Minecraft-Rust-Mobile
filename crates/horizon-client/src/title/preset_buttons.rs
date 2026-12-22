@@ -33,7 +33,7 @@ fn bedrock_main_layout(w: f32, h: f32) -> BedrockMainLayout {
     let logo_bottom = logo_y + logo_w * (44.0 / 256.0);
     let button_w = (w * 0.31).clamp(128.0, 300.0).min((w - 24.0).max(1.0));
     let button_h = (h * 0.105).clamp(24.0, 56.0);
-    let gap = (h * 0.012).clamp(4.0, 8.0);
+    let gap = 4.0;
     let stack_h = button_h * 3.0 + gap * 2.0;
     let lower_bound = logo_bottom + 8.0;
     let top = (h * 0.40)
@@ -135,9 +135,9 @@ impl Title {
 
                     if layout.show_marketplace {
                         let mut marketplace = b(
-                            layout.button_x,
+                            layout.button_x - 12.0,
                             layout.marketplace_y,
-                            layout.button_w,
+                            layout.button_w + 12.0,
                             "Marketplace",
                             true,
                             9,
