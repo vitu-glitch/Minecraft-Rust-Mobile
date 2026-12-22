@@ -1219,6 +1219,20 @@
       "kind": "png"
     },
     {
+      "name": "pocket_ui_highlight_selected_slot.png",
+      "source": "resource_pack/textures/ui/pocket_ui_highlight_selected_slot.png",
+      "sha1": "a19f07b5fc2cd68f45e22fa1506008517ce952f0",
+      "size": 475,
+      "kind": "png"
+    },
+    {
+      "name": "pocket_ui_highlight_slot.png",
+      "source": "resource_pack/textures/ui/pocket_ui_highlight_slot.png",
+      "sha1": "ff13030c591c07c582993706ede8f83b91c9247a",
+      "size": 670,
+      "kind": "png"
+    },
+    {
       "name": "poison_heart_flash_half.png",
       "source": "resource_pack/textures/ui/poison_heart_flash_half.png",
       "sha1": "5429d529d961884d97423841cf224ff32a7a07eb",
