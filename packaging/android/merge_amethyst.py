@@ -98,6 +98,26 @@ def stage_sources_assets_and_libraries(root: Path, app: Path, abi: str) -> None:
     for item in java_source.rglob("*.java"):
         copy_file(item, java_target / item.relative_to(java_source))
 
+    # The standalone Starling staging build generates io.github.juanluci.starling.R,
+    # while Amethyst's final Gradle namespace generates net.kdt.pojavlaunch.R.
+    # Add the engine R import only to the merged Gradle sources, after the
+    # intermediate Starling build has already compiled its own resource namespace.
+    for name in ("StarlingActivity.java", "DiagnosticsActivity.java"):
+        staged = java_target / "io/github/juanluci/starling" / name
+        source = staged.read_text(encoding="utf-8")
+        package_line = "package io.github.juanluci.starling;\\n"
+        if package_line not in source:
+            raise SystemExit(f"Could not find Starling package declaration in {name}.")
+        if "import net.kdt.pojavlaunch.R;" not in source:
+            staged.write_text(
+                source.replace(
+                    package_line,
+                    package_line + "\\nimport net.kdt.pojavlaunch.R;\\n",
+                    1,
+                ),
+                encoding="utf-8",
+            )
+
     merge_resources(root, app)
     stage_icons(root, app)
 
