@@ -4245,7 +4245,7 @@ mod classic_tests {
             let buttons = title.buttons(w, h);
             let button_w = (w * 0.31).clamp(128.0, 300.0).min((w - 24.0).max(1.0));
             let x = ((w - button_w) * 0.5).floor();
-            let button_h = (h * 0.105).clamp(28.0, 56.0);
+            let button_h = (h * 0.105).clamp(24.0, 56.0);
             let gap = (h * 0.012).clamp(4.0, 8.0);
             let logo_w = (w * 0.70).clamp(240.0, 700.0).min((w - 24.0).max(1.0));
             let logo_bottom = h * 0.14 + logo_w * (44.0 / 256.0);
@@ -4274,7 +4274,7 @@ mod classic_tests {
             }
             assert!(!buttons.iter().any(|button| button.id == 9));
 
-            let bottom_y = (h - 34.0).max(4.0);
+            let bottom_y = (h * 0.80).floor();
             let profile = buttons.iter().find(|button| button.id == 80).unwrap();
             let friends = buttons.iter().find(|button| button.id == 5).unwrap();
             let dressing_room = buttons.iter().find(|button| button.id == 81).unwrap();
@@ -4290,13 +4290,13 @@ mod classic_tests {
             assert_eq!((profile.y, dressing_room.y), (bottom_y, bottom_y));
             assert_eq!(
                 (dressing_room.x, dressing_room.w, dressing_room.height()),
-                (w - 112.0, 104.0, 26.0)
+                ((w * 0.75).min((w - 112.0).max(8.0)).max(8.0), 104.0, 26.0)
             );
             if h >= 300.0 {
                 let servers = buttons.iter().find(|button| button.id == 4).unwrap();
                 assert_eq!(
                     (servers.x, servers.y, servers.w, servers.height()),
-                    (8.0, (h - 74.0).max(4.0), 68.0, 26.0)
+                    (8.0, (h * 0.67).floor(), 68.0, 26.0)
                 );
                 assert_eq!(servers.label, "Servers");
                 assert!(servers.icon.is_none());

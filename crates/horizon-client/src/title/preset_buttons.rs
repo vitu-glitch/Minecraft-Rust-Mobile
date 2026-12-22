@@ -22,14 +22,14 @@ fn bedrock_main_layout(w: f32, h: f32) -> BedrockMainLayout {
     let logo_y = h * 0.14;
     let logo_bottom = logo_y + logo_w * (44.0 / 256.0);
     let button_w = (w * 0.31).clamp(128.0, 300.0).min((w - 24.0).max(1.0));
-    let button_h = (h * 0.105).clamp(28.0, 56.0);
+    let button_h = (h * 0.105).clamp(24.0, 56.0);
     let gap = (h * 0.012).clamp(4.0, 8.0);
     let stack_h = button_h * 3.0 + gap * 2.0;
     let lower_bound = logo_bottom + 10.0;
     let upper_bound = (h - stack_h - 48.0).max(lower_bound);
     let top = (h * 0.40).max(lower_bound).min(upper_bound);
-    let footer_y = (h - 34.0).max(4.0);
-    let servers_y = (h - 74.0).max(4.0);
+    let footer_y = (h * 0.80).floor();
+    let servers_y = (h * 0.67).floor();
     let show_servers = h >= 300.0 && servers_y + 26.0 <= footer_y - 8.0;
     let dressing_w = 104.0_f32.min((w - 16.0).max(1.0));
     BedrockMainLayout {
@@ -41,7 +41,7 @@ fn bedrock_main_layout(w: f32, h: f32) -> BedrockMainLayout {
         footer_y,
         servers_y,
         show_servers,
-        dressing_x: (w - dressing_w - 8.0).max(8.0),
+        dressing_x: (w * 0.75).min((w - dressing_w - 8.0).max(8.0)).max(8.0),
         dressing_w,
     }
 }
