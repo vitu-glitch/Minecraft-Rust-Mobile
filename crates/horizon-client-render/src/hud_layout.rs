@@ -297,7 +297,13 @@ pub fn hotbar_with_attack_side(
         23,
     ));
     for (slot, tile) in BEDROCK_HOTBAR_DRAW_SLOTS.iter().enumerate() {
-        out.push(sprite(*tile, center - 90 + slot as i32 * 20, h - 22, 20, 22));
+        out.push(sprite(
+            *tile,
+            center - 90 + slot as i32 * 20,
+            h - 22,
+            20,
+            22,
+        ));
     }
     out.push(sprite(
         "hud/selected_hotbar_slot",
@@ -807,9 +813,15 @@ fn bedrock_hud_alias(sprite: &str) -> Option<&'static str> {
         "hud/heart/half" => "ui/heart_half",
         "hud/heart/half_blinking" => "ui/heart_flash_half",
         "hud/heart/absorbing_full" | "hud/heart/absorbing_full_blinking" => "ui/absorption_heart",
-        "hud/heart/absorbing_half" | "hud/heart/absorbing_half_blinking" => "ui/absorption_heart_half",
-        "hud/heart/absorbing_hardcore_full" | "hud/heart/absorbing_hardcore_full_blinking" => "ui/hardcore_absorption_heart",
-        "hud/heart/absorbing_hardcore_half" | "hud/heart/absorbing_hardcore_half_blinking" => "ui/hardcore_absorption_heart_half",
+        "hud/heart/absorbing_half" | "hud/heart/absorbing_half_blinking" => {
+            "ui/absorption_heart_half"
+        }
+        "hud/heart/absorbing_hardcore_full" | "hud/heart/absorbing_hardcore_full_blinking" => {
+            "ui/hardcore_absorption_heart"
+        }
+        "hud/heart/absorbing_hardcore_half" | "hud/heart/absorbing_hardcore_half_blinking" => {
+            "ui/hardcore_absorption_heart_half"
+        }
         "hud/heart/hardcore_full" => "ui/hardcore_heart",
         "hud/heart/hardcore_full_blinking" => "ui/hardcore_heart_flash",
         "hud/heart/hardcore_half" => "ui/hardcore_heart_half",
@@ -893,9 +905,7 @@ pub fn paint(batch: &mut crate::hud::HudBatch, atlas: &crate::hud::HudAtlas, dra
                     .iter()
                     .all(|tile| atlas.sprites.contains_key(*tile))
                     && atlas.sprites.contains_key("ui/selected_hotbar_slot");
-                if bedrock_hotbar
-                    && matches!(sprite_name, "hud/hotbar" | "hud/hotbar_selection")
-                {
+                if bedrock_hotbar && matches!(sprite_name, "hud/hotbar" | "hud/hotbar_selection") {
                     continue;
                 }
                 let hotbar_tile = sprite_name

@@ -91,9 +91,7 @@ pub(crate) fn install_for_major(
                 std::env::consts::ARCH
             )
         })?;
-    let _guard = INSTALL_LOCK
-        .lock()
-        .unwrap_or_else(PoisonError::into_inner);
+    let _guard = INSTALL_LOCK.lock().unwrap_or_else(PoisonError::into_inner);
     let home = runtime_home(&private_home(), major);
     // A valid marker with missing runtime files means the cache was damaged after installation.
     // Remove it so the installer cannot mistake the partial folder for a complete runtime.
@@ -195,7 +193,9 @@ const JAVA8_CLASSLIB_CANDIDATES: &[&str] = &[
 ];
 
 fn contains_any_file(home: &Path, candidates: &[&str]) -> bool {
-    candidates.iter().any(|relative| home.join(relative).is_file())
+    candidates
+        .iter()
+        .any(|relative| home.join(relative).is_file())
 }
 
 fn validate_home(home: &Path, major: u32) -> Result<(), String> {

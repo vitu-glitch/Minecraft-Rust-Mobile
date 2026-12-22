@@ -1990,11 +1990,7 @@ impl HudAtlas {
             for (base, folder, prefix) in [
                 (root, "assets/minecraft/textures/gui/bedrock", "gui/bedrock"),
                 (root, "assets/minecraft/textures/ui", "ui"),
-                (
-                    root,
-                    "assets/minecraft/textures/ui/hardcore",
-                    "ui/hardcore",
-                ),
+                (root, "assets/minecraft/textures/ui/hardcore", "ui/hardcore"),
                 (
                     root,
                     "assets/minecraft/textures/gui/sprites/bedrock/ui",

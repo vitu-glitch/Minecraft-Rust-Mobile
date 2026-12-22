@@ -482,7 +482,11 @@ mod architecture_tests {
             ("26.1", 25),
             ("26.1-snapshot-1", 25),
         ] {
-            assert_eq!(major_for_minecraft_version(version), Some(java), "{version}");
+            assert_eq!(
+                major_for_minecraft_version(version),
+                Some(java),
+                "{version}"
+            );
         }
         assert_eq!(major_for_minecraft_version("unknown"), None);
     }
@@ -517,7 +521,11 @@ mod architecture_tests {
                 let runtime = android_runtime_for_major(major, arch)
                     .unwrap_or_else(|| panic!("missing Java {major} for {arch}"));
                 assert_eq!(runtime.sha256.len(), 64);
-                assert!(runtime.url.contains(&format!("jre{major}-android-{arch}.tar.xz")));
+                assert!(
+                    runtime
+                        .url
+                        .contains(&format!("jre{major}-android-{arch}.tar.xz"))
+                );
                 assert!(
                     runtime.url.contains(&format!("/download_jre{major}/")),
                     "Java {major} must use its published release tag: {}",

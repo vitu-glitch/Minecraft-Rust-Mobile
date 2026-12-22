@@ -3082,7 +3082,9 @@ mod bedrock_button_theme_tests {
             bedrock_button_sprite_alias("gui/sprites/widget/button_disabled"),
             Some("gui/sprites/bedrock/ui/button_border_dark")
         );
-        assert_eq!(bedrock_button_sprite_alias("gui/sprites/widget/slider_handle"), None);
+        assert_eq!(
+            bedrock_button_sprite_alias("gui/sprites/widget/slider_handle"),
+            None
+        );
     }
 }
-

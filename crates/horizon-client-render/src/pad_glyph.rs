@@ -271,7 +271,9 @@ fn bedrock_sprite_names(glyph: Glyph) -> (Option<&'static str>, Option<&'static 
         Button::RightBumper => return (Some("ui/gamepad_icon_right_bumper"), None),
         Button::LeftTrigger => return (Some("ui/gamepad_icon_left_trigger"), None),
         Button::RightTrigger => return (Some("ui/gamepad_icon_right_trigger"), None),
-        Button::LeftStick | Button::RightStick => return (Some("ui/gamepad_icon_thumbstick"), None),
+        Button::LeftStick | Button::RightStick => {
+            return (Some("ui/gamepad_icon_thumbstick"), None);
+        }
     };
     if family == GlyphStyle::PlayStation {
         (
@@ -358,7 +360,10 @@ fn dimensions(atlas: &HudAtlas, glyph: Glyph) -> (f32, f32) {
             (sprite.h as f32 / 2.0 - 2.0 * MARGIN).max(1.0),
         );
     }
-    let width = match glyph.art().filter(|art| atlas.sprites.contains_key(art.sprite)) {
+    let width = match glyph
+        .art()
+        .filter(|art| atlas.sprites.contains_key(art.sprite))
+    {
         Some(art) => art_width(art),
         None => HudBatch::text_width(atlas, glyph.label()).ceil() + 4.0,
     };
@@ -490,25 +495,39 @@ mod tests {
             letters: false,
         };
         assert_eq!(
-            bedrock_sprite_names(Glyph { part: Button::South, glyphs: xbox }).0,
+            bedrock_sprite_names(Glyph {
+                part: Button::South,
+                glyphs: xbox
+            })
+            .0,
             Some("ui/generic_face_button_down")
         );
         assert_eq!(
-            bedrock_sprite_names(Glyph { part: Button::RightBumper, glyphs: xbox }).0,
+            bedrock_sprite_names(Glyph {
+                part: Button::RightBumper,
+                glyphs: xbox
+            })
+            .0,
             Some("ui/gamepad_icon_right_bumper")
         );
         let playstation = Glyphs {
             family: GlyphStyle::PlayStation,
             letters: false,
         };
-        let ps = bedrock_sprite_names(Glyph { part: Button::South, glyphs: playstation });
+        let ps = bedrock_sprite_names(Glyph {
+            part: Button::South,
+            glyphs: playstation,
+        });
         assert_eq!(ps.0, Some("ui/ps5_face_button_down"));
         assert_eq!(ps.1, Some("ui/ps4_face_button_down"));
         let nintendo_letters = Glyphs {
             family: GlyphStyle::Nintendo,
             letters: true,
         };
-        let nintendo = bedrock_sprite_names(Glyph { part: Button::South, glyphs: nintendo_letters });
+        let nintendo = bedrock_sprite_names(Glyph {
+            part: Button::South,
+            glyphs: nintendo_letters,
+        });
         assert_eq!(nintendo.0, Some("ui/generic_face_button_right"));
     }
 

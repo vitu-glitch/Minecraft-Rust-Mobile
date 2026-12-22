@@ -133,8 +133,7 @@ impl TouchControls {
         }
         let middle = [x + size / 2.0, y + size / 2.0];
         let knob = knob(middle, state.left, size);
-        if a.sprites.contains_key("ui/joystick_frame")
-            && a.sprites.contains_key("ui/joystick_knob")
+        if a.sprites.contains_key("ui/joystick_frame") && a.sprites.contains_key("ui/joystick_knob")
         {
             crate::ui::sprite_sized(b, a, "ui/joystick_frame", x, y, size, size, color);
             let knob_size = size * 0.42;

@@ -1175,8 +1175,22 @@ impl Launcher {
         ui.rounded(24.0, 18.0, 9.0, 9.0, 2.0, my3_accent());
         ui.rounded(35.0, 18.0, 9.0, 9.0, 2.0, my3_text());
         ui.rounded(24.0, 29.0, 20.0, 8.0, 2.0, my3_accent());
-        ui.text(Face::SemiBold, 15.0, 58.0, 10.0, my3_text(), "MINECRAFT RUST");
-        ui.text(Face::Medium, 10.0, 58.0, 28.0, my3_muted(), "LAUNCHER • JAVA & MODS");
+        ui.text(
+            Face::SemiBold,
+            15.0,
+            58.0,
+            10.0,
+            my3_text(),
+            "MINECRAFT RUST",
+        );
+        ui.text(
+            Face::Medium,
+            10.0,
+            58.0,
+            28.0,
+            my3_muted(),
+            "LAUNCHER • JAVA & MODS",
+        );
 
         // Quick access to touch controls, styled as a compact utility button.
         ui.rounded(
@@ -1276,7 +1290,11 @@ impl Launcher {
             let nx = 18.0 + col as f32 * (nav_w + nav_gap_x);
             let ny = nav_start_y + row as f32 * nav_step;
             let selected = *page == self.catalog.page;
-            let bg = if selected { my3_nav_active() } else { my3_surface() };
+            let bg = if selected {
+                my3_nav_active()
+            } else {
+                my3_surface()
+            };
             let fg = if selected { my3_text() } else { my3_muted() };
             ui.rounded(nx, ny, nav_w, nav_h, 11.0, bg);
             ui.border(
@@ -1296,7 +1314,8 @@ impl Launcher {
             );
             let label = ui.fit_text(Face::Medium, 11.5, page.name(), (nav_w - 29.0).max(20.0));
             ui.text(Face::Medium, 11.5, nx + 27.0, ny + 9.0, fg, &label);
-            self.targets.push(([nx, ny, nav_w, nav_h], Action::Page(*page)));
+            self.targets
+                .push(([nx, ny, nav_w, nav_h], Action::Page(*page)));
         }
 
         // ---- Main Content Area ----
@@ -1657,7 +1676,9 @@ impl Launcher {
             );
 
             let kind = match page {
-                Page::Modpacks | Page::Mods => crate::ha_launcher::client::content_files::Kind::Mods,
+                Page::Modpacks | Page::Mods => {
+                    crate::ha_launcher::client::content_files::Kind::Mods
+                }
                 Page::Shaders => crate::ha_launcher::client::content_files::Kind::Shaders,
                 _ => crate::ha_launcher::client::content_files::Kind::Packs,
             };
@@ -1917,10 +1938,23 @@ impl Launcher {
                     &summary,
                 );
                 let meta_tag = if page == Page::Modpacks {
-                    let versions = p.game_versions.iter().take(2).cloned().collect::<Vec<_>>().join(", ");
-                    let loaders = p.loaders.iter().filter(|loader| {
-                        matches!(loader.as_str(), "fabric" | "forge" | "neoforge" | "quilt")
-                    }).take(3).cloned().collect::<Vec<_>>().join("/");
+                    let versions = p
+                        .game_versions
+                        .iter()
+                        .take(2)
+                        .cloned()
+                        .collect::<Vec<_>>()
+                        .join(", ");
+                    let loaders = p
+                        .loaders
+                        .iter()
+                        .filter(|loader| {
+                            matches!(loader.as_str(), "fabric" | "forge" | "neoforge" | "quilt")
+                        })
+                        .take(3)
+                        .cloned()
+                        .collect::<Vec<_>>()
+                        .join("/");
                     let mut tags = Vec::new();
                     if !versions.is_empty() {
                         tags.push(format!("Minecraft {versions}"));
@@ -3515,14 +3549,7 @@ impl Launcher {
         // Section 2: Screenshots (from Modrinth gallery)
         if !modal.screenshots.is_empty() {
             if cy + 20.0 >= body_top && cy <= body_bottom {
-                ui.text(
-                    Face::SemiBold,
-                    14.0,
-                    inner_x,
-                    cy,
-                    my3_accent(),
-                    "Imagens",
-                );
+                ui.text(Face::SemiBold, 14.0, inner_x, cy, my3_accent(), "Imagens");
             }
             cy += 22.0;
             let count = modal.screenshots.len().min(3) as f32;
@@ -3738,8 +3765,16 @@ impl Launcher {
         );
         let perf_txt = format!(
             "SuperPerf: {}  •  FastUpload: {}  •  ADPF: {}",
-            if c.super_perf_mode { "ON" } else { "DESATIVADO" },
-            if c.fast_chunk_upload { "ON" } else { "DESATIVADO" },
+            if c.super_perf_mode {
+                "ON"
+            } else {
+                "DESATIVADO"
+            },
+            if c.fast_chunk_upload {
+                "ON"
+            } else {
+                "DESATIVADO"
+            },
             if c.device.performance_hints {
                 "ON"
             } else {
@@ -6333,7 +6368,8 @@ impl Launcher {
             }
             Some(Action::JavaRuntimeProbe) => {
                 if self.java_runtime_worker.is_none() {
-                    self.catalog.status = "Downloading and verifying the Android Java 25 runtime…".into();
+                    self.catalog.status =
+                        "Downloading and verifying the Android Java 25 runtime…".into();
                     let (sender, receiver) = std::sync::mpsc::channel();
                     self.java_runtime_worker = Some(receiver);
                     if let Ok(mut progress) = self.java_runtime_progress.lock() {
