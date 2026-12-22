@@ -60,6 +60,15 @@ jobs:
     timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
+      # Amethyst/Pojav supplies the Java runtime, Android LWJGL/GLFW surface
+      # bridge, touch input and Java loader/modpack installers. It is staged
+      # into this APK; it is not installed as a second application.
+      - uses: actions/checkout@v4
+        with:
+          repository: AngelAuraMC/Amethyst-Android
+          ref: 9423d6054115767b56de7ed0b83ed18fc1eba3c2
+          path: java-engine
+          submodules: recursive
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -68,10 +77,14 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
-      - name: Install the build-tools, platform and NDK build_apk.py pins
+      - name: Install Android SDK components for Starling and the Java engine
         run: |
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install \
-            "build-tools;35.0.0" "platforms;android-36" "ndk;28.2.13676358" > /dev/null
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --channel=3 --licenses >/dev/null
+          "$SDKMANAGER" --channel=3 --install \
+            "build-tools;35.0.0" "platforms;android-36" \
+            "build-tools;37.0.0" "platforms;android-37.1" \
+            "ndk;28.2.13676358" "cmake;3.22.1" >/dev/null
       - name: Install Rust for Android and cargo-ndk
         run: |
           # The Rust Horizon pins (tools/ci/rust-version), as its CI and the launcher's native mods build with.
@@ -148,6 +161,29 @@ jobs:
           for apk in "$RUNNER_TEMP"/native/starling-*.apk; do
             cp "$apk" "target/android/$(basename "${apk%.apk}")-$(echo $MODS | tr ' ' '-').apk"
           done
+      # Build the final single-package APK. The Rust launcher remains the app's
+      # entry point; Pojav's Java launcher is an internal Activity in the same package.
+      - name: Merge the Java Edition engine into Minecraft Rust
+        if: ${{ !inputs.native_mods }}
+        run: |
+          python3 packaging/android/merge_amethyst.py \
+            --amethyst "$GITHUB_WORKSPACE/java-engine" --abi "$ABI"
+      - uses: actions/setup-java@v4
+        if: ${{ !inputs.native_mods }}
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Build the integrated Minecraft Rust APK
+        if: ${{ !inputs.native_mods }}
+        working-directory: java-engine
+        run: |
+          chmod +x ./gradlew
+          ./gradlew --no-daemon --stacktrace :app_pojavlauncher:assembleDebug
+          FINAL_APK="app_pojavlauncher/build/outputs/apk/debug/app_pojavlauncher-debug.apk"
+          test -s "$FINAL_APK" || { echo "Integrated APK was not produced: $FINAL_APK"; exit 1; }
+          cp "$FINAL_APK" "$GITHUB_WORKSPACE/target/android/starling-preview-0.9.0-${ABI}.apk"
+          "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify "$GITHUB_WORKSPACE/target/android/starling-preview-0.9.0-${ABI}.apk"
+          "$ANDROID_HOME/build-tools/37.0.0/aapt" dump badging "$GITHUB_WORKSPACE/target/android/starling-preview-0.9.0-${ABI}.apk" | grep -F "io.github.juanluci.starling.preview"
       - uses: actions/upload-artifact@v4
         with:
           name: starling-apk-${{ matrix.abi }}
