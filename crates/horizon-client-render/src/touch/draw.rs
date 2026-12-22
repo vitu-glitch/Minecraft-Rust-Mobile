@@ -119,7 +119,7 @@ impl TouchControls {
                 if a.sprites.contains_key(&sprite) {
                     crate::ui::sprite_sized(b, a, &sprite, bounds[0], bounds[1], cell, cell, color);
                 } else {
-                    button(b, a, None, label, label, pressed, color);
+                    button(b, a, bounds, None, label, pressed, color);
                 }
             }
             return;
