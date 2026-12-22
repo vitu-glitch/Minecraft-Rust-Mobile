@@ -189,10 +189,12 @@ impl Title {
                 x,
                 y,
                 w: 150.0,
+                height: 20.0,
                 label,
                 enabled,
                 id,
                 icon: None,
+                leading: None,
                 trailing: icon,
                 action: None,
             };
