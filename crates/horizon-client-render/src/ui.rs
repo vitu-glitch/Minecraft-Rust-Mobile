@@ -904,23 +904,64 @@ pub fn slider_ext(
         } else {
             "gui/sprites/bedrock/ui/slider_progress"
         };
-        let track_color = if active { u32::MAX } else { rgba(150, 150, 150, 255) };
+        let track_color = if active {
+            u32::MAX
+        } else {
+            rgba(150, 150, 150, 255)
+        };
         // Bedrock's slider is a bordered three-layer track with a small six-pixel thumb.
-        nine_slice(batch, atlas, background, x + 1.0, y + 7.0, (w - 2.0).max(0.0), 6.0, track_color);
+        nine_slice(
+            batch,
+            atlas,
+            background,
+            x + 1.0,
+            y + 7.0,
+            (w - 2.0).max(0.0),
+            6.0,
+            track_color,
+        );
         let progress_width = ((w - 2.0) * value.clamp(0.0, 1.0)).floor();
         if progress_width > 0.0 {
-            nine_slice(batch, atlas, progress, x + 1.0, y + 7.0, progress_width, 6.0, track_color);
+            nine_slice(
+                batch,
+                atlas,
+                progress,
+                x + 1.0,
+                y + 7.0,
+                progress_width,
+                6.0,
+                track_color,
+            );
         }
-        nine_slice(batch, atlas, "gui/sprites/bedrock/ui/slider_border", x, y + 6.0, w, 8.0, track_color);
+        nine_slice(
+            batch,
+            atlas,
+            "gui/sprites/bedrock/ui/slider_border",
+            x,
+            y + 6.0,
+            w,
+            8.0,
+            track_color,
+        );
         let handle = if highlighted {
             "gui/sprites/bedrock/ui/slider_button_hover"
         } else {
             "gui/sprites/bedrock/ui/slider_button_default"
         };
         let handle_x = x + 1.0 + (value.clamp(0.0, 1.0) * (w - 8.0).max(0.0)).floor();
-        nine_slice(batch, atlas, handle, handle_x, y + 7.0, 6.0, 6.0, track_color);
+        nine_slice(
+            batch,
+            atlas,
+            handle,
+            handle_x,
+            y + 7.0,
+            6.0,
+            6.0,
+            track_color,
+        );
     } else {
-        let (track, handle) = slider_sprites_ext(hover, active, focused, can_change_value, dragging);
+        let (track, handle) =
+            slider_sprites_ext(hover, active, focused, can_change_value, dragging);
         nine_slice(batch, atlas, track, x, y, w, 20.0, u32::MAX);
         nine_slice(
             batch,
