@@ -162,7 +162,12 @@ impl Title {
             Mode::Main => {
                 phases(crate::screen_draw::RenderPhase::Background, batch);
                 draw_logo(atlas, batch, w, h);
-                if !hide_splash && let Some(splash) = self.splash.as_deref() {
+                let splash = if cfg!(target_os = "android") {
+                    Some("Living, breathing world!")
+                } else {
+                    self.splash.as_deref()
+                };
+                if !hide_splash && let Some(splash) = splash {
                     let tw = HudBatch::text_width(atlas, splash);
                     let start = batch.vertices.len();
                     batch.text(
