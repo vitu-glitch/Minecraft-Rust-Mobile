@@ -939,6 +939,21 @@ public class StarlingActivity extends NativeActivity {
         }
     }
 
+    /** Opens the separately installed Java Edition companion launcher, if present. */
+    public boolean openJavaCompanion() {
+        Intent intent = getPackageManager().getLaunchIntentForPackage("net.ashmeet.hyperlauncher.debug");
+        if (intent == null) {
+            return false;
+        }
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        try {
+            startActivity(intent);
+            return true;
+        } catch (ActivityNotFoundException | SecurityException e) {
+            return false;
+        }
+    }
+
     /** The active network's DNS servers, for the SRV records that name most big servers
      * (Android has no resolv.conf to read them from); empty when there is no network. */
     public String[] dnsServers() {
