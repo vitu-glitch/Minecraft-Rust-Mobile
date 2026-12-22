@@ -35,11 +35,7 @@ impl TouchControls {
                     .fingers
                     .values()
                     .any(|(_, point)| layout::contains(rect, *point));
-            let sprite = bedrock_button_sprite(
-                control,
-                self.swimming || self.vertical_movement,
-                self.mounted,
-            );
+            let sprite = bedrock_button_sprite(control, self.mounted);
             button(b, a, bounds, sprite, &self.label(control), pressed, color);
         }
         if let Some(point) = self.pointer() {
@@ -198,7 +194,7 @@ fn alpha(opacity: f32) -> u8 {
 
 /// A Bedrock texture when available; otherwise the previous resource-pack button
 /// and its label remain as a safe fallback.
-fn bedrock_button_sprite(control: Control, vertical: bool, mounted: bool) -> Option<&'static str> {
+fn bedrock_button_sprite(control: Control, mounted: bool) -> Option<&'static str> {
     Some(match control {
         Control::Pause => "starling:gui/sprites/touch/pause",
         Control::Inventory => "starling:gui/sprites/touch/inventory",
