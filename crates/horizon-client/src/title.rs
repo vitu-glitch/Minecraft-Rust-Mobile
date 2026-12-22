@@ -109,21 +109,36 @@ fn recover_issues(dir: &Path) -> [Option<crate::save::DatIssue>; 2] {
 /// apart): the title's top.
 /// `LogoRenderer.extractRenderState`: the logo's top 44 of 64 rows, then the
 /// edition banner's top 14 of 16 rows overlapping its bottom by 7.
+/// The Bedrock-style Android logo placement; desktop keeps the vanilla-sized title mark.
+pub(super) fn title_logo_bounds(w: f32) -> [f32; 4] {
+    if cfg!(target_os = "android") {
+        let logo_w = (w * 0.58).clamp(240.0, 640.0);
+        [((w - logo_w) * 0.5).floor(), 12.0, logo_w, logo_w * (44.0 / 256.0)]
+    } else {
+        [((w / 2.0).floor() - 128.0), 30.0, 256.0, 44.0]
+    }
+}
+
 fn draw_logo(atlas: &HudAtlas, batch: &mut HudBatch, w: f32) {
+    let [x, y, logo_w, logo_h] = title_logo_bounds(w);
     batch.sprite_region(
         atlas,
         "gui/title/minecraft",
-        [(w / 2.0).floor() - 128.0, 30.0, 256.0, 44.0],
+        [x, y, logo_w, logo_h],
         256.0,
-        64.0,
+        44.0,
     );
-    batch.sprite_region(
-        atlas,
-        crate::title_edition::SPRITE,
-        [(w / 2.0).floor() - 64.0, 30.0 + 44.0 - 7.0, 128.0, 14.0],
-        128.0,
-        16.0,
-    );
+    // The original Bedrock title has no Java Edition banner. The Android build therefore
+    // leaves the wordmark clean; desktop keeps Starling's RUST EDITION banner unchanged.
+    if !cfg!(target_os = "android") {
+        batch.sprite_region(
+            atlas,
+            crate::title_edition::SPRITE,
+            [((w / 2.0).floor() - 64.0), 30.0 + 44.0 - 7.0, 128.0, 14.0],
+            128.0,
+            16.0,
+        );
+    }
 }
 
 /// `OptimizeWorldScreen.DIMENSION_COLORS`.
