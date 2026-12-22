@@ -997,12 +997,13 @@ pub fn menu_background(
     in_world: bool,
 ) {
     if cfg!(target_os = "android")
-        && in_world
         && atlas
             .sprites
             .contains_key("gui/sprites/bedrock/ui/screen_background")
     {
-        // Bedrock's pocket UI dims the live world with screen_background at 40%.
+        // Bedrock dims its panorama behind menus and the live world behind in-game
+        // screens with the same official overlay, using a stronger shade out of world.
+        let alpha = if in_world { 102 } else { 191 };
         sprite_sized(
             batch,
             atlas,
@@ -1011,7 +1012,7 @@ pub fn menu_background(
             y,
             w,
             h,
-            rgba(255, 255, 255, 102),
+            rgba(255, 255, 255, alpha),
         );
         return;
     }
