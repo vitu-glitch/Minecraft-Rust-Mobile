@@ -134,6 +134,27 @@
       "kind": "png"
     },
     {
+      "name": "button_borderless_dark.png",
+      "source": "resource_pack/textures/ui/button_borderless_dark.png",
+      "sha1": "f1399fc98c1d5bc6ce009f8131c96e681db282b7",
+      "size": 137,
+      "kind": "png"
+    },
+    {
+      "name": "button_borderless_darkhover.png",
+      "source": "resource_pack/textures/ui/button_borderless_darkhover.png",
+      "sha1": "d0dff47efb3bd5bf9c94dcb7050a2efddeeb36ff",
+      "size": 151,
+      "kind": "png"
+    },
+    {
+      "name": "button_borderless_darkpressed.png",
+      "source": "resource_pack/textures/ui/button_borderless_darkpressed.png",
+      "sha1": "8c951c5d90067b6a045cdd417eb420bccf12a482",
+      "size": 145,
+      "kind": "png"
+    },
+    {
       "name": "button_borderless_light",
       "source": "resource_pack/textures/ui/button_borderless_light.json",
       "sha1": "fabb2351d71267be8bb59935cf75e1f1e6f344cb",
@@ -379,6 +400,20 @@
       "kind": "png"
     },
     {
+      "name": "dialog_divider.png",
+      "source": "resource_pack/textures/ui/dialog_divider.png",
+      "sha1": "2332e4675d329c6691ab729c2d7963a635f4c906",
+      "size": 90,
+      "kind": "png"
+    },
+    {
+      "name": "disabledButtonNoBorder.png",
+      "source": "resource_pack/textures/ui/disabledButtonNoBorder.png",
+      "sha1": "c142970f5ea50c4d69edc2d9483e18671aad0ce5",
+      "size": 88,
+      "kind": "png"
+    },
+    {
       "name": "dressing_room_banner",
       "source": "resource_pack/textures/ui/dressing_room_banner.json",
       "sha1": "8c165d156edefea134f2b5ce9b7115eb47f392e4",
@@ -460,6 +495,13 @@
       "source": "resource_pack/textures/ui/experiencebarfull.png",
       "sha1": "8f2d0b66628b4e6fdf480c0c4034ebdbc574a27d",
       "size": 103,
+      "kind": "png"
+    },
+    {
+      "name": "focus_border_white.png",
+      "source": "resource_pack/textures/ui/focus_border_white.png",
+      "sha1": "c602c5ef519629694a5124008128f924e970faf7",
+      "size": 105,
       "kind": "png"
     },
     {
