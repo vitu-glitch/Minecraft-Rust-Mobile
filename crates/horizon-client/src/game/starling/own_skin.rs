@@ -620,13 +620,25 @@ impl Game<'_> {
         let (rect, size) = (layout.model, layout.size);
         self.mob_preview(&mob, data, batch, rect, size, 0.0625, centre, turn, false);
         let atlas = &self.gui.atlas;
-        let name_x = (mid - HudBatch::text_width(atlas, &player.name) / 2.0).floor();
-        let name_y = if cfg!(target_os = "android") {
-            y0 - 28.0
+        let name_width = HudBatch::text_width(atlas, &player.name).ceil();
+        let name_x = (mid - name_width / 2.0).floor();
+        if cfg!(target_os = "android") {
+            // Bedrock's title paper-doll has a compact dark nameplate floating above the
+            // character instead of bare text.
+            let plate_w = (name_width + 16.0).max(44.0);
+            let plate_x = (mid - plate_w / 2.0).floor();
+            batch.fill(
+                atlas,
+                plate_x,
+                (y0 - 27.0).floor(),
+                plate_w,
+                22.0,
+                rgba(0, 0, 0, 153),
+            );
+            batch.text(atlas, &player.name, name_x, y0 - 23.0, u32::MAX, true);
         } else {
-            y0 - 8.0
-        };
-        batch.text(atlas, &player.name, name_x, name_y, u32::MAX, true);
+            batch.text(atlas, &player.name, name_x, y0 - 8.0, u32::MAX, true);
+        }
         if let Some([bx, by, bw]) = layout.button {
             let hover = ui::hovered(self.cursor, bx, by, bw, 20.0);
             let label = Text::literal("Customize...");
