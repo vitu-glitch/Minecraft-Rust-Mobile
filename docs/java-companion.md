@@ -17,6 +17,20 @@ This workflow therefore builds a **separate companion APK** from [Hyper Launcher
 
 The companion launcher has its own app storage. A modpack imported into the current Minecraft Rust APK is **not automatically shared** with it; import the pack in the companion launcher as well.
 
+## Low-end phone performance profile
+
+Hyper Launcher already chooses its initial Java memory allocation and render-resolution scale from the device's available memory and capability. Keep those automatic defaults on the first launch; do not move the RAM slider to its maximum, because Android, the launcher and the graphics renderer also need memory.
+
+For older or very low-memory phones:
+
+- Start with a small instance and a light modpack. On a 2 GB phone, treat Minecraft versions through 1.16.5 as the realistic target; modern versions and large packs may not have enough headroom. The launcher listing itself states 2 GB only for versions through 1.16.5 and recommends 4 GB for almost all versions.
+- In Minecraft, start at 4 chunks render distance and 4 simulation distance, Fast graphics, Minimal particles, clouds off, no shaders and no high-resolution resource packs. Raise one setting at a time only if frame pacing stays stable.
+- Reduce the launcher's render-resolution scale before increasing RAM. If a renderer is unstable, change renderer for that instance rather than changing every pack.
+- Prefer lightweight performance mods that match the exact Minecraft version and loader. For Fabric, commonly used choices include Sodium, Lithium, FerriteCore, ModernFix, ImmediatelyFast and Entity Culling. For Forge/NeoForge, check the pack's compatibility first and consider Embeddium, FerriteCore, ModernFix and Entity Culling.
+- Do not inject performance mods automatically into every imported pack. Modpacks pin exact versions and dependencies; mixing optimization mods can cause crashes or broken rendering.
+
+No launcher can make a large modern modpack run smoothly on hardware that lacks the required RAM, CPU or GPU. The companion's automatic device tuning and these conservative settings reduce avoidable overhead, but the final result depends on the phone and the specific pack.
+
 ## What this does not claim
 
 - It does not turn the Rust game engine into a JVM.

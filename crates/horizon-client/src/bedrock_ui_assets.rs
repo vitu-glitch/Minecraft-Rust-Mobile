@@ -366,7 +366,7 @@ mod tests {
             match kind {
                 "png" => {
                     assert!(name.ends_with(".png"));
-                    runtime_texture_alias(source).unwrap();
+                    runtime_texture_alias(source, name).unwrap();
                 }
                 "nine_slice" => {
                     assert!(!name.ends_with(".png"));
