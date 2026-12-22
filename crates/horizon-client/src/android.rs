@@ -441,6 +441,15 @@ fn open_link(url: &str) -> bool {
     .unwrap_or(false)
 }
 
+/// Open the separate Java Edition companion launcher, when it is installed.
+pub(crate) fn open_java_companion() -> bool {
+    with_activity(|env, activity| {
+        env.call_method(activity, "openJavaCompanion", "()Z", &[])?
+            .z()
+    })
+    .unwrap_or(false)
+}
+
 /// Whether the player has allowed the Starling folder in shared storage (now: they may have just
 /// come back from the setting).
 pub fn file_access_allowed() -> bool {
