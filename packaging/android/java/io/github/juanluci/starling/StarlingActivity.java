@@ -939,13 +939,10 @@ public class StarlingActivity extends NativeActivity {
         }
     }
 
-    /** Opens the separately installed Java Edition companion launcher, if present. */
-    public boolean openJavaCompanion() {
-        Intent intent = getPackageManager().getLaunchIntentForPackage("net.ashmeet.hyperlauncher.debug");
-        if (intent == null) {
-            return false;
-        }
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+    /** Opens the Java Edition launcher bundled inside this same Minecraft Rust APK. */
+    public boolean openJavaLauncher() {
+        Intent intent = new Intent();
+        intent.setClassName(getPackageName(), "net.kdt.pojavlaunch.LauncherActivity");
         try {
             startActivity(intent);
             return true;
