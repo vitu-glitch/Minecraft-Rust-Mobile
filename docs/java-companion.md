@@ -13,6 +13,7 @@ This workflow therefore builds a **separate companion APK** from [Hyper Launcher
 3. Download the artifact named `minecraft-rust-java-companion`.
 4. Install the APK on the Android device.
 5. In the companion launcher, sign in with a Microsoft account that owns Minecraft: Java Edition, create a Java instance, then import/install a modpack there.
+6. In the current Minecraft Rust launcher, open **Modpacks** and tap **Abrir Java** to switch to the companion app.
 
 The companion launcher has its own app storage. A modpack imported into the current Minecraft Rust APK is **not automatically shared** with it; import the pack in the companion launcher as well.
 
