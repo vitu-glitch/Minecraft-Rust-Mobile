@@ -327,24 +327,54 @@ def assets(out, abi=None):
 
 
 def compile_java(build_tools, android_jar, out):
-    """StarlingActivity and LauncherActivity (java/) as classes.dex."""
+    """Compile the standalone launcher Java sources into classes.dex."""
     classes, dex = out / "classes", out / "dex"
     for folder in (classes, dex):
         shutil.rmtree(folder, ignore_errors=True)
         folder.mkdir()
-    # StarlingApplication extends the Java engine Application and is compiled by the\n    # final merged Gradle build. The standalone Starling staging APK is built first,\n    # before Amethyst is checked out/merged, so it must not compile that class yet.\n    sources = [\n        path for path in sorted((HERE / "java").rglob("*.java"))\n        if path.name != "StarlingApplication.java"\n    ] + [out / "generated" / "io/github/juanluci/starling/R.java"]
-    run("javac", "--release", "8", "-nowarn", "-classpath", android_jar, "-d", classes, *sources)
+
+    # StarlingApplication extends the Java engine Application and is compiled by
+    # the final merged Gradle build. The standalone staging APK is built first,
+    # before Amethyst is merged, so it must not compile that class yet.
+    sources = [
+        path
+        for path in sorted((HERE / "java").rglob("*.java"))
+        if path.name != "StarlingApplication.java"
+    ]
+    generated_r = out / "generated" / "io/github/juanluci/starling/R.java"
+    if not generated_r.is_file():
+        raise RuntimeError(f"Android resource compiler did not generate {generated_r}")
+    sources.append(generated_r)
+
+    run(
+        "javac",
+        "--release",
+        "8",
+        "-nowarn",
+        "-classpath",
+        android_jar,
+        "-d",
+        classes,
+        *sources,
+    )
+
     # A single archive also avoids cmd.exe's command-line limit on Windows.
     archive = out / "classes.jar"
     with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as jar:
         for path in sorted(classes.rglob("*.class")):
             jar.write(path, path.relative_to(classes).as_posix())
     run(
-        tool(build_tools, "d8"), "--release", "--min-api", MIN_SDK, "--lib", android_jar,
-        "--output", dex, archive,
+        tool(build_tools, "d8"),
+        "--release",
+        "--min-api",
+        MIN_SDK,
+        "--lib",
+        android_jar,
+        "--output",
+        dex,
+        archive,
     )
     return dex / "classes.dex"
-
 
 def version_name(variant):
     """The APK's versionName: the release's VERSION_NAME, and a test build's (Preview, Dev) with
