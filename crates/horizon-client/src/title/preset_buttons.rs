@@ -93,7 +93,7 @@ impl Title {
                     servers.icon = Some(("bedrock/ui/icon_multiplayer", 16.0));
                     buttons.push(servers);
 
-                    let mut friends = b(208.0, bottom_y, 32.0, "", true, 5);
+                    let mut friends = b(208.0, bottom_y, 32.0, "", crate::net::joins_friends(), 5);
                     friends.height = 28.0;
                     friends.icon = Some(("friends/friends", 16.0));
                     buttons.push(friends);
