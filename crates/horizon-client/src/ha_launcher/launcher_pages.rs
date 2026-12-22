@@ -238,6 +238,7 @@ pub(super) enum Action {
     Play,
     JavaRuntimeProbe,
     ImportJavaModpack,
+    OpenJavaCompanion,
     ChooseSetupDestination(bool),
     PauseInstall,
     CancelInstall,
@@ -1663,13 +1664,22 @@ impl Launcher {
             };
             let sub_y = 140.0 + slide_y;
             if page == Page::Modpacks {
+                let half_w = ((content_w - 8.0) * 0.5).max(96.0);
                 button(
                     &mut ui,
                     &mut self.targets,
-                    [content_x, sub_y, 156.0, 29.0],
+                    [content_x, sub_y, half_w, 29.0],
                     "Importar .mrpack",
                     Action::ImportJavaModpack,
                     !crate::ha_launcher::documents::busy(),
+                );
+                button(
+                    &mut ui,
+                    &mut self.targets,
+                    [content_x + half_w + 8.0, sub_y, (content_w - half_w - 8.0).max(88.0), 29.0],
+                    "Abrir Java",
+                    Action::OpenJavaCompanion,
+                    true,
                 );
             } else {
                 button(
@@ -6334,6 +6344,12 @@ impl Launcher {
                     Err(error) => {
                         self.catalog.status = format!("Could not start modpack import: {error}");
                     }
+                }
+            }
+            Some(Action::OpenJavaCompanion) => {
+                if !crate::android::open_java_companion() {
+                    self.catalog.status =
+                        "Launcher Java nao instalado. Baixe e instale o APK companion na aba Actions do GitHub.".into();
                 }
             }
             Some(Action::JavaRuntimeProbe) => {
