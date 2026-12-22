@@ -309,9 +309,18 @@ mod tests {
             Some((148.0, 26.0))
         );
         // Too narrow, too short, running off a small split view.
-        assert_eq!(glyph_at([10.0, 20.0, 15.0, 20.0], 10.0, 12.0, view, false), None);
-        assert_eq!(glyph_at([10.0, 20.0, 150.0, 8.0], 10.0, 12.0, view, false), None);
-        assert_eq!(glyph_at([10.0, 20.0, 150.0, 12.0], 12.0, 12.0, view, false), None);
+        assert_eq!(
+            glyph_at([10.0, 20.0, 15.0, 20.0], 10.0, 12.0, view, false),
+            None
+        );
+        assert_eq!(
+            glyph_at([10.0, 20.0, 150.0, 8.0], 10.0, 12.0, view, false),
+            None
+        );
+        assert_eq!(
+            glyph_at([10.0, 20.0, 150.0, 12.0], 12.0, 12.0, view, false),
+            None
+        );
         // A short Bedrock trigger glyph keeps its natural height instead of being stretched.
         assert_eq!(
             glyph_at([10.0, 20.0, 150.0, 12.0], 12.0, 5.0, view, false),

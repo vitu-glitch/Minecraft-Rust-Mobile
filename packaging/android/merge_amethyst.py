@@ -67,6 +67,11 @@ def stage_icons(root: Path, app: Path) -> None:
         dest = app / "src/main/res" / folder
         dest.mkdir(parents=True, exist_ok=True)
         for name in ("ic_launcher.png", "ic_launcher_round.png", "ic_launcher_foreground.png"):
+            # Android resource names ignore file extensions: keeping Amethyst's
+            # same-name WebP alongside Starling's PNG makes resource merging fail.
+            legacy_webp = dest / (Path(name).stem + ".webp")
+            if legacy_webp.exists():
+                legacy_webp.unlink()
             copy_file(source, dest / name)
 
     # Replace Amethyst's adaptive icon too; otherwise Android 8+ would show
