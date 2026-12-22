@@ -142,14 +142,15 @@ impl Game<'_> {
                     .contains_key("gui/sprites/bedrock/ui/screen_background")
             {
                 // Bedrock Pocket screens dim the live world with the official 40% overlay.
+                let (width, height) = (batch.width, batch.height);
                 horizon_client::ui::blit_sprite(
                     batch,
                     atlas,
                     "gui/sprites/bedrock/ui/screen_background",
                     0.0,
                     0.0,
-                    batch.width,
-                    batch.height,
+                    width,
+                    height,
                     rgba(255, 255, 255, 102),
                 );
             } else {
