@@ -117,7 +117,7 @@ pub(super) fn title_logo_bounds(w: f32, h: f32) -> [f32; 4] {
             .min((w - 24.0).max(1.0));
         [
             ((w - logo_w) * 0.5).floor(),
-            (h * 0.147).floor(),
+            (h * 0.12).floor(),
             logo_w,
             logo_w * (44.0 / 256.0),
         ]
@@ -2457,13 +2457,21 @@ Would you like to enable the Narrator or visit the Accessibility Settings?",
                 }
             }
             (Mode::Main, Some(4)) => {
-                // TitleScreen.init: SafetyScreen first, unless it was turned off.
-                self.set_mode(if self.skip_multiplayer_warning {
-                    Mode::Multiplayer(crate::multiplayer::Screen::list(&self.saves))
-                } else {
-                    Mode::MultiplayerWarning { check: false }
-                });
-                Action::None
+                #[cfg(target_os = "android")]
+                {
+                    self.mode = Mode::Account(account::Screen::default());
+                    Action::None
+                }
+                #[cfg(not(target_os = "android"))]
+                {
+                    // Desktop keeps the original multiplayer safety screen.
+                    self.set_mode(if self.skip_multiplayer_warning {
+                        Mode::Multiplayer(crate::multiplayer::Screen::list(&self.saves))
+                    } else {
+                        Mode::MultiplayerWarning { check: false }
+                    });
+                    Action::None
+                }
             }
             (Mode::MultiplayerWarning { check }, Some(70)) => {
                 // SafetyScreen Proceed: the box saves the choice.
@@ -2476,17 +2484,8 @@ Would you like to enable the Narrator or visit the Accessibility Settings?",
                 Action::None
             }
             (Mode::Main, Some(8)) => {
-                #[cfg(target_os = "android")]
-                {
-                    request_launcher_page("modpacks");
-                    Action::Launcher
-                }
-                #[cfg(not(target_os = "android"))]
-                {
-                    self.mode =
-                        Mode::Realms(crate::realms::Screen::from_title(Some(self.saves.clone())));
-                    Action::None
-                }
+                self.mode = Mode::Realms(crate::realms::Screen::from_title(Some(self.saves.clone())));
+                Action::None
             }
             (Mode::Realms(screen), hit) => {
                 let outcome = screen.click(hit, x, y, (w, h));
@@ -2569,7 +2568,17 @@ Would you like to enable the Narrator or visit the Accessibility Settings?",
             }
             (Mode::Main, Some(3)) => Action::Options,
             (Mode::Main, Some(7)) => Action::Accessibility,
-            (Mode::Main, Some(9)) => Action::Mods,
+            (Mode::Main, Some(9)) => {
+                #[cfg(target_os = "android")]
+                {
+                    request_launcher_page("modpacks");
+                    Action::Launcher
+                }
+                #[cfg(not(target_os = "android"))]
+                {
+                    Action::Mods
+                }
+            }
             (Mode::Main, Some(6)) => Action::Language,
             (Mode::Select { worlds, selected }, Some(10)) => {
                 match selected.and_then(|i| worlds.get(i)).cloned() {
@@ -4237,11 +4246,10 @@ mod classic_tests {
     }
 
     #[test]
-    fn bedrock_main_menu_routes_play_servers_modpacks_and_settings() {
+    fn bedrock_main_menu_matches_play_settings_realms_and_marketplace_layout() {
         if !cfg!(target_os = "android") {
             return;
         }
-        crate::net::JOINS_FRIENDS_IN_TEST.set(true);
         let mut title = Title::new(
             PathBuf::new(),
             Path::new("/nonexistent/horizon-test-resources"),
@@ -4251,15 +4259,17 @@ mod classic_tests {
             let buttons = title.buttons(w, h);
             let button_w = (w * 0.31).clamp(128.0, 300.0).min((w - 24.0).max(1.0));
             let x = ((w - button_w) * 0.5).floor();
-            let button_h = (h * 0.105).clamp(24.0, 56.0);
+            let button_h = (h * 0.087).clamp(24.0, 56.0);
             let gap = (h * 0.012).clamp(4.0, 8.0);
             let logo_w = (w * 0.55).clamp(240.0, 700.0).min((w - 24.0).max(1.0));
-            let logo_bottom = h * 0.147 + logo_w * (44.0 / 256.0);
+            let logo_bottom = h * 0.12 + logo_w * (44.0 / 256.0);
+            let lower_bound = logo_bottom + 8.0;
             let stack_h = button_h * 3.0 + gap * 2.0;
-            let lower_bound = logo_bottom + 10.0;
-            let top = (h * 0.40).max(lower_bound).min((h - stack_h - 48.0).max(lower_bound));
+            let top = (h * 0.34)
+                .max(lower_bound)
+                .min((h - stack_h - h * 0.12).max(lower_bound));
 
-            for (index, (id, label)) in [(1, "Play"), (3, "Settings"), (8, "Modpacks")]
+            for (index, (id, label)) in [(1, "Play"), (3, "Settings"), (8, "Realms")]
                 .into_iter()
                 .enumerate()
             {
@@ -4270,50 +4280,28 @@ mod classic_tests {
                 assert_eq!(button.height(), button_h);
                 assert!(button.enabled);
                 assert!(button.label.contains(label));
-                if id == 8 {
-                    assert_eq!(
-                        title.click(x + 10.0, button.y + button_h / 2.0, (w, h)),
-                        (Action::Launcher, true)
-                    );
-                    title.mode = Mode::Main;
-                }
             }
-            assert!(!buttons.iter().any(|button| button.id == 9));
-
-            let bottom_y = (h * 0.80).floor();
+            let marketplace = buttons.iter().find(|button| button.id == 9).unwrap();
+            assert!(marketplace.label.contains("Marketplace"));
+            assert_eq!(marketplace.x, x);
+            assert_eq!(marketplace.w, button_w);
+            assert!(marketplace.y > top + stack_h);
+            let sign_in = buttons.iter().find(|button| button.id == 4).unwrap();
+            assert!(sign_in.label.contains("Sign In"));
+            assert!(sign_in.x < x);
+            let notifications = buttons.iter().find(|button| button.id == 5).unwrap();
+            assert_eq!(notifications.icon, Some(("bedrock/ui/icon_bell", 22.0)));
             let profile = buttons.iter().find(|button| button.id == 80).unwrap();
-            let friends = buttons.iter().find(|button| button.id == 5).unwrap();
-            let dressing_room = buttons.iter().find(|button| button.id == 81).unwrap();
-            assert_eq!((profile.x, profile.w, profile.height()), (44.0, 80.0, 26.0));
             assert_eq!(profile.label, "Profile");
-            assert_eq!(profile.leading, Some(("bedrock/ui/icon_steve", 16.0)));
-            assert_eq!(
-                (friends.x, friends.y, friends.w, friends.height()),
-                (8.0, bottom_y, 30.0, 26.0)
-            );
-            assert_eq!(friends.icon, Some(("friends/friends", 16.0)));
+            assert_eq!(profile.leading, Some(("bedrock/ui/icon_steve", 22.0)));
+            let dressing_room = buttons.iter().find(|button| button.id == 81).unwrap();
             assert_eq!(dressing_room.label, "Dressing Room");
-            assert_eq!((profile.y, dressing_room.y), (bottom_y, bottom_y));
-            assert_eq!(
-                (dressing_room.x, dressing_room.w, dressing_room.height()),
-                ((w * 0.745).min((w - 108.0).max(8.0)).max(8.0), 100.0, 26.0)
-            );
-            if h >= 300.0 {
-                let servers = buttons.iter().find(|button| button.id == 4).unwrap();
-                assert_eq!(
-                    (servers.x, servers.y, servers.w, servers.height()),
-                    (8.0, (h * 0.67).floor(), 56.0, 26.0)
-                );
-                assert_eq!(servers.label, "Servers");
-                assert!(servers.icon.is_none());
-            } else {
-                assert!(!buttons.iter().any(|button| button.id == 4));
-            }
+            assert!(dressing_room.x > x + button_w);
         }
     }
 
     #[test]
-    fn bedrock_main_menu_buttons_keep_their_existing_game_actions() {
+    fn bedrock_main_menu_buttons_keep_world_settings_realms_and_modpack_actions() {
         if !cfg!(target_os = "android") {
             return;
         }
@@ -4333,7 +4321,7 @@ mod classic_tests {
         title.mode = Mode::Main;
         let (x, y) = center(4);
         assert_eq!(title.click(x, y, (480.0, 320.0)), (Action::None, true));
-        assert!(matches!(&title.mode, Mode::MultiplayerWarning { .. }));
+        assert!(matches!(&title.mode, Mode::Account(_)));
 
         title.mode = Mode::Main;
         let (x, y) = center(3);
@@ -4341,15 +4329,12 @@ mod classic_tests {
 
         title.mode = Mode::Main;
         let (x, y) = center(8);
-        let expected_action = if cfg!(target_os = "android") {
-            Action::Launcher
-        } else {
-            Action::None
-        };
-        assert_eq!(title.click(x, y, (480.0, 320.0)), (expected_action, true));
-        if !cfg!(target_os = "android") {
-            assert!(matches!(&title.mode, Mode::Realms(_)));
-        }
+        assert_eq!(title.click(x, y, (480.0, 320.0)), (Action::None, true));
+        assert!(matches!(&title.mode, Mode::Realms(_)));
+
+        title.mode = Mode::Main;
+        let (x, y) = center(9);
+        assert_eq!(title.click(x, y, (480.0, 320.0)), (Action::Launcher, true));
     }
 
     #[test]

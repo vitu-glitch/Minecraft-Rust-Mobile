@@ -1037,6 +1037,13 @@
       "kind": "png"
     },
     {
+      "name": "icon_bell.png",
+      "source": "resource_pack/textures/ui/icon_bell.png",
+      "sha1": "2aaaedf573fe8a8846c73c20fcb9a5171c7b7adc",
+      "size": 1751,
+      "kind": "png"
+    },
+    {
       "name": "icon_hangar.png",
       "source": "resource_pack/textures/ui/icon_hangar.png",
       "sha1": "7ae67655349b5274fe6afb0e5acbd0e72f024f50",
@@ -1149,6 +1156,13 @@
       "kind": "png"
     },
     {
+      "name": "minecraft_marketplace_title.png",
+      "source": "resource_pack/textures/ui/minecraft_marketplace_title.png",
+      "sha1": "4989a2db0d8fb3ea67e9e93ed4239bcb526195c2",
+      "size": 37710,
+      "kind": "png"
+    },
+    {
       "name": "multiplayer_glyph_color.png",
       "source": "resource_pack/textures/ui/multiplayer_glyph_color.png",
       "sha1": "56511c10e5ba2da8dfa1563f5988b38a94911a9e",
@@ -1216,6 +1230,13 @@
       "source": "resource_pack/textures/ui/pause_icon.png",
       "sha1": "440c5d29902b31496b5f3862cad78eb487f4c59d",
       "size": 142,
+      "kind": "png"
+    },
+    {
+      "name": "PlaceholderStore.png",
+      "source": "resource_pack/textures/ui/PlaceholderStore.png",
+      "sha1": "ebf581c5f31660ad825a38244685fd23def0b2f8",
+      "size": 395814,
       "kind": "png"
     },
     {
@@ -1450,6 +1471,48 @@
       "kind": "png"
     },
     {
+      "name": "realms_button_borderless_default",
+      "source": "resource_pack/textures/ui/realms_button_borderless_default.json",
+      "sha1": "8c165d156edefea134f2b5ce9b7115eb47f392e4",
+      "size": 60,
+      "kind": "nine_slice"
+    },
+    {
+      "name": "realms_button_borderless_default.png",
+      "source": "resource_pack/textures/ui/realms_button_borderless_default.png",
+      "sha1": "c7980cc79c4a8ae4a18549bc66dae849a3bd4131",
+      "size": 138,
+      "kind": "png"
+    },
+    {
+      "name": "realms_button_borderless_hover",
+      "source": "resource_pack/textures/ui/realms_button_borderless_hover.json",
+      "sha1": "8c165d156edefea134f2b5ce9b7115eb47f392e4",
+      "size": 60,
+      "kind": "nine_slice"
+    },
+    {
+      "name": "realms_button_borderless_hover_pressed",
+      "source": "resource_pack/textures/ui/realms_button_borderless_hover_pressed.json",
+      "sha1": "8c165d156edefea134f2b5ce9b7115eb47f392e4",
+      "size": 60,
+      "kind": "nine_slice"
+    },
+    {
+      "name": "realms_button_borderless_hover_pressed.png",
+      "source": "resource_pack/textures/ui/realms_button_borderless_hover_pressed.png",
+      "sha1": "40256dcfa730b0843bdab8589f8529b000c5483d",
+      "size": 138,
+      "kind": "png"
+    },
+    {
+      "name": "realms_button_borderless_hover.png",
+      "source": "resource_pack/textures/ui/realms_button_borderless_hover.png",
+      "sha1": "a4bada477ba9f01dd8dcf440606c26c4c42becef",
+      "size": 137,
+      "kind": "png"
+    },
+    {
       "name": "recipe_back_panel",
       "source": "resource_pack/textures/ui/recipe_back_panel.json",
       "sha1": "a21e3b83f551658fdaaa34910ef38549acca5695",
@@ -1461,6 +1524,13 @@
       "source": "resource_pack/textures/ui/recipe_back_panel.png",
       "sha1": "b1415eb73fc003382f7b79e85b9487e69dfd6a4d",
       "size": 225,
+      "kind": "png"
+    },
+    {
+      "name": "sale_banner.png",
+      "source": "resource_pack/textures/ui/sale_banner.png",
+      "sha1": "22395fc89288e8fee694dc66bc08ef1b7b4e550b",
+      "size": 201,
       "kind": "png"
     },
     {
@@ -1681,6 +1751,13 @@
       "kind": "png"
     },
     {
+      "name": "title.png",
+      "source": "resource_pack/textures/ui/title.png",
+      "sha1": "277d99c7aaf69f7b9d07e46d9d5dd2e1e0deb42a",
+      "size": 86796,
+      "kind": "png"
+    },
+    {
       "name": "toggle_off_hover.png",
       "source": "resource_pack/textures/ui/toggle_off_hover.png",
       "sha1": "cd0bc4fa96602b150f6fc25336b28873d7c9e066",
@@ -1769,13 +1846,6 @@
       "source": "resource_pack/textures/ui/world_glyph.png",
       "sha1": "141b9a088cc89a51e396b46e4199922d299fba21",
       "size": 144,
-      "kind": "png"
-    },
-    {
-      "name": "title.png",
-      "source": "resource_pack/textures/ui/title.png",
-      "sha1": "277d99c7aaf69f7b9d07e46d9d5dd2e1e0deb42a",
-      "size": 86796,
       "kind": "png"
     }
   ]

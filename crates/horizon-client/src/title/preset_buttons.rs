@@ -7,40 +7,68 @@ struct BedrockMainLayout {
     button_h: f32,
     gap: f32,
     top: f32,
+    sign_in_x: f32,
+    sign_in_y: f32,
+    sign_in_w: f32,
+    sign_in_h: f32,
+    marketplace_y: f32,
+    marketplace_h: f32,
     footer_y: f32,
-    servers_y: f32,
-    show_servers: bool,
+    footer_h: f32,
+    bell_x: f32,
+    bell_w: f32,
+    profile_x: f32,
+    profile_w: f32,
     dressing_x: f32,
     dressing_w: f32,
 }
 
-/// Geometry of Bedrock Pocket's title composition at the current GUI size.
-/// Kept separate from button construction so it can be tested on every host platform.
+/// Bedrock Pocket's main-menu proportions, expressed in GUI pixels so the layout
+/// adapts to phone aspect ratio and Android GUI scale.
 fn bedrock_main_layout(w: f32, h: f32) -> BedrockMainLayout {
     let (w, h) = (w.ceil(), h.ceil());
     let logo_w = (w * 0.55).clamp(240.0, 700.0).min((w - 24.0).max(1.0));
-    let logo_y = h * 0.147;
+    let logo_y = h * 0.12;
     let logo_bottom = logo_y + logo_w * (44.0 / 256.0);
     let button_w = (w * 0.31).clamp(128.0, 300.0).min((w - 24.0).max(1.0));
-    let button_h = (h * 0.105).clamp(24.0, 56.0);
+    let button_h = (h * 0.087).clamp(24.0, 56.0);
     let gap = (h * 0.012).clamp(4.0, 8.0);
     let stack_h = button_h * 3.0 + gap * 2.0;
-    let lower_bound = logo_bottom + 10.0;
-    let upper_bound = (h - stack_h - 48.0).max(lower_bound);
-    let top = (h * 0.40).max(lower_bound).min(upper_bound);
-    let footer_y = (h * 0.80).floor();
-    let servers_y = (h * 0.67).floor();
-    let show_servers = h >= 300.0 && servers_y + 26.0 <= footer_y - 8.0;
-    let dressing_w = 100.0_f32.min((w - 16.0).max(1.0));
+    let lower_bound = logo_bottom + 8.0;
+    let top = (h * 0.34)
+        .max(lower_bound)
+        .min((h - stack_h - h * 0.12).max(lower_bound));
+    let marketplace_y = top + stack_h + h * 0.012;
+    let marketplace_h = (h * 0.095).clamp(28.0, 72.0);
+    let sign_in_x = (w * 0.01).floor();
+    let sign_in_y = (h * 0.57).floor();
+    let sign_in_w = (w * 0.09).clamp(72.0, 140.0).min((w - 16.0).max(1.0));
+    let sign_in_h = (h * 0.075).clamp(24.0, 48.0);
+    let footer_y = (h * 0.67).floor();
+    let footer_h = (h * 0.075).clamp(24.0, 48.0);
+    let bell_x = (w * 0.01).floor();
+    let bell_w = (w * 0.045).clamp(24.0, 48.0);
+    let profile_x = (w * 0.075).floor();
+    let profile_w = (w * 0.13).clamp(88.0, 160.0);
+    let dressing_w = (w * 0.17).clamp(104.0, 220.0);
     BedrockMainLayout {
         button_x: ((w - button_w) * 0.5).floor(),
         button_w,
         button_h,
         gap,
         top,
+        sign_in_x,
+        sign_in_y,
+        sign_in_w,
+        sign_in_h,
+        marketplace_y,
+        marketplace_h,
         footer_y,
-        servers_y,
-        show_servers,
+        footer_h,
+        bell_x,
+        bell_w,
+        profile_x,
+        profile_w,
         dressing_x: (w * 0.745).min((w - dressing_w - 8.0).max(8.0)).max(8.0),
         dressing_w,
     }
@@ -68,8 +96,8 @@ impl Title {
         match &self.mode {
             Mode::Main => {
                 if cfg!(target_os = "android") {
-                    // Bedrock Pocket composition: centered primary buttons, a lower-left
-                    // account area, and Dressing Room anchored at the lower-right.
+                    // Bedrock Pocket: Play, Settings and Realms; the Marketplace card
+                    // keeps this project's Modpacks catalog reachable without changing its UI.
                     let layout = bedrock_main_layout(w, h);
                     let mut buttons = vec![
                         b(
@@ -93,7 +121,7 @@ impl Title {
                             layout.button_x,
                             layout.top + (layout.button_h + layout.gap) * 2.0,
                             layout.button_w,
-                            &lang::get_or("horizon.launcher.modpacks", "Modpacks"),
+                            &lang::get_or("menu.realms", "Realms"),
                             true,
                             8,
                         ),
@@ -102,44 +130,43 @@ impl Title {
                         button.height = layout.button_h;
                     }
 
-                    // Servers takes the upper-left sign-in position. On short screens it
-                    // is hidden instead of colliding with the main stack or bottom controls.
-                    if layout.show_servers {
-                        let mut servers = b(
-                            8.0,
-                            layout.servers_y,
-                            56.0,
-                            &lang::get_or("horizon.multiplayer.servers", "Servers"),
-                            self.allows_multiplayer,
-                            4,
-                        );
-                        servers.height = 26.0;
-                        buttons.push(servers);
-                    }
-
-                    // Bedrock-style social/profile row along the bottom-left edge.
-                    let mut friends = b(
-                        8.0,
-                        layout.footer_y,
-                        30.0,
-                        "",
-                        crate::net::joins_friends(),
-                        5,
+                    let mut marketplace = b(
+                        layout.button_x,
+                        layout.marketplace_y,
+                        layout.button_w,
+                        &lang::get_or("menu.store", "Marketplace"),
+                        true,
+                        9,
                     );
-                    friends.height = 26.0;
-                    friends.icon = Some(("friends/friends", 16.0));
-                    buttons.push(friends);
+                    marketplace.height = layout.marketplace_h;
+                    buttons.push(marketplace);
+
+                    let mut sign_in = b(
+                        layout.sign_in_x,
+                        layout.sign_in_y,
+                        layout.sign_in_w,
+                        &lang::get_or("xbox.signin", "Sign In"),
+                        true,
+                        4,
+                    );
+                    sign_in.height = layout.sign_in_h;
+                    buttons.push(sign_in);
+
+                    let mut notifications = b(layout.bell_x, layout.footer_y, layout.bell_w, "", true, 5);
+                    notifications.height = layout.footer_h;
+                    notifications.icon = Some(("bedrock/ui/icon_bell", 22.0));
+                    buttons.push(notifications);
 
                     let mut profile = b(
-                        44.0,
+                        layout.profile_x,
                         layout.footer_y,
-                        80.0,
+                        layout.profile_w,
                         &lang::get_or("horizon.title.profile", "Profile"),
                         true,
                         80,
                     );
-                    profile.height = 26.0;
-                    profile.leading = Some(("bedrock/ui/icon_steve", 16.0));
+                    profile.height = layout.footer_h;
+                    profile.leading = Some(("bedrock/ui/icon_steve", 22.0));
                     buttons.push(profile);
 
                     let mut dressing_room = b(
@@ -150,7 +177,7 @@ impl Title {
                         true,
                         81,
                     );
-                    dressing_room.height = 26.0;
+                    dressing_room.height = layout.footer_h;
                     buttons.push(dressing_room);
                     buttons
                 } else {
@@ -782,18 +809,22 @@ mod bedrock_layout_tests {
     use super::*;
 
     #[test]
-    fn centered_bedrock_stack_fits_above_the_footer_at_common_sizes() {
+    fn bedrock_main_menu_keeps_the_primary_stack_and_footer_in_their_own_regions() {
         for (w, h) in [(960.0, 523.0), (480.0, 320.0), (427.0, 240.0)] {
             let layout = bedrock_main_layout(w, h);
             let stack_bottom = layout.top + layout.button_h * 3.0 + layout.gap * 2.0;
             assert!((layout.button_x + layout.button_w / 2.0 - w / 2.0).abs() < 0.01);
             assert!((layout.button_w / w - 0.31).abs() < 0.015);
-            assert!(layout.top > h * 0.35);
-            assert!(stack_bottom <= layout.footer_y - 12.0);
-            assert!((layout.dressing_x - w * 0.745).abs() < 1.0);
-            assert_eq!(layout.dressing_w, 100.0_f32.min((w - 16.0).max(1.0)));
+            assert!(layout.top >= h * 0.34);
+            assert!(stack_bottom < layout.marketplace_y);
+            assert!(layout.marketplace_y > layout.top);
+            assert!(layout.marketplace_y + layout.marketplace_h <= h * 0.75);
+            assert!(layout.sign_in_x < layout.button_x);
+            assert!(layout.sign_in_y > layout.top);
+            assert!((layout.footer_y / h - 0.67).abs() < 0.01);
+            assert!(layout.bell_x < layout.profile_x);
+            assert!(layout.profile_x + layout.profile_w < layout.dressing_x);
             assert!(layout.dressing_x + layout.dressing_w <= w - 8.0);
-            assert_eq!(layout.show_servers, h >= 300.0);
         }
     }
 }

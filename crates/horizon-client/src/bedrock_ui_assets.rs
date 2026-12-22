@@ -191,7 +191,7 @@ pub fn fetch(root: &Path) -> Result<usize, String> {
     let files = manifest["files"]
         .as_array()
         .ok_or("Missing Bedrock UI files")?;
-    if files.len() > 256 {
+    if files.len() > 272 {
         return Err("Too many Bedrock UI assets in manifest".into());
     }
     let agent = ureq::AgentBuilder::new()
@@ -455,6 +455,16 @@ mod tests {
             "pause_icon.png",
             "gear.png",
             "inventory_icon.png",
+            "icon_bell.png",
+            "PlaceholderStore.png",
+            "minecraft_marketplace_title.png",
+            "sale_banner.png",
+            "realms_button_borderless_default.png",
+            "realms_button_borderless_hover.png",
+            "realms_button_borderless_hover_pressed.png",
+            "realms_button_borderless_default",
+            "realms_button_borderless_hover",
+            "realms_button_borderless_hover_pressed",
             // Generic gamepad family.
             "generic_face_button_down.png",
             "generic_face_button_right.png",

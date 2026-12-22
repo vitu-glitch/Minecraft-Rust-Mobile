@@ -10,9 +10,9 @@ The visual references come from Mojang's public
 The Android game does not bundle Mojang's PNG files in this source repository or APK.
 It downloads the selected small asset set from that exact revision at runtime, checks each
 Git blob SHA-1 and file size, writes assets atomically into the app-private resource directory,
-and retains Mojang's license file beside the downloaded textures. The manifest currently names
-181 PNG/nine-slice assets. When a new Bedrock sample revision is chosen, update the pinned
-revision and all SHA-1/size records together.
+and retains Mojang's license file beside the downloaded textures. The manifest now names 263 PNG/nine-slice assets, including the main-menu logo, Realms button
+states, notification bell and Marketplace artwork. When a new Bedrock sample revision is chosen,
+update the pinned revision and all SHA-1/size records together.
 
 Official UI definitions such as `resource_pack/ui/start_screen.json` and
 `resource_pack/ui/hud_screen.json` are reference material, not executable Rust UI code.
@@ -23,24 +23,25 @@ Marketplace services remain Starling's own.
 
 ## Main menu
 
-On Android, the main title screen recreates Bedrock Pocket's main composition in Starling's
+On Android, the main title screen follows Bedrock Pocket's main composition in Starling's
 native screen and input system:
 
-- A centered Minecraft wordmark sits above a centered Play / Settings / Modpacks stack.
-- Servers occupies the upper-left footer position; Friends and Profile sit along the lower-left
-  edge, while Dressing Room is anchored at the lower-right.
-- Play opens the existing world-selection screen.
-- Servers opens the existing multiplayer server screen (including its first-use online-play
-  warning where applicable).
-- Modpacks opens the Starling launcher, whose Modpacks tab is the Modrinth catalog.
-- Settings opens the existing game settings.
-- Profile/account and Dressing Room/appearance shortcuts remain interactive.
+- The official Minecraft wordmark sits above the centered Play / Settings / Realms stack.
+- A Realms button uses Mojang's purple nine-sliced states.
+- The Marketplace card uses Mojang's sample-store artwork and wordmark; selecting it opens the
+  Starling Modpacks catalog so that the project's existing Java modpack feature remains reachable.
+- Sign In is anchored on the left; the notification bell and Profile share the lower-left row.
+- Dressing Room is anchored at the lower-right, with the player's real skin and name rendered
+  as a paper doll on the right side.
+- Play opens world selection, Settings opens game settings, Realms opens the existing Realms
+  screen, and Sign In/Profile open the existing account screen.
 
 The main wordmark now uses Mojang's official Bedrock `textures/ui/title.png` asset from the
-pinned sample revision, with the Java logo retained only as an offline fallback. The primary
-controls use Mojang's light button states and converted nine-slice metadata. The Steve
-paper-doll is aligned to the right side of the centered controls; the extra Customize button is
-removed because Dressing Room is the skin-customization entry point.
+pinned sample revision, with the Java logo retained only as an offline fallback. Primary controls
+use Mojang's light button states, and the purple Realms control uses Mojang's three original
+states with nine-slice metadata. The Marketplace card is an interactive composition built from
+Mojang's PlaceholderStore and Marketplace title textures; it does not claim to provide Mojang's
+live Marketplace or subscription service.
 
 The same skin applies to wide title and common GUI buttons on server lists, world selection,
 settings, dialogs and confirmations. Small icon buttons keep their compact shape. It is enabled

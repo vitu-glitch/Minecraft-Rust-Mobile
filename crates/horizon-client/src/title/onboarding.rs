@@ -306,7 +306,8 @@ impl Title {
                 vertex.color = vertex.color & 0x00FF_FFFF | a << 24;
             }
         }
-        super::draw_logo(atlas, batch, w);
+        let h = batch.height;
+        super::draw_logo(atlas, batch, w, h);
     }
 }
 

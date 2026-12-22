@@ -107,11 +107,11 @@ fn title_layout_in(w: f32, h: f32) -> Option<TitleLayout> {
     let (w, h) = (w.ceil(), h.ceil());
     if cfg!(target_os = "android") {
         let mid = (w * 0.82).floor();
-        let size = (h * 0.122).min(72.0).min(((w - mid - 8.0) / 0.7).max(0.0)).floor();
+        let size = (h * 0.11).min(72.0).min(((w - mid - 8.0) / 0.7).max(0.0)).floor();
         if size < 16.0 {
             return None;
         }
-        let feet = (h * 0.733).floor();
+        let feet = (h * 0.65).floor();
         Some(TitleLayout {
             model: [
                 mid - 0.7 * size,

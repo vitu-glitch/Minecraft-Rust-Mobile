@@ -1,5 +1,67 @@
 use super::*;
 
+fn draw_marketplace_card(
+    atlas: &HudAtlas,
+    batch: &mut HudBatch,
+    x: f32,
+    y: f32,
+    w: f32,
+    h: f32,
+    hovered: bool,
+) {
+    let border = if hovered {
+        rgba(255, 255, 255, 255)
+    } else {
+        rgba(25, 25, 25, 255)
+    };
+    batch.fill(atlas, x - 1.0, y - 1.0, w + 2.0, h + 2.0, border);
+    batch.fill(atlas, x, y, w, h, rgba(12, 13, 16, 255));
+
+    // Bedrock's offline Marketplace art is a real Mojang sample texture. It fills
+    // the left half while the official Marketplace wordmark fills the right half.
+    let art_h = (h - 6.0).max(1.0);
+    let art_w = (art_h * 2.0).min(w * 0.43);
+    let art = "gui/sprites/bedrock/ui/PlaceholderStore";
+    if atlas.sprites.contains_key(art) {
+        batch.sprite_scaled(atlas, art, x + 3.0, y + 3.0, art_w, art_h, u32::MAX);
+    }
+
+    let logo = "gui/sprites/bedrock/ui/minecraft_marketplace_title";
+    let right_x = x + art_w + 10.0;
+    let right_w = (w - art_w - 18.0).max(1.0);
+    let logo_h = (h * 0.62).min(right_w / 3.0).max(1.0);
+    let logo_w = logo_h * 3.0;
+    if atlas.sprites.contains_key(logo) {
+        batch.sprite_scaled(
+            atlas,
+            logo,
+            right_x + (right_w - logo_w) / 2.0,
+            y + (h - logo_h) / 2.0,
+            logo_w,
+            logo_h,
+            u32::MAX,
+        );
+    } else {
+        let label = Text::literal("Marketplace");
+        let label_x = right_x + (right_w - HudBatch::text_width(atlas, &label)) / 2.0;
+        batch.text(atlas, &label, label_x, y + h * 0.42, u32::MAX, true);
+    }
+
+    let pass = Text::literal("Marketplace Pass!");
+    let pass_w = HudBatch::text_width(atlas, &pass).ceil();
+    let pass_x = (x + w - pass_w - 8.0).max(right_x + 2.0);
+    batch.fill(
+        atlas,
+        pass_x - 3.0,
+        y + 3.0,
+        pass_w + 6.0,
+        11.0,
+        rgba(249, 198, 39, 255),
+    );
+    batch.text(atlas, &pass, pass_x, y + 4.0, rgba(32, 28, 20, 255), true);
+}
+
+
 impl Title {
     pub fn draw(
         &self,
@@ -847,8 +909,20 @@ impl Title {
             }
             let is_focused = self.focused_button == Some(b.id);
             let hover = b.enabled && (inside || is_focused);
+            if cfg!(target_os = "android") && b.id == 9 {
+                draw_marketplace_card(atlas, batch, b.x, b.y, b.w, button_h, hover);
+                continue;
+            }
+            let bedrock_realms = cfg!(target_os = "android")
+                && b.id == 8
+                && [
+                    "gui/sprites/bedrock/ui/realms_button_borderless_default",
+                    "gui/sprites/bedrock/ui/realms_button_borderless_hover",
+                ]
+                .iter()
+                .all(|name| atlas.sprites.contains_key(*name));
             let bedrock_buttons = cfg!(target_os = "android")
-                && b.w >= 72.0
+                && b.w >= 32.0
                 && [
                     "gui/sprites/bedrock/ui/button_borderless_light",
                     "gui/sprites/bedrock/ui/button_borderless_lighthover",
@@ -856,7 +930,13 @@ impl Title {
                 ]
                 .iter()
                 .all(|name| atlas.sprites.contains_key(*name));
-            let sprite = if bedrock_buttons {
+            let sprite = if bedrock_realms {
+                if hover {
+                    "gui/sprites/bedrock/ui/realms_button_borderless_hover"
+                } else {
+                    "gui/sprites/bedrock/ui/realms_button_borderless_default"
+                }
+            } else if bedrock_buttons {
                 if !b.enabled {
                     "gui/sprites/bedrock/ui/disabledButtonNoBorder"
                 } else if hover {
@@ -875,7 +955,9 @@ impl Title {
             // buttons are. Halves of a sprite taken as 200 wide read past a pack's smaller one
             // (Unique Dark's is 20 x 20) into its neighbours in the atlas.
             crate::ui::nine_slice(batch, atlas, sprite, b.x, b.y, b.w, button_h, u32::MAX);
-            let color = if bedrock_buttons {
+            let color = if bedrock_realms {
+                u32::MAX
+            } else if bedrock_buttons {
                 if b.enabled && hover {
                     u32::MAX
                 } else {
