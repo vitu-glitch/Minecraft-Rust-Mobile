@@ -190,6 +190,48 @@
       "kind": "png"
     },
     {
+      "name": "cell_image",
+      "source": "resource_pack/textures/ui/cell_image.json",
+      "sha1": "22d7d0cc06386798413b842f92aec202d11729b1",
+      "size": 60,
+      "kind": "nine_slice"
+    },
+    {
+      "name": "cell_image.png",
+      "source": "resource_pack/textures/ui/cell_image.png",
+      "sha1": "e80b2001142c213f55e4e0c83db50edbf0668524",
+      "size": 135,
+      "kind": "png"
+    },
+    {
+      "name": "checkbox_check.png",
+      "source": "resource_pack/textures/ui/checkbox_check.png",
+      "sha1": "a58ae1e99906ba3d8e37013cabaf6dd9f88cefd8",
+      "size": 149,
+      "kind": "png"
+    },
+    {
+      "name": "checkbox_checkHover.png",
+      "source": "resource_pack/textures/ui/checkbox_checkHover.png",
+      "sha1": "2af5f39ac74540df120711aa2987b9fe4251766a",
+      "size": 152,
+      "kind": "png"
+    },
+    {
+      "name": "checkbox_space.png",
+      "source": "resource_pack/textures/ui/checkbox_space.png",
+      "sha1": "29265b7107a0c998f56213f5a6169c9b3caef773",
+      "size": 129,
+      "kind": "png"
+    },
+    {
+      "name": "checkbox_spaceHover.png",
+      "source": "resource_pack/textures/ui/checkbox_spaceHover.png",
+      "sha1": "907526fb066d0e74aa50cebb2c0a3c810398bf13",
+      "size": 126,
+      "kind": "png"
+    },
+    {
       "name": "classic-button",
       "source": "resource_pack/textures/ui/classic-button.json",
       "sha1": "8c6a11de0662f5494068d53269edca09a8758cbc",
@@ -201,6 +243,41 @@
       "source": "resource_pack/textures/ui/classic-button.png",
       "sha1": "7544e6709defbbabd101d456aaa7c3949e963751",
       "size": 115,
+      "kind": "png"
+    },
+    {
+      "name": "close_button_default.png",
+      "source": "resource_pack/textures/ui/close_button_default.png",
+      "sha1": "ae61ccd3674031edef0ad3f7dfc7186f05a151a8",
+      "size": 163,
+      "kind": "png"
+    },
+    {
+      "name": "close_button_hover.png",
+      "source": "resource_pack/textures/ui/close_button_hover.png",
+      "sha1": "8de1d225730e5a8cb4a2375ebe43aad7d295183e",
+      "size": 164,
+      "kind": "png"
+    },
+    {
+      "name": "close_button_pressed.png",
+      "source": "resource_pack/textures/ui/close_button_pressed.png",
+      "sha1": "230cdcdf5a6c49233d16b8f5221bd1325c74dadf",
+      "size": 1416,
+      "kind": "png"
+    },
+    {
+      "name": "control",
+      "source": "resource_pack/textures/ui/control.json",
+      "sha1": "3379066442ddc3218f85d4ad386031fb333eb193",
+      "size": 60,
+      "kind": "nine_slice"
+    },
+    {
+      "name": "control.png",
+      "source": "resource_pack/textures/ui/control.png",
+      "sha1": "1dd3a91d8f074744cc825fbe87aec317ed3cd157",
+      "size": 71,
       "kind": "png"
     },
     {
@@ -232,6 +309,76 @@
       "kind": "png"
     },
     {
+      "name": "dialog_background_hollow_1",
+      "source": "resource_pack/textures/ui/dialog_background_hollow_1.json",
+      "sha1": "32bf0385eb51245b2b67cf3a036597425f82867b",
+      "size": 96,
+      "kind": "nine_slice"
+    },
+    {
+      "name": "dialog_background_hollow_1.png",
+      "source": "resource_pack/textures/ui/dialog_background_hollow_1.png",
+      "sha1": "c2f49c607879b69314b0a6a5fa3f4ba092809dfc",
+      "size": 364,
+      "kind": "png"
+    },
+    {
+      "name": "dialog_background_hollow_2",
+      "source": "resource_pack/textures/ui/dialog_background_hollow_2.json",
+      "sha1": "37d8c3eaa1c4ada39c18e8bb9b59dd17b2377ff4",
+      "size": 95,
+      "kind": "nine_slice"
+    },
+    {
+      "name": "dialog_background_hollow_2.png",
+      "source": "resource_pack/textures/ui/dialog_background_hollow_2.png",
+      "sha1": "c47555cc32b79b6f28b091a21799424fff9e3d44",
+      "size": 314,
+      "kind": "png"
+    },
+    {
+      "name": "dialog_background_hollow_3",
+      "source": "resource_pack/textures/ui/dialog_background_hollow_3.json",
+      "sha1": "13184a05eead4709bf63bf706885ec24a5474719",
+      "size": 94,
+      "kind": "nine_slice"
+    },
+    {
+      "name": "dialog_background_hollow_3.png",
+      "source": "resource_pack/textures/ui/dialog_background_hollow_3.png",
+      "sha1": "fb785a04e695df79b50b05811f70ff1f72a04488",
+      "size": 260,
+      "kind": "png"
+    },
+    {
+      "name": "dialog_background_hollow_4",
+      "source": "resource_pack/textures/ui/dialog_background_hollow_4.json",
+      "sha1": "9c98dd049f9392aafa849dbcd62fa68b2a35ba98",
+      "size": 62,
+      "kind": "nine_slice"
+    },
+    {
+      "name": "dialog_background_hollow_4.png",
+      "source": "resource_pack/textures/ui/dialog_background_hollow_4.png",
+      "sha1": "f46475e366ff014d383901afe38702e4419ee6a8",
+      "size": 230,
+      "kind": "png"
+    },
+    {
+      "name": "dialog_background_opaque",
+      "source": "resource_pack/textures/ui/dialog_background_opaque.json",
+      "sha1": "a21e3b83f551658fdaaa34910ef38549acca5695",
+      "size": 62,
+      "kind": "nine_slice"
+    },
+    {
+      "name": "dialog_background_opaque.png",
+      "source": "resource_pack/textures/ui/dialog_background_opaque.png",
+      "sha1": "017db7518fbe15b0a95ebf51e86f762d0bab1792",
+      "size": 186,
+      "kind": "png"
+    },
+    {
       "name": "dressing_room_banner",
       "source": "resource_pack/textures/ui/dressing_room_banner.json",
       "sha1": "8c165d156edefea134f2b5ce9b7115eb47f392e4",
@@ -257,6 +404,48 @@
       "source": "resource_pack/textures/ui/dressing_room_skins.png",
       "sha1": "d49f3a80eba9c9b305c3fe0f25e77ea634786e22",
       "size": 690,
+      "kind": "png"
+    },
+    {
+      "name": "dropdown_background",
+      "source": "resource_pack/textures/ui/dropdown_background.json",
+      "sha1": "8c6a11de0662f5494068d53269edca09a8758cbc",
+      "size": 60,
+      "kind": "nine_slice"
+    },
+    {
+      "name": "dropdown_background.png",
+      "source": "resource_pack/textures/ui/dropdown_background.png",
+      "sha1": "6df9b7eab3547880119866dc733dc431aba51add",
+      "size": 154,
+      "kind": "png"
+    },
+    {
+      "name": "edit_box_indent",
+      "source": "resource_pack/textures/ui/edit_box_indent.json",
+      "sha1": "727c9e2690cd7eaa47bda7802320b5296f4c5723",
+      "size": 60,
+      "kind": "nine_slice"
+    },
+    {
+      "name": "edit_box_indent_hover",
+      "source": "resource_pack/textures/ui/edit_box_indent_hover.json",
+      "sha1": "727c9e2690cd7eaa47bda7802320b5296f4c5723",
+      "size": 60,
+      "kind": "nine_slice"
+    },
+    {
+      "name": "edit_box_indent_hover.png",
+      "source": "resource_pack/textures/ui/edit_box_indent_hover.png",
+      "sha1": "8ecedf41b33ab6ac06c1b1d9b4d9b62c679d694d",
+      "size": 125,
+      "kind": "png"
+    },
+    {
+      "name": "edit_box_indent.png",
+      "source": "resource_pack/textures/ui/edit_box_indent.png",
+      "sha1": "c16bef3d259fba5a5c8e686ea72f814bea7eba04",
+      "size": 126,
       "kind": "png"
     },
     {
@@ -299,13 +488,6 @@
       "source": "resource_pack/textures/ui/freeze_heart.png",
       "sha1": "8c919911cf9345585ef6c4a6180c96a437f08e9f",
       "size": 216,
-      "kind": "png"
-    },
-    {
-      "name": "navbar-friends-icon.png",
-      "source": "resource_pack/textures/ui/friendsbutton/navbar-friends-icon.png",
-      "sha1": "f528a5caf36a9757c0d44522017cdb6cd14fd389",
-      "size": 182,
       "kind": "png"
     },
     {
@@ -939,6 +1121,13 @@
       "kind": "png"
     },
     {
+      "name": "navbar-friends-icon.png",
+      "source": "resource_pack/textures/ui/friendsbutton/navbar-friends-icon.png",
+      "sha1": "f528a5caf36a9757c0d44522017cdb6cd14fd389",
+      "size": 182,
+      "kind": "png"
+    },
+    {
       "name": "NormalButtonNoStroke",
       "source": "resource_pack/textures/ui/NormalButtonNoStroke.json",
       "sha1": "03da676b99885d935f13cea9dab0034f83733d3f",
@@ -1177,6 +1366,62 @@
       "kind": "png"
     },
     {
+      "name": "radio_off_hover.png",
+      "source": "resource_pack/textures/ui/radio_off_hover.png",
+      "sha1": "907526fb066d0e74aa50cebb2c0a3c810398bf13",
+      "size": 126,
+      "kind": "png"
+    },
+    {
+      "name": "radio_off.png",
+      "source": "resource_pack/textures/ui/radio_off.png",
+      "sha1": "29265b7107a0c998f56213f5a6169c9b3caef773",
+      "size": 129,
+      "kind": "png"
+    },
+    {
+      "name": "radio_on_hover.png",
+      "source": "resource_pack/textures/ui/radio_on_hover.png",
+      "sha1": "8e48c732896d9b578cdf0623cc5cd849811c509c",
+      "size": 157,
+      "kind": "png"
+    },
+    {
+      "name": "radio_on.png",
+      "source": "resource_pack/textures/ui/radio_on.png",
+      "sha1": "b7d5dd3db5fabc51e0888fc94a5f8191f9c64006",
+      "size": 163,
+      "kind": "png"
+    },
+    {
+      "name": "recipe_back_panel",
+      "source": "resource_pack/textures/ui/recipe_back_panel.json",
+      "sha1": "a21e3b83f551658fdaaa34910ef38549acca5695",
+      "size": 62,
+      "kind": "nine_slice"
+    },
+    {
+      "name": "recipe_back_panel.png",
+      "source": "resource_pack/textures/ui/recipe_back_panel.png",
+      "sha1": "b1415eb73fc003382f7b79e85b9487e69dfd6a4d",
+      "size": 225,
+      "kind": "png"
+    },
+    {
+      "name": "screen_background",
+      "source": "resource_pack/textures/ui/screen_background.json",
+      "sha1": "f9c529f53dc4c0af7a0a9814bff6cd2499995c47",
+      "size": 60,
+      "kind": "nine_slice"
+    },
+    {
+      "name": "screen_background.png",
+      "source": "resource_pack/textures/ui/screen_background.png",
+      "sha1": "7b8ae763ee78607d1fea6ca5661ab97d4bd8c9ad",
+      "size": 80,
+      "kind": "png"
+    },
+    {
       "name": "selected_hotbar_slot.png",
       "source": "resource_pack/textures/ui/selected_hotbar_slot.png",
       "sha1": "5afb5ae2aa769a8ad9c5d7a7df673a329c0d6fb2",
@@ -1188,6 +1433,104 @@
       "source": "resource_pack/textures/ui/settings_glyph_2x.png",
       "sha1": "169ff2f8d416f4ae2d829dcb0bbfb45d2927077d",
       "size": 216,
+      "kind": "png"
+    },
+    {
+      "name": "slider_background",
+      "source": "resource_pack/textures/ui/slider_background.json",
+      "sha1": "8c165d156edefea134f2b5ce9b7115eb47f392e4",
+      "size": 60,
+      "kind": "nine_slice"
+    },
+    {
+      "name": "slider_background_hover",
+      "source": "resource_pack/textures/ui/slider_background_hover.json",
+      "sha1": "8c165d156edefea134f2b5ce9b7115eb47f392e4",
+      "size": 60,
+      "kind": "nine_slice"
+    },
+    {
+      "name": "slider_background_hover.png",
+      "source": "resource_pack/textures/ui/slider_background_hover.png",
+      "sha1": "f3947281fbd31951c249c341273b725a17debca5",
+      "size": 125,
+      "kind": "png"
+    },
+    {
+      "name": "slider_background.png",
+      "source": "resource_pack/textures/ui/slider_background.png",
+      "sha1": "86c5b86e1837c16ebc2551a28f4c3d7179b56658",
+      "size": 80,
+      "kind": "png"
+    },
+    {
+      "name": "slider_border",
+      "source": "resource_pack/textures/ui/slider_border.json",
+      "sha1": "8c165d156edefea134f2b5ce9b7115eb47f392e4",
+      "size": 60,
+      "kind": "nine_slice"
+    },
+    {
+      "name": "slider_border.png",
+      "source": "resource_pack/textures/ui/slider_border.png",
+      "sha1": "5f356396d85fae1094b461aa3121e0fba2e046c7",
+      "size": 87,
+      "kind": "png"
+    },
+    {
+      "name": "slider_button_default",
+      "source": "resource_pack/textures/ui/slider_button_default.json",
+      "sha1": "727c9e2690cd7eaa47bda7802320b5296f4c5723",
+      "size": 60,
+      "kind": "nine_slice"
+    },
+    {
+      "name": "slider_button_default.png",
+      "source": "resource_pack/textures/ui/slider_button_default.png",
+      "sha1": "d3ec0e55fea8401369b0ce5f220603c141d62ec1",
+      "size": 132,
+      "kind": "png"
+    },
+    {
+      "name": "slider_button_hover",
+      "source": "resource_pack/textures/ui/slider_button_hover.json",
+      "sha1": "727c9e2690cd7eaa47bda7802320b5296f4c5723",
+      "size": 60,
+      "kind": "nine_slice"
+    },
+    {
+      "name": "slider_button_hover.png",
+      "source": "resource_pack/textures/ui/slider_button_hover.png",
+      "sha1": "97f16fd820e5b6dbf9b8b8f1b7f3d951c8f79073",
+      "size": 165,
+      "kind": "png"
+    },
+    {
+      "name": "slider_progress",
+      "source": "resource_pack/textures/ui/slider_progress.json",
+      "sha1": "8c165d156edefea134f2b5ce9b7115eb47f392e4",
+      "size": 60,
+      "kind": "nine_slice"
+    },
+    {
+      "name": "slider_progress_hover",
+      "source": "resource_pack/textures/ui/slider_progress_hover.json",
+      "sha1": "8c165d156edefea134f2b5ce9b7115eb47f392e4",
+      "size": 60,
+      "kind": "nine_slice"
+    },
+    {
+      "name": "slider_progress_hover.png",
+      "source": "resource_pack/textures/ui/slider_progress_hover.png",
+      "sha1": "8052774a6bf2930ee4c64968c8e8d06ce6a531f4",
+      "size": 130,
+      "kind": "png"
+    },
+    {
+      "name": "slider_progress.png",
+      "source": "resource_pack/textures/ui/slider_progress.png",
+      "sha1": "abc3b4cd5aaba7aea448289b76ee8ce2db1acb9e",
+      "size": 80,
       "kind": "png"
     },
     {
@@ -1223,6 +1566,104 @@
       "source": "resource_pack/textures/ui/sprint.png",
       "sha1": "feac835b4cfefcae57cc7f40810bdda039a5b14c",
       "size": 696,
+      "kind": "png"
+    },
+    {
+      "name": "TabTopBack",
+      "source": "resource_pack/textures/ui/TabTopBack.json",
+      "sha1": "5c48e741d7f06baf6e693bfa24cdeabcde5bdbf3",
+      "size": 62,
+      "kind": "nine_slice"
+    },
+    {
+      "name": "TabTopBack.png",
+      "source": "resource_pack/textures/ui/TabTopBack.png",
+      "sha1": "2fbcf70bc7fd09905584af54f234a075fc1acf0e",
+      "size": 118,
+      "kind": "png"
+    },
+    {
+      "name": "TabTopBackHover",
+      "source": "resource_pack/textures/ui/TabTopBackHover.json",
+      "sha1": "5c48e741d7f06baf6e693bfa24cdeabcde5bdbf3",
+      "size": 62,
+      "kind": "nine_slice"
+    },
+    {
+      "name": "TabTopBackHover.png",
+      "source": "resource_pack/textures/ui/TabTopBackHover.png",
+      "sha1": "e5227df02665033cab159407d67cf924225c0693",
+      "size": 200,
+      "kind": "png"
+    },
+    {
+      "name": "TabTopFront",
+      "source": "resource_pack/textures/ui/TabTopFront.json",
+      "sha1": "5c48e741d7f06baf6e693bfa24cdeabcde5bdbf3",
+      "size": 62,
+      "kind": "nine_slice"
+    },
+    {
+      "name": "TabTopFront.png",
+      "source": "resource_pack/textures/ui/TabTopFront.png",
+      "sha1": "99c9793ac6a3cf6937bdea292f450b0dd041a34d",
+      "size": 149,
+      "kind": "png"
+    },
+    {
+      "name": "TabTopFrontHover",
+      "source": "resource_pack/textures/ui/TabTopFrontHover.json",
+      "sha1": "5c48e741d7f06baf6e693bfa24cdeabcde5bdbf3",
+      "size": 62,
+      "kind": "nine_slice"
+    },
+    {
+      "name": "TabTopFrontHover.png",
+      "source": "resource_pack/textures/ui/TabTopFrontHover.png",
+      "sha1": "011266f6befce9a1e4edbd91c68e0d745f03bdcc",
+      "size": 230,
+      "kind": "png"
+    },
+    {
+      "name": "toggle_off_hover.png",
+      "source": "resource_pack/textures/ui/toggle_off_hover.png",
+      "sha1": "cd0bc4fa96602b150f6fc25336b28873d7c9e066",
+      "size": 7657,
+      "kind": "png"
+    },
+    {
+      "name": "toggle_off.png",
+      "source": "resource_pack/textures/ui/toggle_off.png",
+      "sha1": "8d1ecdc2df900a59657cba11e67565d4dd4efc7a",
+      "size": 7234,
+      "kind": "png"
+    },
+    {
+      "name": "toggle_on_hover.png",
+      "source": "resource_pack/textures/ui/toggle_on_hover.png",
+      "sha1": "22febf10775716598c3a35e2eb95ca8473f199e3",
+      "size": 225,
+      "kind": "png"
+    },
+    {
+      "name": "toggle_on.png",
+      "source": "resource_pack/textures/ui/toggle_on.png",
+      "sha1": "3a8c8b0959da993c8a8c90a42e031c06c3d5f2e0",
+      "size": 167,
+      "kind": "png"
+    },
+    {
+      "name": "toolbar_background",
+      "source": "resource_pack/textures/ui/toolbar_background.json",
+      "sha1": "7fe8bfc7426fb9076d8b4dfb9e1409733849d888",
+      "size": 61,
+      "kind": "nine_slice"
+    },
+    {
+      "name": "toolbar_background.png",
+      "source": "resource_pack/textures/ui/toolbar_background.png",
+      "sha1": "554f5573d18a1d0e225a18ad3edd5a857df19e24",
+      "size": 216,
       "kind": "png"
     },
     {
