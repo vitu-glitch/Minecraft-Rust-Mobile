@@ -300,7 +300,6 @@ def patch_manifest(root: Path, app: Path) -> None:
         "authorities": "io.github.juanluci.starling.preview.documents",
         "process": ":starling_documents",
         "exported": "true",
-        "process": ":documents",
         "grantUriPermissions": "true",
         "permission": "android.permission.MANAGE_DOCUMENTS",
     })
