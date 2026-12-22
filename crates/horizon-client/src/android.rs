@@ -441,10 +441,10 @@ fn open_link(url: &str) -> bool {
     .unwrap_or(false)
 }
 
-/// Open the separate Java Edition companion launcher, when it is installed.
-pub(crate) fn open_java_companion() -> bool {
+/// Open the Java Edition launcher bundled inside this same APK.
+pub(crate) fn open_java_launcher() -> bool {
     with_activity(|env, activity| {
-        env.call_method(activity, "openJavaCompanion", "()Z", &[])?
+        env.call_method(activity, "openJavaLauncher", "()Z", &[])?
             .z()
     })
     .unwrap_or(false)
