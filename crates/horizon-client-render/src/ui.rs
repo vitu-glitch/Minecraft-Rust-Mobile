@@ -155,22 +155,25 @@ fn nine_slice_metadata(sprite: &str) -> Option<NineSlice> {
 }
 fn bedrock_button_sprite_alias(sprite: &str) -> Option<&'static str> {
     Some(match sprite {
-        "gui/sprites/widget/button" => "gui/sprites/bedrock/ui/classic-button",
-        "gui/sprites/widget/button_highlighted" => "gui/sprites/bedrock/ui/NormalButtonStroke",
-        "gui/sprites/widget/button_disabled" => "gui/sprites/bedrock/ui/button_border_dark",
+        "gui/sprites/widget/button" => "gui/sprites/bedrock/ui/button_borderless_light",
+        "gui/sprites/widget/button_highlighted" => {
+            "gui/sprites/bedrock/ui/button_borderless_lighthover"
+        }
+        "gui/sprites/widget/button_disabled" => {
+            "gui/sprites/bedrock/ui/disabledButtonNoBorder"
+        }
         _ => return None,
     })
 }
 
-/// The original Bedrock button skin is preferred for Android widgets once all three
-/// states are in the atlas. Keeping the state mapping here also styles settings, dialogs
-/// and other shared UI buttons, not only the title screen.
+/// The current Bedrock Pocket button skin is preferred for Android widgets once
+/// all three states are in the atlas. This styles every shared button path.
 fn bedrock_button_sprite<'a>(atlas: &HudAtlas, sprite: &'a str) -> &'a str {
     if !cfg!(target_os = "android")
         || ![
-            "gui/sprites/bedrock/ui/classic-button",
-            "gui/sprites/bedrock/ui/NormalButtonStroke",
-            "gui/sprites/bedrock/ui/button_border_dark",
+            "gui/sprites/bedrock/ui/button_borderless_light",
+            "gui/sprites/bedrock/ui/button_borderless_lighthover",
+            "gui/sprites/bedrock/ui/disabledButtonNoBorder",
         ]
         .iter()
         .all(|name| atlas.sprites.contains_key(*name))
@@ -3187,15 +3190,15 @@ mod bedrock_button_theme_tests {
     fn maps_the_shared_widget_button_states_to_bedrock_sprites() {
         assert_eq!(
             bedrock_button_sprite_alias("gui/sprites/widget/button"),
-            Some("gui/sprites/bedrock/ui/classic-button")
+            Some("gui/sprites/bedrock/ui/button_borderless_light")
         );
         assert_eq!(
             bedrock_button_sprite_alias("gui/sprites/widget/button_highlighted"),
-            Some("gui/sprites/bedrock/ui/NormalButtonStroke")
+            Some("gui/sprites/bedrock/ui/button_borderless_lighthover")
         );
         assert_eq!(
             bedrock_button_sprite_alias("gui/sprites/widget/button_disabled"),
-            Some("gui/sprites/bedrock/ui/button_border_dark")
+            Some("gui/sprites/bedrock/ui/disabledButtonNoBorder")
         );
         assert_eq!(
             bedrock_button_sprite_alias("gui/sprites/widget/slider_handle"),
