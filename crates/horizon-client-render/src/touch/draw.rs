@@ -196,8 +196,8 @@ fn alpha(opacity: f32) -> u8 {
 /// and its label remain as a safe fallback.
 fn bedrock_button_sprite(control: Control, mounted: bool) -> Option<&'static str> {
     Some(match control {
-        Control::Pause => "starling:gui/sprites/touch/pause",
-        Control::Inventory => "starling:gui/sprites/touch/inventory",
+        Control::Pause => "ui/pause_icon",
+        Control::Inventory => "ui/inventory_icon",
         Control::Debug => "starling:gui/sprites/touch/debug",
         Control::Perspective => "starling:gui/sprites/touch/camera",
         Control::Chat => "starling:gui/sprites/touch/chat",
@@ -452,7 +452,7 @@ mod tests {
                 unicode: false,
             },
         );
-        button(&mut b, a, bounds, label, pressed, rgba(255, 255, 255, 128));
+        button(&mut b, a, bounds, None, label, pressed, rgba(255, 255, 255, 128));
         b
     }
 
@@ -533,15 +533,15 @@ mod tests {
     #[test]
     fn the_dpad_and_knob_follow_the_stick_up_positive() {
         let only = |left: [f32; 2]| {
-            let on: Vec<_> = dpad(left).into_iter().filter(|p| p.2).collect();
+            let on: Vec<_> = dpad(left).into_iter().filter(|p| p.3).collect();
             assert_eq!(on.len(), 1, "{left:?}");
-            (on[0].0, on[0].1)
+            (on[0].0, on[0].2)
         };
         assert_eq!(only([0.0, 0.5]), ([1.0, 0.0], "^"));
         assert_eq!(only([0.0, -0.5]), ([1.0, 2.0], "v"));
         assert_eq!(only([-0.5, 0.0]), ([0.0, 1.0], "<"));
         assert_eq!(only([0.5, 0.0]), ([2.0, 1.0], ">"));
-        assert!(dpad([0.1, -0.1]).iter().all(|p| !p.2));
+        assert!(dpad([0.1, -0.1]).iter().all(|p| !p.3));
         // Stick up draws the knob above the middle, on screen.
         assert_eq!(knob([50.0, 50.0], [0.0, 1.0], 40.0), [50.0, 40.0]);
         assert_eq!(knob([50.0, 50.0], [1.0, 0.0], 40.0), [60.0, 50.0]);
