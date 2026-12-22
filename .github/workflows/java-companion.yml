@@ -60,7 +60,7 @@ jobs:
           yes | sdkmanager --channel=3 --licenses >/dev/null
           sdkmanager --channel=3 --install \
             "platform-tools" \
-            "platforms;android-37" \
+            "platforms;android-37.1" \
             "build-tools;37.0.0" \
             "ndk;30.0.16248370" \
             "cmake;3.22.1"
