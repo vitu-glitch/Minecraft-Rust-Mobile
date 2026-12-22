@@ -120,16 +120,28 @@ impl Title {
                         * 100.0
                         / (tw + 32.0);
                     let (sin, cos) = (-20.0f32).to_radians().sin_cos();
+                    let [logo_x, logo_y, logo_w, logo_h] = super::title_logo_bounds(w);
+                    let (splash_x, splash_y) = if cfg!(target_os = "android") {
+                        (logo_x + logo_w * 0.78, logo_y + logo_h * 0.69)
+                    } else {
+                        (w / 2.0 + 123.0, 69.0)
+                    };
                     for v in &mut batch.vertices[start..] {
                         let [x, y] = v.pos;
                         v.pos = [
-                            w / 2.0 + 123.0 + scale * (x * cos - y * sin),
-                            69.0 + scale * (x * sin + y * cos),
+                            splash_x + scale * (x * cos - y * sin),
+                            splash_y + scale * (x * sin + y * cos),
                         ];
                     }
                 }
-                let version = format!("Horizon {} (Rust)", horizon_core::VANILLA_VERSION);
-                batch.text(atlas, &version, 2.0, h - 10.0, u32::MAX, true);
+                let version = format!("Starling {} • Android", horizon_core::VANILLA_VERSION);
+                let version_width = HudBatch::text_width(atlas, &version).ceil();
+                let version_x = if cfg!(target_os = "android") {
+                    (w - version_width - 4.0).max(2.0)
+                } else {
+                    2.0
+                };
+                batch.text(atlas, &version, version_x, h - 10.0, u32::MAX, true);
                 // A nightly names its build in the top-left corner, the one spot no button reaches at any GUI
                 // scale, so screenshots and reports say which build they come from.
                 if let Some(nightly) = horizon_core::release::nightly_label() {
@@ -143,7 +155,11 @@ impl Title {
                 // high at `height - 10`; `extractContents` underlines it while
                 // hovered or focused, and its press opens the credits.
                 let tw = HudBatch::text_width(atlas, notice).ceil();
-                let rect = [w - tw - 2.0, h - 10.0, tw, 10.0];
+                let rect = if cfg!(target_os = "android") {
+                    [2.0, h - 10.0, tw, 10.0]
+                } else {
+                    [w - tw - 2.0, h - 10.0, tw, 10.0]
+                };
                 self.credits_button.set(rect);
                 crate::widgets::record(notice, rect, true);
                 let inside = cursor.0 >= rect[0]
