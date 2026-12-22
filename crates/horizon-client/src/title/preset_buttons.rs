@@ -22,14 +22,19 @@ impl Title {
         match &self.mode {
             Mode::Main => {
                 if cfg!(target_os = "android") {
-                    // Bedrock's centered mobile stack and bottom profile/appearance actions.
-                    let button_w = (w - 32.0).min(340.0);
-                    let button_x = ((w - button_w) * 0.5).floor();
-                    let button_h = 34.0;
-                    let gap = 6.0;
-                    let total_h = button_h * 4.0 + gap * 3.0;
-                    let top = (((h - total_h - 62.0) * 0.5).max(80.0))
-                        .min((h - total_h - 42.0).max(28.0));
+                    // Bedrock 1.21.73 composition: a restrained left column, the panorama
+                    // and player preview kept clear on the right, with small footer shortcuts.
+                    let button_w = (w * 0.34).clamp(120.0, 320.0).min((w - 24.0).max(1.0));
+                    let button_x = (w * 0.10).max(12.0).min((w - button_w - 12.0).max(12.0));
+                    let button_h = (h * 0.078).clamp(28.0, 40.0);
+                    let gap = (h * 0.018).clamp(5.0, 8.0);
+                    let logo_w = (w * 0.58).clamp(240.0, 640.0);
+                    let logo_bottom = 12.0 + logo_w * (44.0 / 256.0);
+                    let stack_h = button_h * 3.0 + gap * 2.0;
+                    let top = ((h - stack_h - 38.0) * 0.5)
+                        .max(logo_bottom + 14.0)
+                        .min((h - stack_h - 30.0).max(24.0));
+
                     let mut buttons = vec![
                         b(
                             button_x,
@@ -43,10 +48,11 @@ impl Title {
                             button_x,
                             top + button_h + gap,
                             button_w,
-                            &lang::get_or("horizon.multiplayer.servers", "Servers"),
-                            self.allows_multiplayer,
-                            4,
-                        ),
+                            &lang::get_or("menu.settings", "Settings"),
+                            true,
+                            3,
+                        )
+                        .does(crate::widgets::Action::Options),
                         b(
                             button_x,
                             top + (button_h + gap) * 2.0,
@@ -55,26 +61,18 @@ impl Title {
                             true,
                             8,
                         ),
-                        b(
-                            button_x,
-                            top + (button_h + gap) * 3.0,
-                            button_w,
-                            &lang::get_or("menu.settings", "Settings"),
-                            true,
-                            3,
-                        )
-                        .does(crate::widgets::Action::Options),
                     ];
                     for button in &mut buttons {
                         button.height = button_h;
                     }
 
-                    let bottom_width = ((w - 36.0) / 2.0).clamp(80.0, 128.0);
-                    let bottom_y = (h - 34.0).max(4.0);
+                    // Compact Bedrock-like footer shortcuts. Servers remains one tap away
+                    // without taking the space of a full primary menu button.
+                    let bottom_y = (h - 42.0).max(4.0);
                     let mut profile = b(
                         12.0,
                         bottom_y,
-                        bottom_width,
+                        96.0,
                         &lang::get_or("horizon.title.profile", "Profile"),
                         true,
                         80,
@@ -82,10 +80,28 @@ impl Title {
                     profile.height = 28.0;
                     profile.leading = Some(("bedrock/ui/icon_steve", 16.0));
                     buttons.push(profile);
-                    let mut dressing_room = b(
-                        (w - bottom_width - 12.0).max(12.0),
+
+                    let mut servers = b(
+                        114.0,
                         bottom_y,
-                        bottom_width,
+                        88.0,
+                        &lang::get_or("horizon.multiplayer.servers", "Servers"),
+                        self.allows_multiplayer,
+                        4,
+                    );
+                    servers.height = 28.0;
+                    servers.icon = Some(("bedrock/ui/icon_multiplayer", 16.0));
+                    buttons.push(servers);
+
+                    let mut friends = b(208.0, bottom_y, 32.0, "", true, 5);
+                    friends.height = 28.0;
+                    friends.icon = Some(("friends/friends", 16.0));
+                    buttons.push(friends);
+
+                    let mut dressing_room = b(
+                        (w - 132.0).max(12.0),
+                        bottom_y,
+                        120.0,
                         &lang::get_or("horizon.title.dressing_room", "Dressing Room"),
                         true,
                         81,
