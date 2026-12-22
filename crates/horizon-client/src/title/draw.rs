@@ -922,7 +922,7 @@ impl Title {
                 .iter()
                 .all(|name| atlas.sprites.contains_key(*name));
             let bedrock_buttons = cfg!(target_os = "android")
-                && b.w >= 32.0
+                && (b.w >= 32.0 || b.id == 5)
                 && [
                     "gui/sprites/bedrock/ui/button_borderless_light",
                     "gui/sprites/bedrock/ui/button_borderless_lighthover",

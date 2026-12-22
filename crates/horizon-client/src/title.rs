@@ -112,9 +112,7 @@ fn recover_issues(dir: &Path) -> [Option<crate::save::DatIssue>; 2] {
 /// The Bedrock-style Android logo placement; desktop keeps the vanilla-sized title mark.
 pub(super) fn title_logo_bounds(w: f32, h: f32) -> [f32; 4] {
     if cfg!(target_os = "android") {
-        let logo_w = (w * 0.55)
-            .clamp(240.0, 700.0)
-            .min((w - 24.0).max(1.0));
+        let logo_w = (w * 0.55).clamp(240.0, 700.0).min((w - 24.0).max(1.0));
         [
             ((w - logo_w) * 0.5).floor(),
             (h * 0.12).floor(),
@@ -2484,7 +2482,8 @@ Would you like to enable the Narrator or visit the Accessibility Settings?",
                 Action::None
             }
             (Mode::Main, Some(8)) => {
-                self.mode = Mode::Realms(crate::realms::Screen::from_title(Some(self.saves.clone())));
+                self.mode =
+                    Mode::Realms(crate::realms::Screen::from_title(Some(self.saves.clone())));
                 Action::None
             }
             (Mode::Realms(screen), hit) => {
