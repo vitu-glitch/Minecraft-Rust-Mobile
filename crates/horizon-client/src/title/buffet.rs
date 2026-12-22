@@ -209,10 +209,12 @@ pub(super) fn buttons(w: f32, h: f32, state: &State) -> Vec<Button> {
         x,
         y: h.ceil() - 27.0,
         w: 150.0,
+        height: 20.0,
         label: lang::get_or(key, fallback),
         enabled,
         id,
         icon: None,
+        leading: None,
         trailing: None,
         action: None,
     };
