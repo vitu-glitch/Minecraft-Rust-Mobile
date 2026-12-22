@@ -42,13 +42,13 @@ fn draw_marketplace_card(
             u32::MAX,
         );
     } else {
-        let label = Text::literal("Marketplace");
-        let label_x = right_x + (right_w - HudBatch::text_width(atlas, &label)) / 2.0;
-        batch.text(atlas, &label, label_x, y + h * 0.42, u32::MAX, true);
+        let label = "Marketplace";
+        let label_x = right_x + (right_w - HudBatch::text_width(atlas, label)) / 2.0;
+        batch.text(atlas, label, label_x, y + h * 0.42, u32::MAX, true);
     }
 
-    let pass = Text::literal("Marketplace Pass!");
-    let pass_w = HudBatch::text_width(atlas, &pass).ceil();
+    let pass = "Marketplace Pass!";
+    let pass_w = HudBatch::text_width(atlas, pass).ceil();
     let pass_x = (x + w - pass_w - 8.0).max(right_x + 2.0);
     batch.fill(
         atlas,
@@ -58,7 +58,7 @@ fn draw_marketplace_card(
         11.0,
         rgba(249, 198, 39, 255),
     );
-    batch.text(atlas, &pass, pass_x, y + 4.0, rgba(32, 28, 20, 255), true);
+    batch.text(atlas, pass, pass_x, y + 4.0, rgba(32, 28, 20, 255), true);
 }
 
 

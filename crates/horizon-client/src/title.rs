@@ -4281,11 +4281,15 @@ mod classic_tests {
                 assert!(button.enabled);
                 assert!(button.label.contains(label));
             }
-            let marketplace = buttons.iter().find(|button| button.id == 9).unwrap();
-            assert!(marketplace.label.contains("Marketplace"));
-            assert_eq!(marketplace.x, x);
-            assert_eq!(marketplace.w, button_w);
-            assert!(marketplace.y > top + stack_h);
+            if h >= 300.0 {
+                let marketplace = buttons.iter().find(|button| button.id == 9).unwrap();
+                assert_eq!(marketplace.label, "Marketplace");
+                assert_eq!(marketplace.x, x);
+                assert_eq!(marketplace.w, button_w);
+                assert!(marketplace.y > top + stack_h);
+            } else {
+                assert!(!buttons.iter().any(|button| button.id == 9));
+            }
             let sign_in = buttons.iter().find(|button| button.id == 4).unwrap();
             assert!(sign_in.label.contains("Sign In"));
             assert!(sign_in.x < x);

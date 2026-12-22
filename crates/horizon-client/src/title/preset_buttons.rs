@@ -13,6 +13,7 @@ struct BedrockMainLayout {
     sign_in_h: f32,
     marketplace_y: f32,
     marketplace_h: f32,
+    show_marketplace: bool,
     footer_y: f32,
     footer_h: f32,
     bell_x: f32,
@@ -40,6 +41,7 @@ fn bedrock_main_layout(w: f32, h: f32) -> BedrockMainLayout {
         .min((h - stack_h - h * 0.12).max(lower_bound));
     let marketplace_y = top + stack_h + h * 0.012;
     let marketplace_h = (h * 0.095).clamp(28.0, 72.0);
+    let show_marketplace = h >= 300.0;
     let sign_in_x = (w * 0.01).floor();
     let sign_in_y = (h * 0.57).floor();
     let sign_in_w = (w * 0.09).clamp(72.0, 140.0).min((w - 16.0).max(1.0));
@@ -63,6 +65,7 @@ fn bedrock_main_layout(w: f32, h: f32) -> BedrockMainLayout {
         sign_in_h,
         marketplace_y,
         marketplace_h,
+        show_marketplace,
         footer_y,
         footer_h,
         bell_x,
@@ -130,16 +133,18 @@ impl Title {
                         button.height = layout.button_h;
                     }
 
-                    let mut marketplace = b(
-                        layout.button_x,
-                        layout.marketplace_y,
-                        layout.button_w,
-                        &lang::get_or("menu.store", "Marketplace"),
-                        true,
-                        9,
-                    );
-                    marketplace.height = layout.marketplace_h;
-                    buttons.push(marketplace);
+                    if layout.show_marketplace {
+                        let mut marketplace = b(
+                            layout.button_x,
+                            layout.marketplace_y,
+                            layout.button_w,
+                            "Marketplace",
+                            true,
+                            9,
+                        );
+                        marketplace.height = layout.marketplace_h;
+                        buttons.push(marketplace);
+                    }
 
                     let mut sign_in = b(
                         layout.sign_in_x,
@@ -817,8 +822,11 @@ mod bedrock_layout_tests {
             assert!((layout.button_w / w - 0.31).abs() < 0.015);
             assert!(layout.top >= h * 0.34);
             assert!(stack_bottom < layout.marketplace_y);
-            assert!(layout.marketplace_y > layout.top);
-            assert!(layout.marketplace_y + layout.marketplace_h <= h * 0.75);
+            assert_eq!(layout.show_marketplace, h >= 300.0);
+            if layout.show_marketplace {
+                assert!(layout.marketplace_y > layout.top);
+                assert!(layout.marketplace_y + layout.marketplace_h <= h * 0.75);
+            }
             assert!(layout.sign_in_x < layout.button_x);
             assert!(layout.sign_in_y > layout.top);
             assert!((layout.footer_y / h - 0.67).abs() < 0.01);
