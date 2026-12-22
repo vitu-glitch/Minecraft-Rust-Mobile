@@ -55,6 +55,8 @@ def stage_icons(root: Path, app: Path) -> None:
     icons = root / "packaging/icons/hicolor"
     mapping = {
         "mipmap-mdpi": "48x48",
+        "mipmap-hdpi": "64x64",
+        "mipmap-xhdpi": "128x128",
         "mipmap-xxhdpi": "128x128",
         "mipmap-xxxhdpi": "256x256",
     }
@@ -64,8 +66,28 @@ def stage_icons(root: Path, app: Path) -> None:
             raise SystemExit(f"Missing Starling icon: {source}")
         dest = app / "src/main/res" / folder
         dest.mkdir(parents=True, exist_ok=True)
-        copy_file(source, dest / "ic_launcher.png")
-        copy_file(source, dest / "ic_launcher_round.png")
+        for name in ("ic_launcher.png", "ic_launcher_round.png", "ic_launcher_foreground.png"):
+            copy_file(source, dest / name)
+
+    # Replace Amethyst's adaptive icon too; otherwise Android 8+ would show
+    # its old icon even though the legacy density PNGs were replaced.
+    values = app / "src/main/res/values"
+    values.mkdir(parents=True, exist_ok=True)
+    (values / "starling-icon.xml").write_text(
+        '<resources><color name="starling_icon_background">#16161C</color></resources>\\n',
+        encoding="utf-8",
+    )
+    adaptive = app / "src/main/res/mipmap-anydpi-v26"
+    adaptive.mkdir(parents=True, exist_ok=True)
+    adaptive_xml = (
+        '<?xml version="1.0" encoding="utf-8"?>\\n'
+        '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\\n'
+        '    <background android:drawable="@color/starling_icon_background"/>\\n'
+        '    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>\\n'
+        '</adaptive-icon>\\n'
+    )
+    (adaptive / "ic_launcher.xml").write_text(adaptive_xml, encoding="utf-8")
+    (adaptive / "ic_launcher_round.xml").write_text(adaptive_xml, encoding="utf-8")
 
 
 def stage_sources_assets_and_libraries(root: Path, app: Path, abi: str) -> None:
