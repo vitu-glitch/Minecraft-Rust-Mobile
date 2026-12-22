@@ -35,6 +35,8 @@
          names it here. -->
     <queries>
         <package android:name="dev.horizon.android" />
+        <!-- The separately built Java Edition companion launcher (fullDebug APK). -->
+        <package android:name="net.ashmeet.hyperlauncher.debug" />
     </queries>
     <application
         android:label="@LABEL@"
