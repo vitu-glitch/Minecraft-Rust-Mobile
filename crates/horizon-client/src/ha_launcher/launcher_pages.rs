@@ -1327,7 +1327,7 @@ impl Launcher {
                 format!("Installing {}", self.catalog.downloading_title)
             };
             let sub_left = if page == Page::Modpacks {
-                format!("Java modpack • {} • Separate instance", source_id.label())
+                format!("Modpack Java • {} • Instância separada", source_id.label())
             } else {
                 format!(
                     "Minecraft 26.3 • {} • Profile {}",
@@ -1399,7 +1399,7 @@ impl Launcher {
                 let paused = self.install_paused.load(Ordering::Relaxed);
                 self.install_transfer.observe(done_mib, paused);
                 let sub_left = format!(
-                    "Minecraft 26.3 • Profile {}",
+                    "Minecraft 26.3 • Perfil {}",
                     self.catalog.config.profile + 1
                 );
                 let sub_right = format!(
@@ -1407,7 +1407,7 @@ impl Launcher {
                     overall * 100.0
                 );
                 let stage_text = match progress.stage {
-                    InstallStage::Download => "Downloading Java Edition 26.3 client.jar",
+                    InstallStage::Download => "Baixando o client.jar do Minecraft Java 26.3",
                     other => other.label(),
                 };
                 draw_my3_progress_view(
@@ -1416,19 +1416,19 @@ impl Launcher {
                     content_x,
                     content_w,
                     h,
-                    "Getting your game ready",
+                    "Preparando seu jogo",
                     &sub_left,
                     &sub_right,
                     &self.install_transfer.speed_label(),
                     &self.install_transfer.eta_label(done_mib, total_mib),
                     current,
                     &[
-                        "Manifest",
-                        "Metadata",
-                        "Client JAR",
+                        "Manifesto",
+                        "Metadados",
+                        "Arquivo do jogo",
                         "Verificar",
-                        "Extract",
-                        "Ready",
+                        "Extrair",
+                        "Pronto",
                     ],
                     smooth_overall,
                     self.anim.shimmer_phase,
@@ -1662,7 +1662,16 @@ impl Launcher {
                 _ => crate::ha_launcher::client::content_files::Kind::Packs,
             };
             let sub_y = 140.0 + slide_y;
-            if page != Page::Modpacks {
+            if page == Page::Modpacks {
+                button(
+                    &mut ui,
+                    &mut self.targets,
+                    [content_x, sub_y, 156.0, 29.0],
+                    "Importar .mrpack",
+                    Action::ImportJavaModpack,
+                    !crate::ha_launcher::documents::busy(),
+                );
+            } else {
                 button(
                     &mut ui,
                     &mut self.targets,
@@ -1817,7 +1826,7 @@ impl Launcher {
                     content_x + 64.0,
                     y + 45.0,
                     my3_accent(),
-                    "Horizon Built-in • Tap for versions, Modrinth info & screenshots",
+                    "Nativo • Toque para ver versões, detalhes e imagens",
                 );
                 if let Some(c) = ui.clip_rect(card_rect) {
                     self.targets.push((c, Action::OpenBundledProject(id)));
@@ -2121,7 +2130,7 @@ impl Launcher {
                 x + 22.0,
                 y + 56.0,
                 my3_muted(),
-                "What should open after setup?",
+                "O que abrir depois da instalação?",
             );
             ui.text(
                 Face::Regular,
@@ -2129,7 +2138,7 @@ impl Launcher {
                 x + 22.0,
                 y + 81.0,
                 my3_muted(),
-                "Change this later in Settings > Launcher.",
+                "Você pode mudar isso em Configurações > Launcher.",
             );
             let bw = (width - 64.0) / 3.0;
             for (index, (label, action, primary)) in [
@@ -2183,7 +2192,7 @@ impl Launcher {
                 x + 22.0,
                 y + 24.0,
                 my3_text(),
-                "Exit Starling?",
+                "Sair do Minecraft Rust?",
             );
             let bw = (width - 52.0) * 0.5;
             button(
@@ -2296,9 +2305,9 @@ impl Launcher {
             header_y + 2.0,
             my3_text(),
             if self.catalog.installed_sub_tab == InstalledSubTab::Library {
-                "Content Library"
+                "Biblioteca de conteúdo"
             } else {
-                "Profile File Manager"
+                "Arquivos do perfil"
             },
         );
 
@@ -2315,7 +2324,7 @@ impl Launcher {
             ui,
             &mut self.targets,
             lib_rect,
-            "Library",
+            "Biblioteca",
             Action::SetInstalledSubTab(InstalledSubTab::Library),
             self.catalog.installed_sub_tab == InstalledSubTab::Library,
         );
@@ -2323,7 +2332,7 @@ impl Launcher {
             ui,
             &mut self.targets,
             fm_rect,
-            "File Manager",
+            "Gerenciador de arquivos",
             Action::SetInstalledSubTab(InstalledSubTab::FileManager),
             self.catalog.installed_sub_tab == InstalledSubTab::FileManager,
         );
@@ -2341,7 +2350,7 @@ impl Launcher {
                 34.0,
                 "",
                 &self.catalog.installed_query,
-                "Search installed mods, packs & shaders...",
+                "Buscar mods, pacotes e shaders instalados...",
                 self.catalog.editing == Some("installed_search"),
             );
             self.targets
@@ -2468,7 +2477,7 @@ impl Launcher {
                     ui,
                     &mut self.targets,
                     [content_x + 20.0, cta_y, cta_w, 34.0],
-                    "Import Mod",
+                    "Importar mod",
                     Action::Import(Kind::Mods),
                     true,
                 );
@@ -2476,7 +2485,7 @@ impl Launcher {
                     ui,
                     &mut self.targets,
                     [content_x + 28.0 + cta_w, cta_y, cta_w, 34.0],
-                    "Import Pack",
+                    "Importar pacote",
                     Action::Import(Kind::Packs),
                     false,
                 );
@@ -2484,7 +2493,7 @@ impl Launcher {
                     ui,
                     &mut self.targets,
                     [content_x + 36.0 + cta_w * 2.0, cta_y, cta_w, 34.0],
-                    "File Manager",
+                    "Gerenciador de arquivos",
                     Action::SetInstalledSubTab(InstalledSubTab::FileManager),
                     false,
                 );
@@ -2574,8 +2583,8 @@ impl Launcher {
                     item.badge,
                 );
 
-                // Status badge pill ("ACTIVE" vs "OFF")
-                let status_str = if item.enabled { "ACTIVE" } else { "OFF" };
+                // Status badge pill ("ATIVO" vs "DESATIVADO")
+                let status_str = if item.enabled { "ATIVO" } else { "DESATIVADO" };
                 let status_w = if item.enabled { 48.0 } else { 34.0 };
                 let text_x = content_x + 64.0;
                 let max_title_w = (content_w - 280.0 - status_w).max(60.0);
@@ -2632,7 +2641,7 @@ impl Launcher {
                     ui,
                     &mut self.targets,
                     export_r,
-                    "Export",
+                    "Exportar",
                     Action::ExportLocal(orig_idx),
                     false,
                 );
@@ -2640,7 +2649,7 @@ impl Launcher {
                     ui,
                     &mut self.targets,
                     delete_r,
-                    "Delete",
+                    "Excluir",
                     Action::DeleteLocal(orig_idx),
                     false,
                 );
@@ -2688,7 +2697,7 @@ impl Launcher {
             ui,
             &mut self.targets,
             [content_x + content_w - right_cta_w, nav_y, imp_btn_w, 30.0],
-            "Import",
+            "Importar",
             Action::FmImportHere,
             true,
         );
@@ -2701,7 +2710,7 @@ impl Launcher {
                 new_folder_w,
                 30.0,
             ],
-            "+ Folder",
+            "+ Pasta",
             Action::FmOpenNewFolder,
             false,
         );
@@ -2809,21 +2818,21 @@ impl Launcher {
         let paste_label = if clip_count > 0 {
             format!("Paste ({clip_count})")
         } else {
-            "Paste".into()
+            "Colar".into()
         };
         let del_label = if sel_count > 0 {
             format!("Delete ({sel_count})")
         } else {
-            "Delete".into()
+            "Excluir".into()
         };
         let tools: [(&str, Action, bool); 8] = [
-            ("All", Action::FmSelectAll, false),
-            ("Clear", Action::FmClearSelection, false),
-            ("Copy", Action::FmCopy, sel_count > 0),
-            ("Cut", Action::FmCut, sel_count > 0),
+            ("Todos", Action::FmSelectAll, false),
+            ("Limpar", Action::FmClearSelection, false),
+            ("Copiar", Action::FmCopy, sel_count > 0),
+            ("Recortar", Action::FmCut, sel_count > 0),
             (&paste_label, Action::FmPaste, clip_count > 0),
-            ("Rename", Action::FmOpenRenameSelected, sel_count == 1),
-            ("Export", Action::FmExportSelected, sel_count > 0),
+            ("Renomear", Action::FmOpenRenameSelected, sel_count == 1),
+            ("Exportar", Action::FmExportSelected, sel_count > 0),
             (&del_label, Action::FmRequestDeleteSelected, sel_count > 0),
         ];
         let t_gap = 4.0;
@@ -2854,7 +2863,7 @@ impl Launcher {
                 content_x + 54.0,
                 top + 18.0,
                 my3_text(),
-                "This folder is empty",
+                "Esta pasta está vazia",
             );
             ui.hint_line(
                 content_x + 54.0,
@@ -3010,7 +3019,7 @@ impl Launcher {
                 ui,
                 &mut self.targets,
                 info_r,
-                "Details",
+                "Detalhes",
                 Action::FmOpenDetails(idx),
                 false,
             );
@@ -3018,7 +3027,7 @@ impl Launcher {
                 ui,
                 &mut self.targets,
                 ren_r,
-                "Rename",
+                "Renomear",
                 Action::FmOpenRename(idx),
                 false,
             );
@@ -3026,7 +3035,7 @@ impl Launcher {
                 ui,
                 &mut self.targets,
                 del_r,
-                "Delete",
+                "Excluir",
                 Action::FmRequestDeleteSingle(idx),
                 false,
             );
@@ -3290,7 +3299,7 @@ impl Launcher {
                         ui,
                         &mut self.targets,
                         [mx + 18.0, btn_y, bw, 34.0],
-                        "Rename",
+                        "Renomear",
                         Action::FmOpenRename(entry_idx),
                         false,
                     );
@@ -3298,7 +3307,7 @@ impl Launcher {
                         ui,
                         &mut self.targets,
                         [mx + 24.0 + bw, btn_y, bw, 34.0],
-                        "Export",
+                        "Exportar",
                         Action::FmExportSingle(entry_idx),
                         false,
                     );
@@ -3306,7 +3315,7 @@ impl Launcher {
                         ui,
                         &mut self.targets,
                         [mx + 30.0 + bw * 2.0, btn_y, bw, 34.0],
-                        "Delete",
+                        "Excluir",
                         Action::FmRequestDeleteSingle(entry_idx),
                         false,
                     );
@@ -3323,7 +3332,7 @@ impl Launcher {
                         ui,
                         &mut self.targets,
                         [mx + mw - 128.0, btn_y, 110.0, 34.0],
-                        "Close",
+                        "Fechar",
                         Action::FmCloseModal,
                         true,
                     );
@@ -3341,7 +3350,7 @@ impl Launcher {
             let version = modal
                 .versions
                 .get(modal.selected_version)
-                .map_or_else(|| "Latest".to_owned(), |v| v.number.clone());
+                .map_or_else(|| "Mais recente".to_owned(), |v| v.number.clone());
             if let Some(bundled) = modal.bundled_id {
                 if self.catalog.bundled_enabled.contains(bundled) {
                     "Installed (Tap to Disable)".to_owned()
@@ -3491,7 +3500,7 @@ impl Launcher {
                 inner_x,
                 cy,
                 my3_accent(),
-                "About Project",
+                "Sobre o projeto",
             );
         }
         cy += 22.0;
@@ -3512,7 +3521,7 @@ impl Launcher {
                     inner_x,
                     cy,
                     my3_accent(),
-                    "Screenshots",
+                    "Imagens",
                 );
             }
             cy += 22.0;
@@ -3558,7 +3567,7 @@ impl Launcher {
                 inner_x,
                 cy,
                 my3_accent(),
-                "Available Versions",
+                "Versões disponíveis",
             );
         }
         cy += 24.0;
@@ -3627,7 +3636,7 @@ impl Launcher {
             ui,
             &mut self.targets,
             [mx + 18.0, my + mh - 48.0, 108.0, 38.0],
-            "Close",
+            "Fechar",
             Action::CloseProjectModal,
             false,
         );
@@ -3681,7 +3690,7 @@ impl Launcher {
             mx + 64.0,
             my + 13.0,
             my3_text(),
-            "Diagnostics & Runtime Health Summary",
+            "Diagnóstico e estado do sistema",
         );
         ui.text(
             Face::Regular,
@@ -3689,7 +3698,7 @@ impl Launcher {
             mx + 64.0,
             my + 33.0,
             my3_muted(),
-            "Live renderer pipeline, profile state, error log & telemetry status",
+            "Renderização, perfil, erros e telemetria",
         );
 
         ui.rounded(mx + 16.0, my + 58.0, mw - 32.0, 1.0, 0.0, my3_border());
@@ -3717,24 +3726,24 @@ impl Launcher {
         let anim_txt = format!(
             "Launcher Anim: {}  •  Game Anim: {}",
             if c.disable_launcher_animations {
-                "OFF"
+                "DESATIVADO"
             } else {
                 "ON"
             },
             if c.disable_game_animations {
-                "OFF"
+                "DESATIVADO"
             } else {
                 "ON"
             }
         );
         let perf_txt = format!(
             "SuperPerf: {}  •  FastUpload: {}  •  ADPF: {}",
-            if c.super_perf_mode { "ON" } else { "OFF" },
-            if c.fast_chunk_upload { "ON" } else { "OFF" },
+            if c.super_perf_mode { "ON" } else { "DESATIVADO" },
+            if c.fast_chunk_upload { "ON" } else { "DESATIVADO" },
             if c.device.performance_hints {
                 "ON"
             } else {
-                "OFF"
+                "DESATIVADO"
             }
         );
 
@@ -3832,7 +3841,7 @@ impl Launcher {
             ui,
             &mut self.targets,
             [gx, btn_y, bw3, 36.0],
-            "Close",
+            "Fechar",
             Action::CloseDiagnosticsSummary,
             false,
         );
@@ -5259,7 +5268,7 @@ impl Launcher {
                             8.5,
                             [chip_x + 4.0, picker_y + 10.0, chip_w - 8.0, 20.0],
                             if selected { my3_accent() } else { my3_muted() },
-                            if selected { "ACTIVE" } else { badge },
+                            if selected { "ATIVO" } else { badge },
                         );
                         let text_x = rx + 44.0;
                         let max_w = (half_w - 134.0).max(56.0);
