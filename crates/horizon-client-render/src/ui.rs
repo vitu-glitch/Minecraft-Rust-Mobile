@@ -790,12 +790,14 @@ fn button_with_room(
             .sprites
             .contains_key("gui/sprites/bedrock/ui/classic-button");
     let sprite = if bedrock_buttons {
+        // Bedrock's new UI uses the borderless light button family for its common
+        // text buttons, with a distinct hover image and a quiet disabled texture.
         if !active {
-            "gui/sprites/bedrock/ui/button_border_dark"
+            "gui/sprites/bedrock/ui/disabledButtonNoBorder"
         } else if hover || focused {
-            "gui/sprites/bedrock/ui/NormalButtonStroke"
+            "gui/sprites/bedrock/ui/button_borderless_lighthover"
         } else {
-            "gui/sprites/bedrock/ui/classic-button"
+            "gui/sprites/bedrock/ui/button_borderless_light"
         }
     } else if !active {
         "gui/sprites/widget/button_disabled"
@@ -877,18 +879,57 @@ pub fn slider_ext(
         // A controller's D-pad can focus it (Horizon's controller support).
         crate::widgets::target_as([x, y, w, 20.0], kind);
     }
-    let (track, handle) = slider_sprites_ext(hover, active, focused, can_change_value, dragging);
-    nine_slice(batch, atlas, track, x, y, w, 20.0, u32::MAX);
-    nine_slice(
-        batch,
-        atlas,
-        handle,
-        x + (value.clamp(0.0, 1.0) * (w - 8.0)).floor(),
-        y,
-        8.0,
-        20.0,
-        u32::MAX,
-    );
+    let bedrock_slider = cfg!(target_os = "android")
+        && [
+            "gui/sprites/bedrock/ui/slider_border",
+            "gui/sprites/bedrock/ui/slider_background",
+            "gui/sprites/bedrock/ui/slider_progress",
+            "gui/sprites/bedrock/ui/slider_button_default",
+            "gui/sprites/bedrock/ui/slider_button_hover",
+        ]
+        .iter()
+        .all(|name| atlas.sprites.contains_key(*name));
+    if bedrock_slider {
+        let highlighted = active && (hover || focused || can_change_value || dragging);
+        let background = if highlighted {
+            "gui/sprites/bedrock/ui/slider_background_hover"
+        } else {
+            "gui/sprites/bedrock/ui/slider_background"
+        };
+        let progress = if highlighted {
+            "gui/sprites/bedrock/ui/slider_progress_hover"
+        } else {
+            "gui/sprites/bedrock/ui/slider_progress"
+        };
+        let track_color = if active { u32::MAX } else { rgba(150, 150, 150, 255) };
+        // Bedrock's slider is a bordered three-layer track with a small six-pixel thumb.
+        nine_slice(batch, atlas, background, x + 1.0, y + 7.0, (w - 2.0).max(0.0), 6.0, track_color);
+        let progress_width = ((w - 2.0) * value.clamp(0.0, 1.0)).floor();
+        if progress_width > 0.0 {
+            nine_slice(batch, atlas, progress, x + 1.0, y + 7.0, progress_width, 6.0, track_color);
+        }
+        nine_slice(batch, atlas, "gui/sprites/bedrock/ui/slider_border", x, y + 6.0, w, 8.0, track_color);
+        let handle = if highlighted {
+            "gui/sprites/bedrock/ui/slider_button_hover"
+        } else {
+            "gui/sprites/bedrock/ui/slider_button_default"
+        };
+        let handle_x = x + 1.0 + (value.clamp(0.0, 1.0) * (w - 8.0).max(0.0)).floor();
+        nine_slice(batch, atlas, handle, handle_x, y + 7.0, 6.0, 6.0, track_color);
+    } else {
+        let (track, handle) = slider_sprites_ext(hover, active, focused, can_change_value, dragging);
+        nine_slice(batch, atlas, track, x, y, w, 20.0, u32::MAX);
+        nine_slice(
+            batch,
+            atlas,
+            handle,
+            x + (value.clamp(0.0, 1.0) * (w - 8.0)).floor(),
+            y,
+            8.0,
+            20.0,
+            u32::MAX,
+        );
+    }
     let color = if active {
         u32::MAX
     } else {
@@ -955,6 +996,25 @@ pub fn menu_background(
     h: f32,
     in_world: bool,
 ) {
+    if cfg!(target_os = "android")
+        && in_world
+        && atlas
+            .sprites
+            .contains_key("gui/sprites/bedrock/ui/screen_background")
+    {
+        // Bedrock's pocket UI dims the live world with screen_background at 40%.
+        sprite_sized(
+            batch,
+            atlas,
+            "gui/sprites/bedrock/ui/screen_background",
+            x,
+            y,
+            w,
+            h,
+            rgba(255, 255, 255, 102),
+        );
+        return;
+    }
     let sprite = if in_world {
         "gui/inworld_menu_background"
     } else {
@@ -974,6 +1034,33 @@ pub fn separators(
     footer_top: f32,
     in_world: bool,
 ) {
+    if cfg!(target_os = "android")
+        && atlas
+            .sprites
+            .contains_key("gui/sprites/bedrock/ui/dialog_divider")
+    {
+        sprite_sized(
+            batch,
+            atlas,
+            "gui/sprites/bedrock/ui/dialog_divider",
+            0.0,
+            header_bottom - 1.0,
+            batch.width,
+            1.0,
+            rgba(255, 255, 255, 220),
+        );
+        sprite_sized(
+            batch,
+            atlas,
+            "gui/sprites/bedrock/ui/dialog_divider",
+            0.0,
+            footer_top,
+            batch.width,
+            1.0,
+            rgba(255, 255, 255, 220),
+        );
+        return;
+    }
     let (header, footer) = if in_world {
         (
             "gui/inworld_header_separator",
@@ -1014,6 +1101,23 @@ pub fn list_background(
     bottom: f32,
     in_world: bool,
 ) {
+    if cfg!(target_os = "android")
+        && atlas
+            .sprites
+            .contains_key("gui/sprites/bedrock/ui/dialog_background_opaque")
+    {
+        nine_slice(
+            batch,
+            atlas,
+            "gui/sprites/bedrock/ui/dialog_background_opaque",
+            0.0,
+            top,
+            batch.width,
+            bottom - top,
+            u32::MAX,
+        );
+        return;
+    }
     let sprite = if in_world {
         "gui/inworld_menu_list_background"
     } else {
@@ -1983,7 +2087,17 @@ impl EditBox {
             .focused(self.focused)
         });
         if self.bordered {
-            let sprite = skin.unwrap_or(if self.focused {
+            let bedrock_field = cfg!(target_os = "android")
+                && atlas
+                    .sprites
+                    .contains_key("gui/sprites/bedrock/ui/edit_box_indent");
+            let sprite = skin.unwrap_or(if bedrock_field {
+                if self.focused {
+                    "gui/sprites/bedrock/ui/edit_box_indent_hover"
+                } else {
+                    "gui/sprites/bedrock/ui/edit_box_indent"
+                }
+            } else if self.focused {
                 "gui/sprites/widget/text_field_highlighted"
             } else {
                 "gui/sprites/widget/text_field"
