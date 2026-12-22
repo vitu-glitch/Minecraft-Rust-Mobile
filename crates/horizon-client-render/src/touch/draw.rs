@@ -36,7 +36,8 @@ impl TouchControls {
                     .fingers
                     .values()
                     .any(|(_, point)| layout::contains(rect, *point));
-            button(b, a, bounds, &self.label(control), pressed, color);
+            let sprite = bedrock_button_sprite(control, self.swimming || self.vertical_movement, self.mounted);
+            button(b, a, bounds, sprite, &self.label(control), pressed, color);
         }
         if let Some(point) = self.pointer() {
             let center = [point[0] * b.width, point[1] * b.height];
@@ -112,30 +113,45 @@ impl TouchControls {
         let [x, y, size, _] = square(b, center, p.size);
         if self.settings.mode == Mode::Dpad {
             let cell = size / 3.0;
-            for ([dx, dy], label, pressed) in dpad(state.left) {
+            for ([dx, dy], name, label, pressed) in dpad(state.left) {
                 let bounds = [x + cell * dx, y + cell * dy, cell, cell];
-                button(b, a, bounds, label, pressed, color);
+                let sprite = format!("gui/bedrock/controls/{name}");
+                if a.sprites.contains_key(&sprite) {
+                    crate::ui::sprite_sized(b, a, &sprite, bounds[0], bounds[1], cell, cell, color);
+                } else {
+                    button(b, a, None, label, label, pressed, color);
+                }
             }
             return;
         }
         let middle = [x + size / 2.0, y + size / 2.0];
-        let [r, g, blue, opacity] = color.to_le_bytes();
-        ring(b, a, middle, size / 2.0, color);
-        disc(b, a, middle, size / 2.0, rgba(0, 0, 0, opacity / 3));
         let knob = knob(middle, state.left, size);
-        disc(b, a, knob, size * 0.17, rgba(r, g, blue, opacity / 2));
-        ring(b, a, knob, size * 0.17, color);
+        if a.sprites.contains_key("ui/joystick_frame") && a.sprites.contains_key("ui/joystick_knob") {
+            crate::ui::sprite_sized(b, a, "ui/joystick_frame", x, y, size, size, color);
+            let knob_size = size * 0.42;
+            crate::ui::sprite_sized(
+                b, a, "ui/joystick_knob",
+                knob[0] - knob_size / 2.0, knob[1] - knob_size / 2.0,
+                knob_size, knob_size, color,
+            );
+        } else {
+            let [r, g, blue, opacity] = color.to_le_bytes();
+            ring(b, a, middle, size / 2.0, color);
+            disc(b, a, middle, size / 2.0, rgba(0, 0, 0, opacity / 3));
+            disc(b, a, knob, size * 0.17, rgba(r, g, blue, opacity / 2));
+            ring(b, a, knob, size * 0.17, color);
+        }
     }
 }
 
 /// The D-pad's arrows: each one's cell in a 3x3 grid, its label and whether
 /// the stick (`left`, up positive) presses it.
-fn dpad(left: [f32; 2]) -> [([f32; 2], &'static str, bool); 4] {
+fn dpad(left: [f32; 2]) -> [([f32; 2], &'static str, &'static str, bool); 4] {
     [
-        ([1.0, 0.0], "^", left[1] > 0.2),
-        ([0.0, 1.0], "<", left[0] < -0.2),
-        ([2.0, 1.0], ">", left[0] > 0.2),
-        ([1.0, 2.0], "v", left[1] < -0.2),
+        ([1.0, 0.0], "up", "^", left[1] > 0.2),
+        ([0.0, 1.0], "left", "<", left[0] < -0.2),
+        ([2.0, 1.0], "right", ">", left[0] > 0.2),
+        ([1.0, 2.0], "down", "v", left[1] < -0.2),
     ]
 }
 
@@ -164,16 +180,50 @@ fn alpha(opacity: f32) -> u8 {
 
 /// A labelled button: the pack's button sprite, or a plain frame when the
 /// pack has none. A held button darkens and its label drops a pixel.
+fn bedrock_button_sprite(control: Control, vertical: bool, mounted: bool) -> Option<&'static str> {
+    Some(match control {
+        Control::Pause => "starling:gui/sprites/touch/pause",
+        Control::Inventory => "starling:gui/sprites/touch/inventory",
+        Control::Debug => "starling:gui/sprites/touch/debug",
+        Control::Perspective => "starling:gui/sprites/touch/camera",
+        Control::Chat => "starling:gui/sprites/touch/chat",
+        Control::Settings => "ui/gear",
+        Control::Sprint => "ui/sprint",
+        Control::Jump => "ui/jump",
+        Control::Sneak if mounted => "gui/bedrock/controls/dismount",
+        Control::Sneak if vertical => "ui/sneak",
+        Control::Sneak => "ui/sneak",
+        Control::Attack => "ui/attack",
+        Control::Use => "ui/interact",
+        Control::Offhand => "starling:gui/sprites/touch/offhand",
+        Control::Shield => "starling:gui/sprites/touch/custom_shield",
+        Control::Move => return None,
+    })
+}
+
 fn button(
     b: &mut HudBatch,
     a: &HudAtlas,
     bounds: [f32; 4],
+    sprite: Option<&str>,
     label: &str,
     pressed: bool,
     color: u32,
 ) {
     let [x, y, w, h] = bounds;
     let [r, g, blue, opacity] = color.to_le_bytes();
+    if let Some(sprite) = sprite {
+        let pressed_name = format!("{sprite}_pressed");
+        let selected = if pressed && a.sprites.contains_key(&pressed_name) {
+            pressed_name.as_str()
+        } else {
+            sprite
+        };
+        if a.sprites.contains_key(selected) {
+            crate::ui::sprite_sized(b, a, selected, x, y, w, h, color);
+            return;
+        }
+    }
     if a.sprites.contains_key(BUTTON) {
         let sprite = if pressed && a.sprites.contains_key(BUTTON_HELD) {
             BUTTON_HELD
