@@ -18,8 +18,8 @@ struct BedrockMainLayout {
 /// Kept separate from button construction so it can be tested on every host platform.
 fn bedrock_main_layout(w: f32, h: f32) -> BedrockMainLayout {
     let (w, h) = (w.ceil(), h.ceil());
-    let logo_w = (w * 0.70).clamp(240.0, 700.0).min((w - 24.0).max(1.0));
-    let logo_y = h * 0.14;
+    let logo_w = (w * 0.55).clamp(240.0, 700.0).min((w - 24.0).max(1.0));
+    let logo_y = h * 0.147;
     let logo_bottom = logo_y + logo_w * (44.0 / 256.0);
     let button_w = (w * 0.31).clamp(128.0, 300.0).min((w - 24.0).max(1.0));
     let button_h = (h * 0.105).clamp(24.0, 56.0);
@@ -31,7 +31,7 @@ fn bedrock_main_layout(w: f32, h: f32) -> BedrockMainLayout {
     let footer_y = (h * 0.80).floor();
     let servers_y = (h * 0.67).floor();
     let show_servers = h >= 300.0 && servers_y + 26.0 <= footer_y - 8.0;
-    let dressing_w = 104.0_f32.min((w - 16.0).max(1.0));
+    let dressing_w = 100.0_f32.min((w - 16.0).max(1.0));
     BedrockMainLayout {
         button_x: ((w - button_w) * 0.5).floor(),
         button_w,
@@ -41,7 +41,7 @@ fn bedrock_main_layout(w: f32, h: f32) -> BedrockMainLayout {
         footer_y,
         servers_y,
         show_servers,
-        dressing_x: (w * 0.75).min((w - dressing_w - 8.0).max(8.0)).max(8.0),
+        dressing_x: (w * 0.745).min((w - dressing_w - 8.0).max(8.0)).max(8.0),
         dressing_w,
     }
 }
@@ -108,7 +108,7 @@ impl Title {
                         let mut servers = b(
                             8.0,
                             layout.servers_y,
-                            68.0,
+                            56.0,
                             &lang::get_or("horizon.multiplayer.servers", "Servers"),
                             self.allows_multiplayer,
                             4,
@@ -790,7 +790,8 @@ mod bedrock_layout_tests {
             assert!((layout.button_w / w - 0.31).abs() < 0.015);
             assert!(layout.top > h * 0.35);
             assert!(stack_bottom <= layout.footer_y - 12.0);
-            assert!(layout.dressing_x >= w * 0.70);
+            assert!((layout.dressing_x - w * 0.745).abs() < 1.0);
+            assert_eq!(layout.dressing_w, 100.0_f32.min((w - 16.0).max(1.0)));
             assert!(layout.dressing_x + layout.dressing_w <= w - 8.0);
             assert_eq!(layout.show_servers, h >= 300.0);
         }

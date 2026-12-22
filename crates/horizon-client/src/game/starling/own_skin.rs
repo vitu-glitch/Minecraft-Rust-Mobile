@@ -107,11 +107,11 @@ fn title_layout_in(w: f32, h: f32) -> Option<TitleLayout> {
     let (w, h) = (w.ceil(), h.ceil());
     if cfg!(target_os = "android") {
         let mid = (w * 0.82).floor();
-        let size = (h * 0.13).min(72.0).min(((w - mid - 8.0) / 0.7).max(0.0)).floor();
+        let size = (h * 0.122).min(72.0).min(((w - mid - 8.0) / 0.7).max(0.0)).floor();
         if size < 16.0 {
             return None;
         }
-        let feet = (h * 0.74).floor();
+        let feet = (h * 0.733).floor();
         Some(TitleLayout {
             model: [
                 mid - 0.7 * size,
@@ -621,7 +621,7 @@ impl Game<'_> {
         self.mob_preview(&mob, data, batch, rect, size, 0.0625, centre, turn, false);
         let atlas = &self.gui.atlas;
         let name_x = (mid - HudBatch::text_width(atlas, &player.name) / 2.0).floor();
-        batch.text(atlas, &player.name, name_x, y0 - 8.0, u32::MAX, true);
+        batch.text(atlas, &player.name, name_x, y0 - 22.0, u32::MAX, true);
         if let Some([bx, by, bw]) = layout.button {
             let hover = ui::hovered(self.cursor, bx, by, bw, 20.0);
             let label = Text::literal("Customize...");

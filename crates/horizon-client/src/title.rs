@@ -112,12 +112,12 @@ fn recover_issues(dir: &Path) -> [Option<crate::save::DatIssue>; 2] {
 /// The Bedrock-style Android logo placement; desktop keeps the vanilla-sized title mark.
 pub(super) fn title_logo_bounds(w: f32, h: f32) -> [f32; 4] {
     if cfg!(target_os = "android") {
-        let logo_w = (w * 0.70)
+        let logo_w = (w * 0.55)
             .clamp(240.0, 700.0)
             .min((w - 24.0).max(1.0));
         [
             ((w - logo_w) * 0.5).floor(),
-            (h * 0.14).floor(),
+            (h * 0.147).floor(),
             logo_w,
             logo_w * (44.0 / 256.0),
         ]
@@ -4253,8 +4253,8 @@ mod classic_tests {
             let x = ((w - button_w) * 0.5).floor();
             let button_h = (h * 0.105).clamp(24.0, 56.0);
             let gap = (h * 0.012).clamp(4.0, 8.0);
-            let logo_w = (w * 0.70).clamp(240.0, 700.0).min((w - 24.0).max(1.0));
-            let logo_bottom = h * 0.14 + logo_w * (44.0 / 256.0);
+            let logo_w = (w * 0.55).clamp(240.0, 700.0).min((w - 24.0).max(1.0));
+            let logo_bottom = h * 0.147 + logo_w * (44.0 / 256.0);
             let stack_h = button_h * 3.0 + gap * 2.0;
             let lower_bound = logo_bottom + 10.0;
             let top = (h * 0.40).max(lower_bound).min((h - stack_h - 48.0).max(lower_bound));
@@ -4296,13 +4296,13 @@ mod classic_tests {
             assert_eq!((profile.y, dressing_room.y), (bottom_y, bottom_y));
             assert_eq!(
                 (dressing_room.x, dressing_room.w, dressing_room.height()),
-                ((w * 0.75).min((w - 112.0).max(8.0)).max(8.0), 104.0, 26.0)
+                ((w * 0.745).min((w - 108.0).max(8.0)).max(8.0), 100.0, 26.0)
             );
             if h >= 300.0 {
                 let servers = buttons.iter().find(|button| button.id == 4).unwrap();
                 assert_eq!(
                     (servers.x, servers.y, servers.w, servers.height()),
-                    (8.0, (h * 0.67).floor(), 68.0, 26.0)
+                    (8.0, (h * 0.67).floor(), 56.0, 26.0)
                 );
                 assert_eq!(servers.label, "Servers");
                 assert!(servers.icon.is_none());
