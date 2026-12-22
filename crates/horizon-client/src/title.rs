@@ -4259,7 +4259,7 @@ mod classic_tests {
             let button_w = (w * 0.31).clamp(128.0, 300.0).min((w - 24.0).max(1.0));
             let x = ((w - button_w) * 0.5).floor();
             let button_h = (h * 0.105).clamp(24.0, 56.0);
-            let gap = 4.0;
+            let gap = (h * 0.012).clamp(4.0, 8.0);
             let logo_w = (w * 0.55).clamp(240.0, 700.0).min((w - 24.0).max(1.0));
             let logo_bottom = h * 0.147 + logo_w * (44.0 / 256.0);
             let lower_bound = logo_bottom + 8.0;
@@ -4283,8 +4283,9 @@ mod classic_tests {
             if h >= 300.0 {
                 let marketplace = buttons.iter().find(|button| button.id == 9).unwrap();
                 assert_eq!(marketplace.label, "Marketplace");
-                assert_eq!(marketplace.x, x - 12.0);
-                assert_eq!(marketplace.w, button_w + 12.0);
+                let card_extra = (w * 0.025).max(12.0);
+                assert_eq!(marketplace.x, x - card_extra);
+                assert_eq!(marketplace.w, button_w + card_extra);
                 assert!(marketplace.y > top + stack_h);
             } else {
                 assert!(!buttons.iter().any(|button| button.id == 9));
