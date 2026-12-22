@@ -1,5 +1,7 @@
 package io.github.juanluci.starling;
 
+import net.kdt.pojavlaunch.R;
+
 import android.Manifest;
 import android.app.AlertDialog;
 import android.app.NativeActivity;
