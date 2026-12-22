@@ -44,6 +44,12 @@ def merge_resources(root: Path, app: Path) -> None:
         relative = rename.get(relative, relative)
         copy_file(item, target / relative)
 
+    # build_apk.py derives these colors from the Rust theme palette.
+    generated_colors = root / "target/android/res/values/starling-colors.xml"
+    if not generated_colors.is_file():
+        raise SystemExit("Starling's generated color resources are missing from target/android/res.")
+    copy_file(generated_colors, target / "values/starling-colors.xml")
+
 
 def stage_icons(root: Path, app: Path) -> None:
     icons = root / "packaging/icons/hicolor"
