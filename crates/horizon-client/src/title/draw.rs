@@ -986,6 +986,17 @@ impl Title {
                     size,
                     u32::MAX,
                 );
+                if cfg!(target_os = "android") && b.id == 5 {
+                    // Bedrock's inbox bell carries a small red unread badge at its top-right.
+                    batch.fill(
+                        atlas,
+                        b.x + b.w - 8.0,
+                        b.y + 2.0,
+                        6.0,
+                        6.0,
+                        rgba(244, 52, 52, 255),
+                    );
+                }
                 continue;
             }
             b.draw_label(batch, atlas, color);

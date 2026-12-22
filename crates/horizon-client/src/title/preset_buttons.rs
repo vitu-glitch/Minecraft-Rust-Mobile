@@ -40,16 +40,16 @@ fn bedrock_main_layout(w: f32, h: f32) -> BedrockMainLayout {
         .max(lower_bound)
         .min((h - stack_h - h * 0.12).max(lower_bound));
     let marketplace_y = top + stack_h + h * 0.012;
-    let marketplace_h = (h * 0.105).clamp(28.0, 72.0);
+    let marketplace_h = (h * 0.11).clamp(28.0, 72.0);
     let show_marketplace = h >= 300.0;
     let sign_in_x = (w * 0.01).floor();
     let sign_in_y = (h * 0.67).floor();
     let sign_in_w = (w * 0.09).clamp(40.0, 94.0).min((w - 16.0).max(1.0));
-    let sign_in_h = (h * 0.075).clamp(24.0, 48.0);
+    let sign_in_h = (h * 0.09).clamp(24.0, 48.0);
     let footer_y = (h * 0.80).floor();
-    let footer_h = (h * 0.075).clamp(24.0, 48.0);
+    let footer_h = (h * 0.085).clamp(24.0, 48.0);
     let bell_x = (w * 0.01).floor();
-    let bell_w = (w * 0.045).clamp(24.0, 48.0);
+    let bell_w = (w * 0.05).clamp(24.0, 48.0);
     let profile_x = (w * 0.075).floor();
     let profile_w = (w * 0.13).clamp(56.0, 160.0);
     let dressing_w = (w * 0.17).clamp(72.0, 220.0);

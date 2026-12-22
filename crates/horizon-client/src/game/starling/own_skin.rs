@@ -107,7 +107,7 @@ fn title_layout_in(w: f32, h: f32) -> Option<TitleLayout> {
     let (w, h) = (w.ceil(), h.ceil());
     if cfg!(target_os = "android") {
         let mid = (w * 0.82).floor();
-        let size = (h * 0.11).min(72.0).min(((w - mid - 8.0) / 0.7).max(0.0)).floor();
+        let size = (h * 0.122).min(72.0).min(((w - mid - 8.0) / 0.7).max(0.0)).floor();
         if size < 16.0 {
             return None;
         }
@@ -625,17 +625,17 @@ impl Game<'_> {
         if cfg!(target_os = "android") {
             // Bedrock's title paper-doll has a compact dark nameplate floating above the
             // character instead of bare text.
-            let plate_w = (name_width + 16.0).max(44.0);
+            let plate_w = (name_width + 30.0).max(76.0);
             let plate_x = (mid - plate_w / 2.0).floor();
             batch.fill(
                 atlas,
                 plate_x,
-                (y0 - 27.0).floor(),
+                (y0 - 52.0).floor(),
                 plate_w,
-                22.0,
+                42.0,
                 horizon_client::hud::rgba(0, 0, 0, 153),
             );
-            batch.text(atlas, &player.name, name_x, y0 - 23.0, u32::MAX, true);
+            batch.text(atlas, &player.name, name_x, y0 - 35.0, u32::MAX, true);
         } else {
             batch.text(atlas, &player.name, name_x, y0 - 8.0, u32::MAX, true);
         }
