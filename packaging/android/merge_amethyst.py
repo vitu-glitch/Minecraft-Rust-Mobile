@@ -206,7 +206,8 @@ def patch_pojav_identity(app: Path) -> None:
 
     storage_activity = app / "src/main/java/net/kdt/pojavlaunch/TestStorageActivity.java"
     content = storage_activity.read_text(encoding="utf-8")
-    permission_gate = "        if(Build.VERSION.SDK_INT >= 23 && Build.VERSION.SDK_INT < 29 && !isStorageAllowed(this)) requestStoragePermission();\\n        else exit();"
+    permission_gate = """        if(Build.VERSION.SDK_INT >= 23 && Build.VERSION.SDK_INT < 29 && !isStorageAllowed(this)) requestStoragePermission();
+        else exit();"""
     if permission_gate not in content:
         raise SystemExit("Could not find the legacy shared-storage permission gate.")
     content = content.replace(permission_gate, "        exit();")
