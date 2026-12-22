@@ -119,7 +119,9 @@ pub fn major_for_minecraft_version(version: &str) -> Option<u32> {
     } else if first == 1 && second >= 17 {
         Some(17)
     } else if first == 1 {
-        Some(8)
+        // Java 8 bytecode is supported by the bundled Java 17 runtime; use that
+        // runtime instead of selecting an unpack200-only Java 8 archive.
+        Some(17)
     } else {
         None
     }
@@ -521,10 +523,15 @@ mod architecture_tests {
                 let runtime = android_runtime_for_major(major, arch)
                     .unwrap_or_else(|| panic!("missing Java {major} for {arch}"));
                 assert_eq!(runtime.sha256.len(), 64);
+                // The runtime publisher calls the ARM64 archive "arm64",
+                // while Rust/Android reports this process ABI as "aarch64".
+                let archive_arch = if arch == "aarch64" { "arm64" } else { arch };
                 assert!(
                     runtime
                         .url
-                        .contains(&format!("jre{major}-android-{arch}.tar.xz"))
+                        .contains(&format!("jre{major}-android-{archive_arch}.tar.xz")),
+                    "Java {major} for {arch} must use its matching archive: {}",
+                    runtime.url
                 );
                 assert!(
                     runtime.url.contains(&format!("/download_jre{major}/")),

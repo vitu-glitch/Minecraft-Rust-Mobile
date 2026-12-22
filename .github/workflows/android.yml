@@ -191,7 +191,26 @@ jobs:
         working-directory: java-engine
         run: |
           chmod +x ./gradlew
-          ./gradlew --no-daemon --stacktrace -Dorg.gradle.java.installations.paths="$STARLING_JDK8_HOME" :app_pojavlauncher:assembleDebug
+          GRADLE_LOG="$RUNNER_TEMP/gradle-integrated-$ABI.log"
+          attempt=1
+          while true; do
+            set +e
+            ./gradlew --no-daemon --stacktrace --console=plain \
+              -Dorg.gradle.java.installations.paths="$STARLING_JDK8_HOME" \
+              $([[ "$attempt" -gt 1 ]] && echo --refresh-dependencies) \
+              :app_pojavlauncher:assembleDebug 2>&1 | tee "$GRADLE_LOG"
+            gradle_status=${PIPESTATUS[0]}
+            set -e
+            if [ "$gradle_status" -eq 0 ]; then
+              break
+            fi
+            if [ "$attempt" -ge 3 ] || ! grep -Eq "Plugin \\[id: 'com\\.android\\.application'.*was not found|could not resolve plugin artifact 'com\\.android\\.application" "$GRADLE_LOG"; then
+              exit "$gradle_status"
+            fi
+            echo "Android Gradle Plugin resolution failed transiently; retrying (attempt $((attempt + 1))/3)..."
+            sleep 15
+            attempt=$((attempt + 1))
+          done
           FINAL_APK="app_pojavlauncher/build/outputs/apk/debug/app_pojavlauncher-debug.apk"
           test -s "$FINAL_APK" || { echo "Integrated APK was not produced: $FINAL_APK"; exit 1; }
           cp "$FINAL_APK" "$GITHUB_WORKSPACE/target/android/starling-preview-0.9.0-${ABI}.apk"

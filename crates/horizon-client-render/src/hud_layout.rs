@@ -298,7 +298,7 @@ pub fn hotbar_with_attack_side(
     ));
     for (slot, tile) in BEDROCK_HOTBAR_DRAW_SLOTS.iter().enumerate() {
         out.push(sprite(
-            *tile,
+            tile,
             center - 90 + slot as i32 * 20,
             h - 22,
             20,
