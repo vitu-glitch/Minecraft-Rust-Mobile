@@ -163,10 +163,21 @@ def patch_pojav_identity(app: Path) -> None:
         strings.write_text(content, encoding="utf-8")
 
 
-def append_permission(manifest: ET.Element, name: str) -> None:
-    if any(item.get(a("name")) == name for item in manifest.findall("uses-permission")):
+def append_permission(manifest: ET.Element, name: str, max_sdk: int | None = None) -> None:
+    existing = next(
+        (item for item in manifest.findall("uses-permission") if item.get(a("name")) == name),
+        None,
+    )
+    if existing is not None:
+        if max_sdk is not None:
+            current = existing.get(a("maxSdkVersion"))
+            if current is None or int(current) < max_sdk:
+                existing.set(a("maxSdkVersion"), str(max_sdk))
         return
-    ET.SubElement(manifest, "uses-permission", {a("name"): name})
+    attrs = {a("name"): name}
+    if max_sdk is not None:
+        attrs[a("maxSdkVersion")] = str(max_sdk)
+    ET.SubElement(manifest, "uses-permission", attrs)
 
 
 def add_child(parent: ET.Element, tag: str, attrs: dict[str, str]) -> ET.Element:
@@ -227,20 +238,20 @@ def patch_manifest(root: Path, app: Path) -> None:
             provider.set(a("process"), ":java_launcher")
 
     # Permissions Starling needs in addition to the Java launcher's set.
-    for permission in (
-        "android.permission.INTERNET",
-        "android.permission.ACCESS_NETWORK_STATE",
-        "android.permission.MANAGE_EXTERNAL_STORAGE",
-        "android.permission.WRITE_EXTERNAL_STORAGE",
-        "android.permission.READ_EXTERNAL_STORAGE",
-        "android.permission.REQUEST_INSTALL_PACKAGES",
-        "android.permission.FOREGROUND_SERVICE",
-        "android.permission.FOREGROUND_SERVICE_DATA_SYNC",
-        "android.permission.POST_NOTIFICATIONS",
-        "android.permission.VIBRATE",
-        "android.permission.RECORD_AUDIO",
+    for permission, max_sdk in (
+        ("android.permission.INTERNET", None),
+        ("android.permission.ACCESS_NETWORK_STATE", None),
+        ("android.permission.MANAGE_EXTERNAL_STORAGE", None),
+        ("android.permission.WRITE_EXTERNAL_STORAGE", 29),
+        ("android.permission.READ_EXTERNAL_STORAGE", 32),
+        ("android.permission.REQUEST_INSTALL_PACKAGES", None),
+        ("android.permission.FOREGROUND_SERVICE", None),
+        ("android.permission.FOREGROUND_SERVICE_DATA_SYNC", None),
+        ("android.permission.POST_NOTIFICATIONS", None),
+        ("android.permission.VIBRATE", None),
+        ("android.permission.RECORD_AUDIO", None),
     ):
-        append_permission(manifest, permission)
+        append_permission(manifest, permission, max_sdk)
 
     # Starling's screens and document/update helpers.
     launcher = add_child(application, "activity", {
