@@ -136,14 +136,32 @@ impl Game<'_> {
         self.native_screen_transparent_background(screen, batch, &mut canceled);
         if !canceled {
             let atlas = &self.gui.atlas;
-            batch.fill(
-                atlas,
-                0.0,
-                0.0,
-                batch.width,
-                batch.height,
-                rgba(16, 16, 16, 160),
-            );
+            if cfg!(target_os = "android")
+                && atlas
+                    .sprites
+                    .contains_key("gui/sprites/bedrock/ui/screen_background")
+            {
+                // Bedrock Pocket screens dim the live world with the official 40% overlay.
+                horizon_client::ui::blit_sprite(
+                    batch,
+                    atlas,
+                    "gui/sprites/bedrock/ui/screen_background",
+                    0.0,
+                    0.0,
+                    batch.width,
+                    batch.height,
+                    rgba(255, 255, 255, 102),
+                );
+            } else {
+                batch.fill(
+                    atlas,
+                    0.0,
+                    0.0,
+                    batch.width,
+                    batch.height,
+                    rgba(16, 16, 16, 160),
+                );
+            }
         }
     }
     /// `LevelExtractor` / `LevelRenderer`: the world border wall this frame.
