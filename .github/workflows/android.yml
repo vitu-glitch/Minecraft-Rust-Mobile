@@ -165,7 +165,10 @@ jobs:
       # entry point; Pojav's Java launcher is an internal Activity in the same package.
       - name: Merge the Java Edition engine into Minecraft Rust
         if: ${{ !inputs.native_mods }}
+        env:
+          ABI: ${{ matrix.abi }}
         run: |
+          python3 -m py_compile packaging/android/merge_amethyst.py
           python3 packaging/android/merge_amethyst.py \
             --amethyst "$GITHUB_WORKSPACE/java-engine" --abi "$ABI"
       - uses: actions/setup-java@v4
@@ -175,6 +178,8 @@ jobs:
           java-version: '21'
       - name: Build the integrated Minecraft Rust APK
         if: ${{ !inputs.native_mods }}
+        env:
+          ABI: ${{ matrix.abi }}
         working-directory: java-engine
         run: |
           chmod +x ./gradlew
