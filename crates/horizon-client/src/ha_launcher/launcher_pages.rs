@@ -237,8 +237,7 @@ pub(super) enum Action {
     SettingsCat(SettingsCategory),
     Play,
     JavaRuntimeProbe,
-    ImportJavaModpack,
-    OpenJavaCompanion,
+    OpenJavaLauncher,
     ChooseSetupDestination(bool),
     PauseInstall,
     CancelInstall,
@@ -1560,8 +1559,8 @@ impl Launcher {
                         &mut ui,
                         &mut self.targets,
                         [content_x, modpack_y, play_w, 34.0],
-                        "Instalar modpack .mrpack",
-                        Action::ImportJavaModpack,
+                        "Gerenciar mods e modpacks Java",
+                        Action::OpenJavaLauncher,
                         !crate::ha_launcher::documents::busy(),
                     );
                 }
@@ -1664,21 +1663,12 @@ impl Launcher {
             };
             let sub_y = 140.0 + slide_y;
             if page == Page::Modpacks {
-                let half_w = ((content_w - 8.0) * 0.5).max(96.0);
                 button(
                     &mut ui,
                     &mut self.targets,
-                    [content_x, sub_y, half_w, 29.0],
-                    "Importar .mrpack",
-                    Action::ImportJavaModpack,
-                    !crate::ha_launcher::documents::busy(),
-                );
-                button(
-                    &mut ui,
-                    &mut self.targets,
-                    [content_x + half_w + 8.0, sub_y, (content_w - half_w - 8.0).max(88.0), 29.0],
-                    "Abrir Java",
-                    Action::OpenJavaCompanion,
+                    [content_x, sub_y, content_w, 34.0],
+                    "Abrir Minecraft Java",
+                    Action::OpenJavaLauncher,
                     true,
                 );
             } else {
@@ -6335,21 +6325,10 @@ impl Launcher {
                 self.catalog.browse(&self.home);
             }
             Some(Action::Play) => self.action(events)?,
-            Some(Action::ImportJavaModpack) => {
-                match crate::ha_launcher::documents::begin_java_modpack_import() {
-                    Ok(()) => {
-                        self.catalog.status =
-                            "Choose a Modrinth .mrpack file to import into a separate Java instance.".into();
-                    }
-                    Err(error) => {
-                        self.catalog.status = format!("Could not start modpack import: {error}");
-                    }
-                }
-            }
-            Some(Action::OpenJavaCompanion) => {
-                if !crate::android::open_java_companion() {
+            Some(Action::OpenJavaLauncher) => {
+                if !crate::android::open_java_launcher() {
                     self.catalog.status =
-                        "Launcher Java nao instalado. Baixe e instale o APK companion na aba Actions do GitHub.".into();
+                        "O motor Java integrado nao esta disponivel neste APK.".into();
                 }
             }
             Some(Action::JavaRuntimeProbe) => {
