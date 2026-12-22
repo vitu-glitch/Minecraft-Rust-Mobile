@@ -61,7 +61,6 @@ fn draw_marketplace_card(
     batch.text(atlas, pass, pass_x, y + 4.0, rgba(32, 28, 20, 255), true);
 }
 
-
 impl Title {
     pub fn draw(
         &self,
