@@ -4293,10 +4293,10 @@ mod classic_tests {
             assert!(sign_in.label.contains("Sign In"));
             assert!(sign_in.x < x);
             let notifications = buttons.iter().find(|button| button.id == 5).unwrap();
-            assert_eq!(notifications.icon, Some(("bedrock/ui/icon_bell", 22.0)));
+            assert_eq!(notifications.icon, Some(("bedrock/ui/icon_bell", 16.0)));
             let profile = buttons.iter().find(|button| button.id == 80).unwrap();
             assert_eq!(profile.label, "Profile");
-            assert_eq!(profile.leading, Some(("bedrock/ui/icon_steve", 22.0)));
+            assert_eq!(profile.leading, Some(("bedrock/ui/icon_steve", 16.0)));
             let dressing_room = buttons.iter().find(|button| button.id == 81).unwrap();
             assert_eq!(dressing_room.label, "Dressing Room");
             assert!(dressing_room.x > x + button_w);
