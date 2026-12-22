@@ -109,6 +109,18 @@ def stage_sources_assets_and_libraries(root: Path, app: Path, abi: str) -> None:
         if item.is_file():
             copy_file(item, asset_target / item.relative_to(built_assets))
 
+    # Keep license texts and third-party notices inside the installable APK,
+    # not just in the source repository.
+    license_target = asset_target / "licenses"
+    license_target.mkdir(parents=True, exist_ok=True)
+    copy_file(root / "LICENSES/Amethyst-LGPL-3.0.txt", license_target / "Amethyst-LGPL-3.0.txt")
+    copy_file(root / "THIRD_PARTY_NOTICES.md", license_target / "THIRD_PARTY_NOTICES.md")
+    (license_target / "AMETHYST_SOURCE_COMMIT.txt").write_text(
+        "AngelAuraMC/Amethyst-Android\\n"
+        "9423d6054115767b56de7ed0b83ed18fc1eba3c2\\n",
+        encoding="utf-8",
+    )
+
     output = root / "target/android"
     native_target = app / "src/main/jniLibs" / abi
     native_target.mkdir(parents=True, exist_ok=True)
