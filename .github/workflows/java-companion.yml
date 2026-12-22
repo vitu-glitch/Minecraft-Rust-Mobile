@@ -1,0 +1,72 @@
+name: Java Edition companion
+
+# Builds a separate Android launcher using Hyper Launcher 3's proven Pojav/Mojo
+# Java runtime. This is intentionally a companion APK; it is not yet merged into
+# the lightweight NativeActivity APK built by packaging/android/build_apk.py.
+on:
+  push:
+    branches: [dev/launcher-foundation]
+    paths:
+      - ".github/workflows/java-companion.yml"
+      - "docs/java-companion.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: java-companion-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    name: Build Java runtime (Android)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - name: Check out this project
+        uses: actions/checkout@v4
+
+      # Pin the upstream implementation so the same source is built every time.
+      # Hyper Launcher 3 includes the Android JVM/LWJGL bridge and Fabric/Forge/
+      # NeoForge/Quilt installers that the Rust NativeActivity APK does not have.
+      - name: Check out Hyper Launcher 3 and its native dependencies
+        uses: actions/checkout@v4
+        with:
+          repository: ashmeet-op/Hyper_Launcher_v3
+          ref: 8992c2f2c1649c0e70ee7d8ee6783d7c09629234
+          path: java-engine
+          submodules: recursive
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android build components
+        run: |
+          yes | sdkmanager --licenses >/dev/null
+          sdkmanager \
+            "platform-tools" \
+            "platforms;android-37" \
+            "build-tools;37.0.0" \
+            "ndk;30.0.16248370" \
+            "cmake;3.22.1"
+
+      - name: Build the Java-capable launcher
+        working-directory: java-engine
+        run: |
+          chmod +x ./gradlew
+          ./gradlew --no-daemon --stacktrace :Hyper_Launcher_v3:assembleFullDebug
+
+      - name: Upload installable Java companion APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: minecraft-rust-java-companion
+          path: java-engine/Hyper_Launcher_v3/build/outputs/apk/full/debug/*.apk
+          if-no-files-found: error
+          retention-days: 30
