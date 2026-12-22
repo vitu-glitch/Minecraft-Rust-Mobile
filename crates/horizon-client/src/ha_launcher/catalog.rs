@@ -607,14 +607,14 @@ impl Page {
     ];
     pub fn name(self) -> &'static str {
         match self {
-            Self::Play => "Play",
+            Self::Play => "Jogar",
             Self::Modpacks => "Modpacks",
             Self::Mods => "Mods",
-            Self::Packs => "Resource Pack",
+            Self::Packs => "Texturas",
             Self::Shaders => "Shaders",
-            Self::Installed => "Installed",
-            Self::Settings => "Settings",
-            Self::Skins => "Skins",
+            Self::Installed => "Biblioteca",
+            Self::Settings => "Ajustes",
+            Self::Skins => "Aparência",
         }
     }
     pub fn is_catalog(self) -> bool {
@@ -660,14 +660,14 @@ pub enum SettingsCategory {
 impl SettingsCategory {
     pub fn title(self) -> &'static str {
         match self {
-            Self::Overview => "Settings",
-            Self::Video => "Video Settings",
-            Self::Launcher => "Launcher Settings",
-            Self::Theme => "Theme Customization",
-            Self::Controls => "Controls & HUD Layout",
-            Self::Experimental => "Experimental Stuff",
-            Self::Diagnostics => "Diagnostics & Logs",
-            Self::Account => "Account",
+            Self::Overview => "Configurações",
+            Self::Video => "Vídeo e desempenho",
+            Self::Launcher => "Preferências do launcher",
+            Self::Theme => "Personalizar tema",
+            Self::Controls => "Controles e HUD",
+            Self::Experimental => "Recursos experimentais",
+            Self::Diagnostics => "Diagnóstico e registros",
+            Self::Account => "Conta",
         }
     }
 }
@@ -1515,7 +1515,7 @@ impl Catalog {
     }
     pub fn download_label(&self, project: &Project) -> Option<String> {
         if native_unsupported(project) {
-            return Some("Unsupported".into());
+            return Some("Incompatível".into());
         }
         if self
             .downloading
@@ -1535,7 +1535,7 @@ impl Catalog {
             return Some(if project.kind == Kind::Modpack {
                 "Pack files ready".into()
             } else {
-                "Installed".into()
+                "Instalado".into()
             });
         }
         if (project.kind == Kind::Mod
@@ -1552,7 +1552,7 @@ impl Catalog {
                             || item.file == format!("horizon-native-mods/{}.hnmod", project.id))
                 }))
         {
-            return Some("Installed".into());
+            return Some("Instalado".into());
         }
         None
     }
@@ -1562,9 +1562,9 @@ impl Catalog {
             .as_ref()
             .is_some_and(|(source, id)| *source == project.source && *id == project.id)
         {
-            "Retry"
+            "Tentar novamente"
         } else {
-            "Install"
+            "Instalar"
         }
     }
     fn job(&mut self, status: &str, job: impl FnOnce() -> Result<Reply, String> + Send + 'static) {
@@ -1952,7 +1952,7 @@ impl Catalog {
                 self.import_native(home);
             } else {
                 self.results.clear();
-                self.status = "Press Import .hmod to download this HTTPS link".into();
+                self.status = "Toque em Importar .hmod para baixar este link HTTPS".into();
             }
             return;
         }
@@ -1969,33 +1969,33 @@ impl Catalog {
             self.fetch_icons(home);
         } else {
             self.results.clear();
-            self.status = "Searching... You can switch tabs while results load.".into();
+            self.status = "Buscando... Você pode trocar de aba enquanto os resultados carregam.".into();
         }
         self.start_search();
     }
     fn show_results(&mut self, items: Vec<Project>) {
         self.status = if self.page == Page::Modpacks {
-            format!("{} Modrinth modpacks • select Install to create a Java instance", items.len())
+            format!("{} modpacks do Modrinth • toque em Instalar para criar uma instância Java", items.len())
         } else if self.page == Page::Shaders
             && items.is_empty()
             && self.config.shader_source == crate::ha_launcher::shader_catalog::Origin::Horizon
         {
-            "No Horizon shader packs match this search. Try another query or import a .hshader."
+            "Nenhum shader compatível foi encontrado. Tente outra busca ou importe um arquivo .hshader."
                 .into()
         } else if self.page == Page::Mods
             && self.config.mod_source == crate::ha_launcher::shader_catalog::Origin::Modrinth
         {
             format!(
-                "{} Java mods - browsing only; this Rust client cannot run Java loaders",
+                "{} mods Java encontrados • a execução de loaders Java ainda está em desenvolvimento",
                 items.len()
             )
         } else if self.page == Page::Mods {
             format!(
-                "{} Horizon mods available (playhorizon.dev/mods) - select Install to download",
+                "{} mods disponíveis • toque em Instalar para baixar",
                 items.len()
             )
         } else {
-            format!("{} results - select Install to download", items.len())
+            format!("{} resultados • toque em Instalar para baixar", items.len())
         };
         self.results = items;
     }
@@ -2111,7 +2111,7 @@ impl Catalog {
             return;
         };
         if project.source != browser::SourceId::Modrinth || project.kind != Kind::Modpack {
-            self.status = "Only Modrinth Java modpacks can be installed from this catalog.".into();
+            self.status = "Este catálogo instala modpacks Java do Modrinth.".into();
             return;
         }
         if self.busy() || self.download_label(&project).is_some() {
@@ -2147,7 +2147,7 @@ impl Catalog {
             };
 
             if cancelled.load(Ordering::Relaxed) {
-                return Err("Modpack installation cancelled.".into());
+                return Err("Instalação do modpack cancelada.".into());
             }
             report("Finding the latest modpack release…", 0.02);
             let versions = browser::modrinth::Modrinth.versions(&project)?;
@@ -2162,7 +2162,7 @@ impl Catalog {
                 return Err(format!("Modrinth's modpack file cannot be verified: {reason}"));
             }
             if cancelled.load(Ordering::Relaxed) {
-                return Err("Modpack installation cancelled.".into());
+                return Err("Instalação do modpack cancelada.".into());
             }
 
             let staging = private.join("java-modpacks/downloads");
@@ -2180,7 +2180,7 @@ impl Catalog {
 
             let result = (|| {
                 if cancelled.load(Ordering::Relaxed) {
-                    return Err("Modpack installation cancelled.".into());
+                    return Err("Instalação do modpack cancelada.".into());
                 }
                 report("Verifying pack and downloading its contents…", 0.25);
                 let store = crate::ha_launcher::java_instances::Store::new(&private);
@@ -2206,7 +2206,7 @@ impl Catalog {
                 report("Modpack files installed", 1.0);
                 Ok(Reply::JavaModpackDone(
                     format!(
-                        "Installed {} ({}) as a separate Java instance. The pack files are ready; Java game and loader launching are still being integrated.",
+                        "{} ({}) foi instalado como uma instância Java separada. Os arquivos estão prontos; a inicialização do jogo e do loader Java ainda está em desenvolvimento.",
                         instance.name, version.number
                     ),
                     project.source,

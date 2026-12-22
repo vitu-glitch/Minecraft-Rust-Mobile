@@ -1151,20 +1151,34 @@ impl Launcher {
         let active_th = crate::ha_launcher::client::ui_theme::active_theme();
         ui.draw_theme_background(0.0, 0.0, w, h, &active_th);
 
-        // ---- Top Header Bar (brand lockup ... account pill) ----
-        ui.horizon_logo(18.0, 12.0, 28.0);
+        // ---- Minecraft Rust header: a voxel mark, clear identity and account shortcut ----
         let account_name = self
             .login
             .profile
             .clone()
             .unwrap_or_else(|| self.catalog.config.name.clone());
-        let account_text_w = ui.measure(Face::Medium, 13.5, &account_name).min(136.0);
-        let pill_w = (account_text_w + 64.0).clamp(114.0, 204.0);
-        let pill_x = (w - 18.0 - pill_w).max(190.0);
+        let compact_header = w < 520.0;
+        let account_text_w = ui.measure(Face::Medium, 13.0, &account_name).min(136.0);
+        let pill_w = if compact_header {
+            40.0
+        } else {
+            (account_text_w + 64.0).clamp(114.0, 204.0)
+        };
+        let pill_x = (w - 18.0 - pill_w).max(150.0);
         let pill_y = 11.0;
         let pill_h = 36.0;
-
         let eq_btn_rect = [pill_x - 44.0, pill_y, 36.0, pill_h];
+
+        // Original pixel-block mark: intentionally independent from Horizon's logo and assets.
+        ui.rounded(18.0, 12.0, 32.0, 32.0, 9.0, my3_accent_soft());
+        ui.border(18.0, 12.0, 32.0, 32.0, 9.0, my3_border());
+        ui.rounded(24.0, 18.0, 9.0, 9.0, 2.0, my3_accent());
+        ui.rounded(35.0, 18.0, 9.0, 9.0, 2.0, my3_text());
+        ui.rounded(24.0, 29.0, 20.0, 8.0, 2.0, my3_accent());
+        ui.text(Face::SemiBold, 15.0, 58.0, 10.0, my3_text(), "MINECRAFT RUST");
+        ui.text(Face::Medium, 10.0, 58.0, 28.0, my3_muted(), "LAUNCHER • JAVA & MODS");
+
+        // Quick access to touch controls, styled as a compact utility button.
         ui.rounded(
             eq_btn_rect[0],
             eq_btn_rect[1],
@@ -1190,70 +1204,58 @@ impl Launcher {
         );
         self.targets.push((eq_btn_rect, Action::OpenControlEditor));
 
-        let brand_w = (eq_btn_rect[0] - 66.0).max(70.0);
-        ui.text(Face::SemiBold, 16.0, 54.0, 10.0, my3_text(), "Starling");
-        let fitted_version = ui.fit_text(Face::Regular, 11.0, &self.app_version, brand_w);
-        ui.text(
-            Face::Regular,
-            11.0,
-            54.0,
-            30.0,
-            my3_muted(),
-            &fitted_version,
-        );
-
-        // Top-right Account Selector Pill with circular avatar head, username, and chevron.
+        // Account chip: avatar only on narrow phones, avatar + name on wider screens.
         ui.rounded(pill_x, pill_y, pill_w, pill_h, pill_h * 0.5, my3_surface());
         ui.border(pill_x, pill_y, pill_w, pill_h, pill_h * 0.5, my3_border());
-        ui.avatar_head_2d(pill_x + 6.0, pill_y + 4.0, 28.0, &account_name);
+        ui.avatar_head_2d(pill_x + 5.0, pill_y + 4.0, 28.0, &account_name);
         if self.login.signed_in {
-            ui.rounded(pill_x + 26.0, pill_y + 24.0, 9.0, 9.0, 4.5, my3_bg());
+            ui.rounded(pill_x + 25.0, pill_y + 23.0, 9.0, 9.0, 4.5, my3_bg());
             ui.rounded(
-                pill_x + 27.0,
-                pill_y + 25.0,
+                pill_x + 26.0,
+                pill_y + 24.0,
                 7.0,
                 7.0,
                 3.5,
                 color::hex(0x59D98E, 255),
             );
         }
-        let fitted_acct = ui.fit_text(Face::Medium, 13.5, &account_name, pill_w - 62.0);
-        ui.text(
-            Face::Medium,
-            13.5,
-            pill_x + 37.0,
-            pill_y + 8.0,
-            my3_text(),
-            &fitted_acct,
-        );
-        ui.icon(
-            Icon::ChevronDown,
-            pill_x + pill_w - 22.0,
-            pill_y + 12.0,
-            12.0,
-            my3_muted(),
-        );
+        if !compact_header {
+            let fitted_acct = ui.fit_text(Face::Medium, 13.0, &account_name, pill_w - 62.0);
+            ui.text(
+                Face::Medium,
+                13.0,
+                pill_x + 37.0,
+                pill_y + 8.0,
+                my3_text(),
+                &fitted_acct,
+            );
+            ui.icon(
+                Icon::ChevronDown,
+                pill_x + pill_w - 22.0,
+                pill_y + 12.0,
+                12.0,
+                my3_muted(),
+            );
+        }
         self.targets
             .push(([pill_x, pill_y, pill_w, pill_h], Action::Account));
 
-        // ---- Left Vertical Navigation Rail + Smooth Gliding Active Pill ----
-        let sidebar_w = if w < 560.0 { 136.0 } else { 184.0 };
-        ui.rounded(
-            sidebar_w,
-            56.0,
-            1.0,
-            (h - 68.0).max(10.0),
-            0.0,
-            my3_border(),
-        );
-        let nav_start_y = 62.0;
-        let nav_step = ((h - nav_start_y - 14.0 - 36.0) / 7.0).clamp(36.0, 48.0);
-        let nav_h = (nav_step - 5.0).clamp(32.0, 41.0);
+        // ---- Responsive navigation ----
+        // Four columns on phones (two tidy rows); one row on tablets and landscape screens.
+        // This replaces the inherited Horizon sidebar and gives the content the full width.
+        let nav_cols = if w >= 840.0 { 8 } else { 4 };
+        let nav_rows = (Page::ALL.len() + nav_cols - 1) / nav_cols;
+        let nav_start_y = 56.0;
+        let nav_h = 33.0;
+        let nav_gap_x = 6.0;
+        let nav_gap_y = 5.0;
+        let nav_step = nav_h + nav_gap_y;
+        let nav_w = (w - 36.0 - (nav_cols - 1) as f32 * nav_gap_x) / nav_cols as f32;
         let selected_idx = Page::ALL
             .iter()
             .position(|p| *p == self.catalog.page)
             .unwrap_or(0);
-        let target_nav_y = nav_start_y + selected_idx as f32 * nav_step;
+        let target_nav_y = nav_start_y + (selected_idx / nav_cols) as f32 * nav_step;
         let has_any_modal = self.catalog.project_modal.is_some()
             || self.catalog.fm_modal.is_some()
             || self.chooser.is_some()
@@ -1268,48 +1270,43 @@ impl Launcher {
             self.catalog.sections,
         );
 
-        // Draw gliding MY3 active indicator pill
-        ui.rounded(
-            10.0,
-            self.anim.nav_pill_y,
-            sidebar_w - 20.0,
-            nav_h,
-            nav_h * 0.5,
-            my3_nav_active(),
-        );
-
         for (i, page) in Page::ALL.iter().enumerate() {
-            let nx = 10.0;
-            let ny = nav_start_y + i as f32 * nav_step;
-            let nw = sidebar_w - 20.0;
+            let col = i % nav_cols;
+            let row = i / nav_cols;
+            let nx = 18.0 + col as f32 * (nav_w + nav_gap_x);
+            let ny = nav_start_y + row as f32 * nav_step;
             let selected = *page == self.catalog.page;
+            let bg = if selected { my3_nav_active() } else { my3_surface() };
             let fg = if selected { my3_text() } else { my3_muted() };
+            ui.rounded(nx, ny, nav_w, nav_h, 11.0, bg);
+            ui.border(
+                nx,
+                ny,
+                nav_w,
+                nav_h,
+                11.0,
+                if selected { my3_accent() } else { my3_border() },
+            );
             ui.icon(
                 page_icon(*page),
-                nx + 14.0,
-                ny + (nav_h - 17.0) * 0.5,
-                17.0,
-                fg,
+                nx + 8.0,
+                ny + 9.0,
+                15.0,
+                if selected { my3_accent() } else { fg },
             );
-            let label = ui.fit_text(Face::Medium, 13.5, page.name(), nw - 42.0);
-            ui.text(
-                Face::Medium,
-                13.5,
-                nx + 39.0,
-                ny + (nav_h - 19.0) * 0.5,
-                fg,
-                &label,
-            );
-            self.targets
-                .push(([nx, ny, nw, nav_h], Action::Page(*page)));
+            let label = ui.fit_text(Face::Medium, 11.5, page.name(), (nav_w - 29.0).max(20.0));
+            ui.text(Face::Medium, 11.5, nx + 27.0, ny + 9.0, fg, &label);
+            self.targets.push(([nx, ny, nav_w, nav_h], Action::Page(*page)));
         }
 
-        // ---- Main Content Area (with smooth slide transition offset) ----
-        let content_x = sidebar_w + 22.0;
-        let content_w = (w - content_x - 22.0).max(160.0);
+        // ---- Main Content Area ----
+        let content_x = 18.0;
+        let content_w = (w - content_x - 18.0).max(160.0);
         let compact = content_w < 430.0;
         let page = self.catalog.page;
-        let slide_y = self.anim.page_slide;
+        let content_top = nav_start_y + nav_rows as f32 * nav_step + 12.0;
+        // Keep the existing page layouts' internal spacing while moving them below the new tabs.
+        let slide_y = self.anim.page_slide + (content_top - 62.0);
 
         // When any catalog item (Mod, Pack, Shader) is downloading/installing, take the entire
         // middle screen to show the MY3 downloading view with Speed, ETA, and Steps.
@@ -1325,7 +1322,7 @@ impl Launcher {
             let total_mib = f64::from(self.catalog.downloading_size_mib.max(1.0));
             let done_mib = (total_mib * f64::from(frac)).clamp(0.0, total_mib);
             let title = if self.catalog.downloading_title.is_empty() {
-                "Downloading add-on...".to_owned()
+                "Baixando conteúdo...".to_owned()
             } else {
                 format!("Installing {}", self.catalog.downloading_title)
             };
@@ -1361,7 +1358,7 @@ impl Launcher {
                 &self.catalog.transfer.speed_label(),
                 &self.catalog.transfer.eta_label(done_mib, total_mib),
                 step_idx,
-                &["Resolve", "Download", "Verify", "Install"],
+                &["Preparar", "Baixar", "Verificar", "Instalar"],
                 smooth_frac,
                 self.anim.shimmer_phase,
                 &stage,
@@ -1429,7 +1426,7 @@ impl Launcher {
                         "Manifest",
                         "Metadata",
                         "Client JAR",
-                        "Verify",
+                        "Verificar",
                         "Extract",
                         "Ready",
                     ],
@@ -1453,11 +1450,11 @@ impl Launcher {
                     card_y + 18.0,
                     my3_text(),
                     if installed {
-                        "Ready to play"
+                        "Pronto para jogar"
                     } else if compact {
-                        "Your Java worlds"
+                        "Seu Minecraft no celular"
                     } else {
-                        "Your Java worlds, on Android"
+                        "Minecraft no celular"
                     },
                 );
                 ui.text(
@@ -1503,9 +1500,9 @@ impl Launcher {
                         [content_x + 12.0, btn_y + 4.0, play_w - 24.0, 26.0],
                         my3_text(),
                         if installed {
-                            "Starting Starling…"
+                            "Iniciando o jogo…"
                         } else {
-                            "Opening setup…"
+                            "Abrindo a instalação…"
                         },
                     );
                 } else {
@@ -1514,11 +1511,11 @@ impl Launcher {
                         &mut self.targets,
                         [content_x, btn_y, play_w, 46.0],
                         if self.error.is_some() {
-                            "Try again"
+                            "Tentar novamente"
                         } else if installed {
-                            "Play Minecraft 26.3"
+                            "Jogar Minecraft 26.3"
                         } else {
-                            "Set up Starling"
+                            "Preparar o jogo"
                         },
                         Action::Play,
                         true,
@@ -1540,13 +1537,13 @@ impl Launcher {
                     let java_busy = self.java_runtime_worker.is_some();
                     let java_installed = crate::ha_launcher::java_runtime::installed();
                     let label = if !supported {
-                        "Java 25 unavailable on this CPU"
+                        "Java 25 indisponível neste processador"
                     } else if java_busy {
-                        "Preparing Java 25 runtime…"
+                        "Preparando Java 25…"
                     } else if java_installed {
-                        "Test Java 25 runtime"
+                        "Testar Java 25"
                     } else {
-                        "Install & test Java 25"
+                        "Instalar e testar Java 25"
                     };
                     button(
                         &mut ui,
@@ -1562,7 +1559,7 @@ impl Launcher {
                         &mut ui,
                         &mut self.targets,
                         [content_x, modpack_y, play_w, 34.0],
-                        "Import Modrinth .mrpack",
+                        "Instalar modpack .mrpack",
                         Action::ImportJavaModpack,
                         !crate::ha_launcher::documents::busy(),
                     );
@@ -1588,13 +1585,13 @@ impl Launcher {
                 header_y,
                 my3_text(),
                 if page == Page::Modpacks {
-                    "Modpacks"
+                    "Modpacks Java"
                 } else if page == Page::Mods {
                     "Mods"
                 } else if page == Page::Shaders {
-                    "Shader Packs"
+                    "Shaders"
                 } else {
-                    "Resource Packs"
+                    "Pacotes de textura"
                 },
             );
             if matches!(page, Page::Shaders | Page::Mods) {
@@ -1628,11 +1625,11 @@ impl Launcher {
             let search_btn_w = 98.0;
             let field_w = (content_w - search_btn_w - 8.0).max(120.0);
             let search_hint = if page == Page::Modpacks {
-                "Search Modrinth modpacks..."
+                "Buscar modpacks no Modrinth..."
             } else if page == Page::Mods {
-                "Search mods or paste .hmod HTTPS link..."
+                "Buscar mods ou colar link .hmod..."
             } else {
-                "Search catalog..."
+                "Buscar no catálogo..."
             };
             let search_rect = ui.text_field(
                 content_x,
@@ -1651,9 +1648,9 @@ impl Launcher {
                 &mut self.targets,
                 [content_x + field_w + 8.0, search_y, search_btn_w, 36.0],
                 if page == Page::Mods && self.catalog.query.trim().starts_with("https://") {
-                    "Import .hmod"
+                    "Importar .hmod"
                 } else {
-                    "Search"
+                    "Buscar"
                 },
                 Action::Search,
                 true,
@@ -1670,7 +1667,7 @@ impl Launcher {
                     &mut ui,
                     &mut self.targets,
                     [content_x, sub_y, 114.0, 29.0],
-                    "Open folder",
+                    "Abrir pasta",
                     Action::OpenFolder(kind),
                     false,
                 );
@@ -1678,7 +1675,7 @@ impl Launcher {
                     &mut ui,
                     &mut self.targets,
                     [content_x + 122.0, sub_y, 114.0, 29.0],
-                    "Import file",
+                    "Importar arquivo",
                     Action::Import(kind),
                     false,
                 );
@@ -1829,7 +1826,7 @@ impl Launcher {
                     &mut ui,
                     &mut self.targets,
                     btn_rect,
-                    if enabled { "Installed" } else { "Install" },
+                    if enabled { "Installed" } else { "Instalar" },
                     Action::ToggleBundled(id),
                     !enabled,
                 );
@@ -2000,7 +1997,7 @@ impl Launcher {
                 &mut ui,
                 &mut self.targets,
                 [content_x, pager_y, 102.0, 32.0],
-                "Previous",
+                "Anterior",
                 Action::Previous,
                 false,
             );
@@ -2008,7 +2005,7 @@ impl Launcher {
                 &mut ui,
                 &mut self.targets,
                 [content_x + 110.0, pager_y, 102.0, 32.0],
-                "Next",
+                "Próxima",
                 Action::Next,
                 false,
             );
@@ -2116,7 +2113,7 @@ impl Launcher {
                 x + 22.0,
                 y + 21.0,
                 my3_text(),
-                "Set up Starling",
+                "Preparar o jogo",
             );
             ui.text(
                 Face::Regular,
@@ -3878,43 +3875,43 @@ impl Launcher {
                 content_x,
                 62.0 + slide_y,
                 my3_text(),
-                "Settings",
+                "Configurações",
             );
 
             let cards: [(Icon, &str, &str, Action); 6] = [
                 (
                     Icon::Monitor,
-                    "Video Settings",
+                    "Vídeo e desempenho",
                     "Rendering, resolution and performance",
                     Action::SettingsCat(SettingsCategory::Video),
                 ),
                 (
                     Icon::Gear,
-                    "Launcher Settings",
+                    "Preferências do launcher",
                     "Theme customization, profiles, DPI scale & preferences",
                     Action::SettingsCat(SettingsCategory::Launcher),
                 ),
                 (
                     Icon::Gamepad,
-                    "Controls",
+                    "Controles",
                     "HUD touch layout, buttons, sensitivity and profiles",
                     Action::SettingsCat(SettingsCategory::Controls),
                 ),
                 (
                     Icon::Flask,
-                    "Experimental Stuff",
+                    "Recursos experimentais",
                     "Unstable features. We put the weird shit here.",
                     Action::SettingsCat(SettingsCategory::Experimental),
                 ),
                 (
                     Icon::Terminal,
-                    "Diagnostics",
+                    "Diagnóstico",
                     "Logs, device info and troubleshooting",
                     Action::SettingsCat(SettingsCategory::Diagnostics),
                 ),
                 (
                     Icon::MicrosoftGrid,
-                    "Account",
+                    "Conta",
                     "Microsoft and Xbox sign-in",
                     Action::Account,
                 ),
@@ -3998,7 +3995,7 @@ impl Launcher {
             ui,
             &mut self.targets,
             [content_x, header_y, 88.0, 32.0],
-            "← Back",
+            "← Voltar",
             Action::SettingsCat(back_cat),
             false,
         );
