@@ -10,11 +10,9 @@ use horizon_client::{
     hud::HudBatch,
     mobs::{Mob, MobData, MobType},
     offline_name,
-    options_ui::Page,
     own_skin::{self, SkinChoice},
     text::Text,
     title::Mode,
-    ui,
 };
 use horizon_core::geometry::Vec3;
 use std::path::{Path, PathBuf};
