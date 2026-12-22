@@ -633,7 +633,7 @@ impl Game<'_> {
                 (y0 - 27.0).floor(),
                 plate_w,
                 22.0,
-                rgba(0, 0, 0, 153),
+                horizon_client::hud::rgba(0, 0, 0, 153),
             );
             batch.text(atlas, &player.name, name_x, y0 - 23.0, u32::MAX, true);
         } else {
