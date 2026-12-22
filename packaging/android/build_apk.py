@@ -332,7 +332,7 @@ def compile_java(build_tools, android_jar, out):
     for folder in (classes, dex):
         shutil.rmtree(folder, ignore_errors=True)
         folder.mkdir()
-    sources = sorted((HERE / "java").rglob("*.java")) + [out / "generated" / "io/github/juanluci/starling/R.java"]
+    # StarlingApplication extends the Java engine Application and is compiled by the\n    # final merged Gradle build. The standalone Starling staging APK is built first,\n    # before Amethyst is checked out/merged, so it must not compile that class yet.\n    sources = [\n        path for path in sorted((HERE / "java").rglob("*.java"))\n        if path.name != "StarlingApplication.java"\n    ] + [out / "generated" / "io/github/juanluci/starling/R.java"]
     run("javac", "--release", "8", "-nowarn", "-classpath", android_jar, "-d", classes, *sources)
     # A single archive also avoids cmd.exe's command-line limit on Windows.
     archive = out / "classes.jar"
