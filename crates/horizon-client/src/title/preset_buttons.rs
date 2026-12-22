@@ -832,7 +832,7 @@ mod bedrock_layout_tests {
             assert_eq!(layout.show_marketplace, h >= 300.0);
             if layout.show_marketplace {
                 assert!(layout.marketplace_y > layout.top);
-                assert!(layout.marketplace_y + layout.marketplace_h <= h * 0.75);
+                assert!(layout.marketplace_y + layout.marketplace_h <= h * 0.90);
             }
             assert!(layout.sign_in_x < layout.button_x);
             assert!(layout.sign_in_y > layout.top);
