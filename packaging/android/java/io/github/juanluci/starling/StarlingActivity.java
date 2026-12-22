@@ -946,11 +946,24 @@ public class StarlingActivity extends NativeActivity {
         Intent intent = new Intent();
         intent.setClassName(getPackageName(), "net.kdt.pojavlaunch.LauncherActivity");
         try {
-            startActivity(intent);
-            return true;
-        } catch (ActivityNotFoundException | SecurityException e) {
+            getPackageManager().getActivityInfo(
+                    new android.content.ComponentName(
+                            getPackageName(), "net.kdt.pojavlaunch.LauncherActivity"),
+                    0);
+        } catch (android.content.pm.PackageManager.NameNotFoundException e) {
             return false;
         }
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    startActivity(intent);
+                } catch (ActivityNotFoundException | SecurityException e) {
+                    android.util.Log.e("MinecraftRust", "Could not open the internal Java launcher", e);
+                }
+            }
+        });
+        return true;
     }
 
     /** The active network's DNS servers, for the SRV records that name most big servers
