@@ -116,8 +116,8 @@ def stage_sources_assets_and_libraries(root: Path, app: Path, abi: str) -> None:
     copy_file(root / "LICENSES/Amethyst-LGPL-3.0.txt", license_target / "Amethyst-LGPL-3.0.txt")
     copy_file(root / "THIRD_PARTY_NOTICES.md", license_target / "THIRD_PARTY_NOTICES.md")
     (license_target / "AMETHYST_SOURCE_COMMIT.txt").write_text(
-        "AngelAuraMC/Amethyst-Android\\n"
-        "9423d6054115767b56de7ed0b83ed18fc1eba3c2\\n",
+        "AngelAuraMC/Amethyst-Android\n"
+        "9423d6054115767b56de7ed0b83ed18fc1eba3c2\n",
         encoding="utf-8",
     )
 
