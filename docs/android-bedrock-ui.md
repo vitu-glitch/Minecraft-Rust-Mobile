@@ -36,9 +36,11 @@ native screen and input system:
 - Settings opens the existing game settings.
 - Profile/account and Dressing Room/appearance shortcuts remain interactive.
 
-The primary controls use Mojang's light button states and converted nine-slice metadata. The
-Steve paper-doll is aligned to the right side of the centered controls; the extra Customize
-button is removed because Dressing Room is the skin-customization entry point.
+The main wordmark now uses Mojang's official Bedrock `textures/ui/title.png` asset from the
+pinned sample revision, with the Java logo retained only as an offline fallback. The primary
+controls use Mojang's light button states and converted nine-slice metadata. The Steve
+paper-doll is aligned to the right side of the centered controls; the extra Customize button is
+removed because Dressing Room is the skin-customization entry point.
 
 The same skin applies to wide title and common GUI buttons on server lists, world selection,
 settings, dialogs and confirmations. Small icon buttons keep their compact shape. It is enabled

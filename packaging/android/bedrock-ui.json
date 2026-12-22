@@ -1770,6 +1770,13 @@
       "sha1": "141b9a088cc89a51e396b46e4199922d299fba21",
       "size": 144,
       "kind": "png"
+    },
+    {
+      "name": "title.png",
+      "source": "resource_pack/textures/ui/title.png",
+      "sha1": "277d99c7aaf69f7b9d07e46d9d5dd2e1e0deb42a",
+      "size": 86796,
+      "kind": "png"
     }
   ]
 }

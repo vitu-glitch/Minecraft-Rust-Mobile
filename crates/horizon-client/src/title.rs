@@ -128,13 +128,19 @@ pub(super) fn title_logo_bounds(w: f32, h: f32) -> [f32; 4] {
 
 fn draw_logo(atlas: &HudAtlas, batch: &mut HudBatch, w: f32, h: f32) {
     let [x, y, logo_w, logo_h] = title_logo_bounds(w, h);
-    batch.sprite_region(
-        atlas,
-        "gui/title/minecraft",
-        [x, y, logo_w, logo_h],
-        256.0,
-        64.0,
-    );
+    let bedrock_logo = "gui/sprites/bedrock/ui/title";
+    if cfg!(target_os = "android") && atlas.sprites.contains_key(bedrock_logo) {
+        batch.sprite_scaled(atlas, bedrock_logo, x, y, logo_w, logo_h, u32::MAX);
+    } else {
+        // The Java logo remains a fallback for offline first launches and desktop.
+        batch.sprite_region(
+            atlas,
+            "gui/title/minecraft",
+            [x, y, logo_w, logo_h],
+            256.0,
+            64.0,
+        );
+    }
     // The original Bedrock title has no Java Edition banner. The Android build therefore
     // leaves the wordmark clean; desktop keeps Starling's RUST EDITION banner unchanged.
     if !cfg!(target_os = "android") {
