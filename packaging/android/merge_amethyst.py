@@ -173,6 +173,10 @@ def patch_pojav_identity(app: Path) -> None:
     if tools_file.is_file():
         content = tools_file.read_text(encoding="utf-8")
         content = content.replace('APP_NAME = "Amethyst"', 'APP_NAME = "Minecraft Rust"')
+        legacy_storage = 'public static String DIR_GAME_HOME = Environment.getExternalStorageDirectory().getAbsolutePath() + "/games/Amethyst";'
+        if legacy_storage not in content:
+            raise SystemExit("Could not find Amethyst's default storage path to migrate.")
+        content = content.replace(legacy_storage, 'public static String DIR_GAME_HOME = null;')
         tools_file.write_text(content, encoding="utf-8")
 
     strings = app / "src/main/res/values/strings.xml"
