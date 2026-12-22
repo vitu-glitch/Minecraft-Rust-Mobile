@@ -110,7 +110,12 @@ fn run(resources: &Path, started: Instant) -> Result<(), String> {
     if !horizon_prepare::exporters::available(&kit) {
         return Err("The app's exporter bundle is missing, outdated or damaged. Install the current APK again.".into());
     }
-    let jre = crate::ha_launcher::java_runtime::install(
+    let runtime = starling_account::java::android_runtime(std::env::consts::ARCH)
+        .ok_or("No Android Java 25 runtime is available for this architecture.")?;
+    let jre = crate::logging::private_home().join("java-runtime/jre25");
+    starling_account::java::install(
+        runtime,
+        &jre,
         &|done, total| {
             *shared() = if done >= total {
                 Stage::Unpacking
