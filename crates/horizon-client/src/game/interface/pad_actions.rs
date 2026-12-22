@@ -45,7 +45,9 @@ fn glyph_at(
     right: bool,
 ) -> Option<(f32, f32)> {
     const INSET: f32 = 4.0;
-    let fits = w >= wide + 2.0 * INSET && h >= tall + 2.0 * pad_glyph::MARGIN;
+    let fits = w >= wide + 2.0 * INSET
+        && h >= tall + 2.0 * pad_glyph::MARGIN
+        && h >= pad_glyph::HEIGHT;
     let shown = x >= 0.0 && y >= 0.0 && x + w <= view_w && y + h <= view_h;
     (fits && shown).then(|| {
         let at = if right {

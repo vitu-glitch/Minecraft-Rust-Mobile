@@ -105,14 +105,14 @@ def stage_sources_assets_and_libraries(root: Path, app: Path, abi: str) -> None:
     for name in ("StarlingActivity.java", "DiagnosticsActivity.java"):
         staged = java_target / "io/github/juanluci/starling" / name
         source = staged.read_text(encoding="utf-8")
-        package_line = "package io.github.juanluci.starling;\\n"
+        package_line = "package io.github.juanluci.starling;\n"
         if package_line not in source:
             raise SystemExit(f"Could not find Starling package declaration in {name}.")
         if "import net.kdt.pojavlaunch.R;" not in source:
             staged.write_text(
                 source.replace(
                     package_line,
-                    package_line + "\\nimport net.kdt.pojavlaunch.R;\\n",
+                    package_line + "\nimport net.kdt.pojavlaunch.R;\n",
                     1,
                 ),
                 encoding="utf-8",

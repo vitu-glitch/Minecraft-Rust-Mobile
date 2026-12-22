@@ -159,9 +159,7 @@ fn bedrock_button_sprite_alias(sprite: &str) -> Option<&'static str> {
         "gui/sprites/widget/button_highlighted" => {
             "gui/sprites/bedrock/ui/button_borderless_lighthover"
         }
-        "gui/sprites/widget/button_disabled" => {
-            "gui/sprites/bedrock/ui/disabledButtonNoBorder"
-        }
+        "gui/sprites/widget/button_disabled" => "gui/sprites/bedrock/ui/disabledButtonNoBorder",
         _ => return None,
     })
 }

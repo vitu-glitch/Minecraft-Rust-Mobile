@@ -216,6 +216,10 @@ def start_build_server():
 
 
 def _release(process):
+    # Only Windows processes own Job Objects; test doubles may expose a job
+    # attribute while running on POSIX, where kernel32 is not imported.
+    if os.name != "nt" or "kernel32" not in globals():
+        return
     job = getattr(process, "job", None)
     if job:
         process.job = None
