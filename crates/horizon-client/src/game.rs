@@ -11581,6 +11581,18 @@ pub(crate) fn run_with(
                 Ok(count) => log::info!("Original Bedrock UI textures updated ({count} files); a resource reload or next launch will show them."),
                 Err(error) => log::warn!("Original Bedrock UI textures unavailable: {error}"),
             });
+
+        // The modern Minecraft title backdrop is a cave. The 1.20.1 asset index points to
+        // the original cherry-grove panorama used by the Bedrock reference. Fetch only its
+        // six small PNG faces from Mojang's CDN; never bundle them into the APK or Git.
+        let root = vanilla_root.clone();
+        let _ = std::thread::Builder::new()
+            .name("cherry-grove title panorama".into())
+            .spawn(move || match horizon_client::panorama_assets::fetch(&root) {
+                Ok(0) => {}
+                Ok(count) => log::info!("Cherry-grove title panorama ready ({count} files); it will appear on the next resource load."),
+                Err(error) => log::warn!("Cherry-grove title panorama unavailable; keeping the installed panorama: {error}"),
+            });
     }
     if options.execution_role.is_client() && !horizon_client::bedrock_touch::present(&vanilla_root)
     {

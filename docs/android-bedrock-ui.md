@@ -37,7 +37,11 @@ native screen and input system:
   screen, and Sign In/Profile open the existing account screen.
 
 The main wordmark now uses Mojang's official Bedrock `textures/ui/title.png` asset from the
-pinned sample revision, with the Java logo retained only as an offline fallback. Primary controls
+pinned sample revision, with the Java logo retained only as an offline fallback. Android also
+downloads the six original Minecraft 1.20.1 Cherry Grove panorama faces from Mojang's official
+version/asset index and CDN. Each face is SHA-1 and size checked, cached in the app's prepared
+resource directory, and not bundled in the APK or source repository. A custom resource pack
+still overrides the base panorama; offline or failed downloads keep the installed panorama. Primary controls
 use Mojang's light button states, and the purple Realms control uses Mojang's three original
 states with nine-slice metadata. The Marketplace card is an interactive composition built from
 Mojang's PlaceholderStore and Marketplace title textures; it does not claim to provide Mojang's

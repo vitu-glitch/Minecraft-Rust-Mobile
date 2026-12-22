@@ -24,6 +24,7 @@ static ALLOCATOR: horizon_threads::GameAllocator = horizon_threads::GAME_ALLOCAT
 pub mod game;
 
 pub mod bedrock_ui_assets;
+pub mod panorama_assets;
 pub mod diagnostics;
 pub mod orb_limits;
 pub mod performance;
