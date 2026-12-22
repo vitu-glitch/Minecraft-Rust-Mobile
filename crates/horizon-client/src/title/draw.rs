@@ -830,19 +830,19 @@ impl Title {
             let bedrock_buttons = cfg!(target_os = "android")
                 && b.w >= 72.0
                 && [
-                    "gui/sprites/bedrock/ui/classic-button",
-                    "gui/sprites/bedrock/ui/NormalButtonStroke",
-                    "gui/sprites/bedrock/ui/button_border_dark",
+                    "gui/sprites/bedrock/ui/button_borderless_light",
+                    "gui/sprites/bedrock/ui/button_borderless_lighthover",
+                    "gui/sprites/bedrock/ui/disabledButtonNoBorder",
                 ]
                 .iter()
                 .all(|name| atlas.sprites.contains_key(*name));
             let sprite = if bedrock_buttons {
                 if !b.enabled {
-                    "gui/sprites/bedrock/ui/button_border_dark"
+                    "gui/sprites/bedrock/ui/disabledButtonNoBorder"
                 } else if hover {
-                    "gui/sprites/bedrock/ui/NormalButtonStroke"
+                    "gui/sprites/bedrock/ui/button_borderless_lighthover"
                 } else {
-                    "gui/sprites/bedrock/ui/classic-button"
+                    "gui/sprites/bedrock/ui/button_borderless_light"
                 }
             } else if !b.enabled {
                 "gui/sprites/widget/button_disabled"
