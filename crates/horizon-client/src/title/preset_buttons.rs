@@ -29,24 +29,24 @@ struct BedrockMainLayout {
 fn bedrock_main_layout(w: f32, h: f32) -> BedrockMainLayout {
     let (w, h) = (w.ceil(), h.ceil());
     let logo_w = (w * 0.55).clamp(240.0, 700.0).min((w - 24.0).max(1.0));
-    let logo_y = h * 0.12;
+    let logo_y = h * 0.147;
     let logo_bottom = logo_y + logo_w * (44.0 / 256.0);
     let button_w = (w * 0.31).clamp(128.0, 300.0).min((w - 24.0).max(1.0));
-    let button_h = (h * 0.087).clamp(24.0, 56.0);
+    let button_h = (h * 0.105).clamp(24.0, 56.0);
     let gap = (h * 0.012).clamp(4.0, 8.0);
     let stack_h = button_h * 3.0 + gap * 2.0;
     let lower_bound = logo_bottom + 8.0;
-    let top = (h * 0.34)
+    let top = (h * 0.40)
         .max(lower_bound)
         .min((h - stack_h - h * 0.12).max(lower_bound));
     let marketplace_y = top + stack_h + h * 0.012;
-    let marketplace_h = (h * 0.095).clamp(28.0, 72.0);
+    let marketplace_h = (h * 0.105).clamp(28.0, 72.0);
     let show_marketplace = h >= 300.0;
     let sign_in_x = (w * 0.01).floor();
-    let sign_in_y = (h * 0.57).floor();
+    let sign_in_y = (h * 0.67).floor();
     let sign_in_w = (w * 0.09).clamp(72.0, 140.0).min((w - 16.0).max(1.0));
     let sign_in_h = (h * 0.075).clamp(24.0, 48.0);
-    let footer_y = (h * 0.67).floor();
+    let footer_y = (h * 0.80).floor();
     let footer_h = (h * 0.075).clamp(24.0, 48.0);
     let bell_x = (w * 0.01).floor();
     let bell_w = (w * 0.045).clamp(24.0, 48.0);

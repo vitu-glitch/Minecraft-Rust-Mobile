@@ -115,7 +115,7 @@ pub(super) fn title_logo_bounds(w: f32, h: f32) -> [f32; 4] {
         let logo_w = (w * 0.55).clamp(240.0, 700.0).min((w - 24.0).max(1.0));
         [
             ((w - logo_w) * 0.5).floor(),
-            (h * 0.12).floor(),
+            (h * 0.147).floor(),
             logo_w,
             logo_w * (44.0 / 256.0),
         ]
@@ -4258,13 +4258,13 @@ mod classic_tests {
             let buttons = title.buttons(w, h);
             let button_w = (w * 0.31).clamp(128.0, 300.0).min((w - 24.0).max(1.0));
             let x = ((w - button_w) * 0.5).floor();
-            let button_h = (h * 0.087).clamp(24.0, 56.0);
+            let button_h = (h * 0.105).clamp(24.0, 56.0);
             let gap = (h * 0.012).clamp(4.0, 8.0);
             let logo_w = (w * 0.55).clamp(240.0, 700.0).min((w - 24.0).max(1.0));
-            let logo_bottom = h * 0.12 + logo_w * (44.0 / 256.0);
+            let logo_bottom = h * 0.147 + logo_w * (44.0 / 256.0);
             let lower_bound = logo_bottom + 8.0;
             let stack_h = button_h * 3.0 + gap * 2.0;
-            let top = (h * 0.34)
+            let top = (h * 0.40)
                 .max(lower_bound)
                 .min((h - stack_h - h * 0.12).max(lower_bound));
 

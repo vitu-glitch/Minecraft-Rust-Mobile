@@ -111,7 +111,7 @@ fn title_layout_in(w: f32, h: f32) -> Option<TitleLayout> {
         if size < 16.0 {
             return None;
         }
-        let feet = (h * 0.65).floor();
+        let feet = (h * 0.75).floor();
         Some(TitleLayout {
             model: [
                 mid - 0.7 * size,
@@ -622,7 +622,7 @@ impl Game<'_> {
         let atlas = &self.gui.atlas;
         let name_x = (mid - HudBatch::text_width(atlas, &player.name) / 2.0).floor();
         let name_y = if cfg!(target_os = "android") {
-            y0 - 22.0
+            y0 - 28.0
         } else {
             y0 - 8.0
         };
