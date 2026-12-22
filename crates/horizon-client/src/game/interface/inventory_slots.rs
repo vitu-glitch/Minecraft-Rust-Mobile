@@ -290,6 +290,27 @@ impl Game<'_> {
     /// `container/slot_highlight_back` sprite behind the slot at `x`, `y` (its
     /// 16 x 16 item box), the `_front` one over its item.
     pub(super) fn draw_slot_highlight(&self, batch: &mut HudBatch, front: bool, x: f32, y: f32) {
+        let atlas = &self.gui.atlas;
+        if cfg!(target_os = "android")
+            && atlas
+                .sprites
+                .contains_key("gui/sprites/bedrock/ui/pocket_ui_highlight_slot")
+        {
+            // Bedrock Pocket draws one clean selection frame over the item cell.
+            if front {
+                horizon_client::ui::blit_sprite(
+                    batch,
+                    atlas,
+                    "gui/sprites/bedrock/ui/pocket_ui_highlight_slot",
+                    x - 4.0,
+                    y - 4.0,
+                    24.0,
+                    24.0,
+                    u32::MAX,
+                );
+            }
+            return;
+        }
         let sprite = if front {
             "gui/sprites/container/slot_highlight_front"
         } else {
@@ -297,7 +318,7 @@ impl Game<'_> {
         };
         horizon_client::ui::blit_sprite(
             batch,
-            &self.gui.atlas,
+            atlas,
             sprite,
             x - 4.0,
             y - 4.0,
