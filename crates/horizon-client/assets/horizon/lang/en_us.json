@@ -158,6 +158,7 @@
   "horizon.studio.path.unlocked": "Studio camera path playback stopped",
   "horizon.studio.path.usage": "Usage: /studio path <lock|unlock> (add at least one keyframe first)",
   "horizon.pages.mods": "Mods",
+  "horizon.launcher.modpacks": "Modpacks",
   "horizon.pages.shader_packs": "Shader Packs",
   "horizon.pages.shader_options": "Shader Options",
   "horizon.pages.gpu_drivers": "GPU Drivers",

@@ -175,6 +175,14 @@ jobs:
         if: ${{ !inputs.native_mods }}
         with:
           distribution: temurin
+          java-version: '8'
+      - name: Remember Java 8 toolchain
+        if: ${{ !inputs.native_mods }}
+        run: echo "STARLING_JDK8_HOME=$JAVA_HOME" >> "$GITHUB_ENV"
+      - uses: actions/setup-java@v4
+        if: ${{ !inputs.native_mods }}
+        with:
+          distribution: temurin
           java-version: '21'
       - name: Build the integrated Minecraft Rust APK
         if: ${{ !inputs.native_mods }}
@@ -183,7 +191,7 @@ jobs:
         working-directory: java-engine
         run: |
           chmod +x ./gradlew
-          ./gradlew --no-daemon --stacktrace :app_pojavlauncher:assembleDebug
+          ./gradlew --no-daemon --stacktrace -Dorg.gradle.java.installations.paths="$STARLING_JDK8_HOME" :app_pojavlauncher:assembleDebug
           FINAL_APK="app_pojavlauncher/build/outputs/apk/debug/app_pojavlauncher-debug.apk"
           test -s "$FINAL_APK" || { echo "Integrated APK was not produced: $FINAL_APK"; exit 1; }
           cp "$FINAL_APK" "$GITHUB_WORKSPACE/target/android/starling-preview-0.9.0-${ABI}.apk"

@@ -45,9 +45,8 @@ fn glyph_at(
     right: bool,
 ) -> Option<(f32, f32)> {
     const INSET: f32 = 4.0;
-    let fits = w >= wide + 2.0 * INSET
-        && h >= tall + 2.0 * pad_glyph::MARGIN
-        && h >= pad_glyph::HEIGHT;
+    let fits =
+        w >= wide + 2.0 * INSET && h >= tall + 2.0 * pad_glyph::MARGIN && h >= pad_glyph::HEIGHT;
     let shown = x >= 0.0 && y >= 0.0 && x + w <= view_w && y + h <= view_h;
     (fits && shown).then(|| {
         let at = if right {
@@ -136,8 +135,7 @@ impl Game<'_> {
             pad_glyph::height(atlas, confirm),
             view,
             true,
-        )
-        {
+        ) {
             glyphs.push((confirm, x, y));
         }
         let declared = self.pad_actions();
@@ -301,9 +299,15 @@ mod tests {
     fn a_glyph_goes_on_a_button_it_fits_in_the_view() {
         let view = (320.0, 240.0);
         let button = [10.0, 20.0, 150.0, 20.0];
-        assert_eq!(glyph_at(button, 10.0, 12.0, view, false), Some((14.0, 26.0)));
+        assert_eq!(
+            glyph_at(button, 10.0, 12.0, view, false),
+            Some((14.0, 26.0))
+        );
         // A text field's glyph is at its right end.
-        assert_eq!(glyph_at(button, 10.0, 12.0, view, true), Some((148.0, 26.0)));
+        assert_eq!(
+            glyph_at(button, 10.0, 12.0, view, true),
+            Some((148.0, 26.0))
+        );
         // Too narrow, too short, running off a small split view.
         assert_eq!(glyph_at([10.0, 20.0, 15.0, 20.0], 10.0, 12.0, view, false), None);
         assert_eq!(glyph_at([10.0, 20.0, 150.0, 8.0], 10.0, 12.0, view, false), None);
