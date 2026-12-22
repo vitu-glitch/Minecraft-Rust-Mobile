@@ -3,10 +3,9 @@
 // Starling contributors. Copyright (c) 2026 Ludovic Marie and the Horizon contributors, under the
 // same MIT license as Horizon (LICENSE at the repository root).
 
-//! Drawing the touch controls on the HUD, in GUI pixels. Buttons use the
-//! resource pack's own button sprite (`widget/button`, highlighted while held)
-//! with a short label; the joystick, the D-pad and the tap marker are plain
-//! shapes. No art of its own ships with the game.
+//! Drawing the touch controls on the HUD, in GUI pixels. Prefer Mojang's verified
+//! Bedrock mobile control textures (including their pressed states); retain the
+//! old Java-style widgets only as an offline/missing-assets fallback.
 use super::{Control, Mode, Placement, Role, TouchControls, layout};
 use crate::gamepad::{Button, PadState};
 use crate::hud::{HudAtlas, HudBatch, rgba};
@@ -36,7 +35,11 @@ impl TouchControls {
                     .fingers
                     .values()
                     .any(|(_, point)| layout::contains(rect, *point));
-            let sprite = bedrock_button_sprite(control, self.swimming || self.vertical_movement, self.mounted);
+            let sprite = bedrock_button_sprite(
+                control,
+                self.swimming || self.vertical_movement,
+                self.mounted,
+            );
             button(b, a, bounds, sprite, &self.label(control), pressed, color);
         }
         if let Some(point) = self.pointer() {
@@ -116,8 +119,16 @@ impl TouchControls {
             for ([dx, dy], name, label, pressed) in dpad(state.left) {
                 let bounds = [x + cell * dx, y + cell * dy, cell, cell];
                 let sprite = format!("gui/bedrock/controls/{name}");
-                if a.sprites.contains_key(&sprite) {
-                    crate::ui::sprite_sized(b, a, &sprite, bounds[0], bounds[1], cell, cell, color);
+                let pressed_sprite = format!("{sprite}_pressed");
+                let selected = if pressed && a.sprites.contains_key(&pressed_sprite) {
+                    pressed_sprite.as_str()
+                } else {
+                    sprite.as_str()
+                };
+                if a.sprites.contains_key(selected) {
+                    crate::ui::sprite_sized(
+                        b, a, selected, bounds[0], bounds[1], cell, cell, color,
+                    );
                 } else {
                     button(b, a, bounds, None, label, pressed, color);
                 }
@@ -126,13 +137,20 @@ impl TouchControls {
         }
         let middle = [x + size / 2.0, y + size / 2.0];
         let knob = knob(middle, state.left, size);
-        if a.sprites.contains_key("ui/joystick_frame") && a.sprites.contains_key("ui/joystick_knob") {
+        if a.sprites.contains_key("ui/joystick_frame")
+            && a.sprites.contains_key("ui/joystick_knob")
+        {
             crate::ui::sprite_sized(b, a, "ui/joystick_frame", x, y, size, size, color);
             let knob_size = size * 0.42;
             crate::ui::sprite_sized(
-                b, a, "ui/joystick_knob",
-                knob[0] - knob_size / 2.0, knob[1] - knob_size / 2.0,
-                knob_size, knob_size, color,
+                b,
+                a,
+                "ui/joystick_knob",
+                knob[0] - knob_size / 2.0,
+                knob[1] - knob_size / 2.0,
+                knob_size,
+                knob_size,
+                color,
             );
         } else {
             let [r, g, blue, opacity] = color.to_le_bytes();
@@ -178,8 +196,8 @@ fn alpha(opacity: f32) -> u8 {
     (opacity.clamp(0.0, 1.0) * 255.0).round() as u8
 }
 
-/// A labelled button: the pack's button sprite, or a plain frame when the
-/// pack has none. A held button darkens and its label drops a pixel.
+/// A Bedrock texture when available; otherwise the previous resource-pack button
+/// and its label remain as a safe fallback.
 fn bedrock_button_sprite(control: Control, vertical: bool, mounted: bool) -> Option<&'static str> {
     Some(match control {
         Control::Pause => "starling:gui/sprites/touch/pause",
@@ -191,7 +209,6 @@ fn bedrock_button_sprite(control: Control, vertical: bool, mounted: bool) -> Opt
         Control::Sprint => "ui/sprint",
         Control::Jump => "ui/jump",
         Control::Sneak if mounted => "gui/bedrock/controls/dismount",
-        Control::Sneak if vertical => "ui/sneak",
         Control::Sneak => "ui/sneak",
         Control::Attack => "ui/attack",
         Control::Use => "ui/interact",
