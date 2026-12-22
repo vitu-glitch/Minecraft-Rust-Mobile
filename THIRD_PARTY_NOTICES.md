@@ -1,5 +1,30 @@
 # Third-party notices
 
+## Amethyst / Pojav Android Java Edition engine
+
+The Android APK build integrates the Android Java Edition launcher and game
+runtime from [AngelAuraMC/Amethyst-Android](https://github.com/AngelAuraMC/Amethyst-Android),
+pinned at commit
+[`9423d6054115767b56de7ed0b83ed18fc1eba3c2`](https://github.com/AngelAuraMC/Amethyst-Android/tree/9423d6054115767b56de7ed0b83ed18fc1eba3c2).
+Its source is licensed under GNU LGPL version 3; the license text is included at
+[`LICENSES/Amethyst-LGPL-3.0.txt`](LICENSES/Amethyst-LGPL-3.0.txt).
+The integrated build retains its source notices and third-party asset notices.
+
+Amethyst's upstream README lists additional dependencies and their separate
+licenses, including PojavLauncher/Boardwalk components, Android support
+libraries, GL4ES, MobileGlues, Mesa, LWJGL3, SDL3, OpenAL-Soft, and others.
+See the pinned
+[upstream dependency and license list](https://github.com/AngelAuraMC/Amethyst-Android/blob/9423d6054115767b56de7ed0b83ed18fc1eba3c2/README.md#credits--dependencies)
+and the license files included under
+`app_pojavlauncher/src/main/assets/licenses/` in that source tree.
+Do not remove these notices when packaging or redistributing the integrated APK.
+
+The integration stage is implemented by `packaging/android/merge_amethyst.py`.
+It builds Amethyst as the Android application module but changes the package
+identity and app entry point so Starling remains the one visible launcher.
+The Java launcher/game activities run in isolated Android processes; the Starling
+UI and Rust game processes skip Pojav's startup initialization.
+
 ## cap-std / cap-fs-ext
 
 `horizon-client` directly uses `cap-std` and `cap-fs-ext` 3.4.6 from
