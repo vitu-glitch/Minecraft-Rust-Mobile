@@ -73,7 +73,7 @@ def stage_icons(root: Path, app: Path) -> None:
     # its old icon even though the legacy density PNGs were replaced.
     values = app / "src/main/res/values"
     values.mkdir(parents=True, exist_ok=True)
-    (values / "starling-icon.xml").write_text(
+    (values / "starling_icon.xml").write_text(
         '<resources><color name="starling_icon_background">#16161C</color></resources>\n',
         encoding="utf-8",
     )
