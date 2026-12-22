@@ -205,7 +205,8 @@ const LOW_END_SETTINGS_FILES: [&str; 3] =
 /// Keep the player's exact graphics choices so Low-End Mode can be undone without
 /// guessing which options they had before enabling it.
 fn backup_low_end_settings(game: &Path) -> Result<(), String> {
-    std::fs::create_dir_all(game).map_err(|e| format!("Could not open game settings folder: {e}"))?;
+    std::fs::create_dir_all(game)
+        .map_err(|e| format!("Could not open game settings folder: {e}"))?;
     let backup = game.join(LOW_END_BACKUP_DIR);
     if backup.join("ready").is_file() {
         return Ok(());
@@ -227,7 +228,9 @@ fn backup_low_end_settings(game: &Path) -> Result<(), String> {
             }
             Err(error) => {
                 let _ = std::fs::remove_dir_all(&backup);
-                return Err(format!("Could not read {name} before changing graphics: {error}"));
+                return Err(format!(
+                    "Could not read {name} before changing graphics: {error}"
+                ));
             }
         }
     }
@@ -241,7 +244,10 @@ fn backup_low_end_settings(game: &Path) -> Result<(), String> {
 fn restore_low_end_settings(game: &Path) -> Result<(), String> {
     let backup = game.join(LOW_END_BACKUP_DIR);
     if !backup.exists() {
-        return Err("The Low-End Mode backup is missing; refusing to guess the player's original settings.".into());
+        return Err(
+            "The Low-End Mode backup is missing; refusing to guess the player's original settings."
+                .into(),
+        );
     }
     if !backup.join("ready").is_file() {
         return Err("The Low-End Mode backup is incomplete; keeping it for recovery.".into());
@@ -261,10 +267,16 @@ fn restore_low_end_settings(game: &Path) -> Result<(), String> {
             match std::fs::remove_file(&target) {
                 Ok(()) => {}
                 Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
-                Err(error) => return Err(format!("Could not restore the original {name} state: {error}")),
+                Err(error) => {
+                    return Err(format!(
+                        "Could not restore the original {name} state: {error}"
+                    ));
+                }
             }
         } else {
-            return Err(format!("The Low-End Mode backup is missing {name}; keeping it for recovery."));
+            return Err(format!(
+                "The Low-End Mode backup is missing {name}; keeping it for recovery."
+            ));
         }
     }
     Ok(())
@@ -465,7 +477,11 @@ impl Config {
         }
         if enabled {
             backup_low_end_settings(&game)?;
-            let previous = (self.super_perf_mode, self.battery_perf_mode, self.max_fps_mode);
+            let previous = (
+                self.super_perf_mode,
+                self.battery_perf_mode,
+                self.max_fps_mode,
+            );
             self.low_end_mode = true;
             self.super_perf_mode = false;
             self.battery_perf_mode = false;
@@ -491,7 +507,10 @@ impl Config {
             }
             let backup = game.join(LOW_END_BACKUP_DIR);
             if let Err(error) = std::fs::remove_dir_all(&backup) {
-                log::warn!("Low-End Mode was disabled and settings restored, but {} remains: {error}", backup.display());
+                log::warn!(
+                    "Low-End Mode was disabled and settings restored, but {} remains: {error}",
+                    backup.display()
+                );
             }
             // Settings files are restored byte-for-byte above. Only refresh the runtime flags;
             // applying the whole profile here would overwrite some of the restored choices.
@@ -503,8 +522,10 @@ impl Config {
             );
         }
         crate::ha_launcher::client::ui_theme::motion::set_reduced_motion(
-            self.disable_launcher_animations || self.low_end_mode
-                || self.super_perf_mode || self.battery_perf_mode,
+            self.disable_launcher_animations
+                || self.low_end_mode
+                || self.super_perf_mode
+                || self.battery_perf_mode,
         );
         Ok(())
     }
@@ -618,7 +639,10 @@ impl Page {
         }
     }
     pub fn is_catalog(self) -> bool {
-        matches!(self, Self::Modpacks | Self::Packs | Self::Mods | Self::Shaders)
+        matches!(
+            self,
+            Self::Modpacks | Self::Packs | Self::Mods | Self::Shaders
+        )
     }
 }
 /// The newest available Modrinth project version that contains a distributable .mrpack file.
@@ -1075,7 +1099,8 @@ impl Catalog {
                         *source == browser::SourceId::Modrinth && saved == id
                     })
                 {
-                    self.downloaded.push((browser::SourceId::Modrinth, id.to_owned()));
+                    self.downloaded
+                        .push((browser::SourceId::Modrinth, id.to_owned()));
                 }
             }
         }
@@ -1539,8 +1564,8 @@ impl Catalog {
             });
         }
         if (project.kind == Kind::Mod
-                && self.local.iter().any(|item| {
-                    item.kind == crate::ha_launcher::client::content_files::Kind::Mods
+            && self.local.iter().any(|item| {
+                item.kind == crate::ha_launcher::client::content_files::Kind::Mods
                         // The registry's id is its mod's: a package under any name (the
                         // in-game catalog's `<id>.hmod`, a file opened with Starling) is it.
                         && ((project.source == browser::SourceId::Horizon
@@ -1550,7 +1575,7 @@ impl Catalog {
                             || item.file == format!("horizon-mods/{}", project.id)
                             || item.file == format!("horizon-mods/{}", project.slug)
                             || item.file == format!("horizon-native-mods/{}.hnmod", project.id))
-                }))
+            }))
         {
             return Some("Instalado".into());
         }
@@ -1669,9 +1694,11 @@ impl Catalog {
                 }
                 Ok(Reply::JavaModpackDone(message, source, id)) => {
                     self.status = message;
-                    if !self.downloaded.iter().any(|(saved_source, saved_id)| {
-                        *saved_source == source && *saved_id == id
-                    }) {
+                    if !self
+                        .downloaded
+                        .iter()
+                        .any(|(saved_source, saved_id)| *saved_source == source && *saved_id == id)
+                    {
                         self.downloaded.push((source, id));
                     }
                 }
@@ -1969,13 +1996,17 @@ impl Catalog {
             self.fetch_icons(home);
         } else {
             self.results.clear();
-            self.status = "Buscando... Você pode trocar de aba enquanto os resultados carregam.".into();
+            self.status =
+                "Buscando... Você pode trocar de aba enquanto os resultados carregam.".into();
         }
         self.start_search();
     }
     fn show_results(&mut self, items: Vec<Project>) {
         self.status = if self.page == Page::Modpacks {
-            format!("{} modpacks do Modrinth • toque em Instalar para criar uma instância Java", items.len())
+            format!(
+                "{} modpacks do Modrinth • toque em Instalar para criar uma instância Java",
+                items.len()
+            )
         } else if self.page == Page::Shaders
             && items.is_empty()
             && self.config.shader_source == crate::ha_launcher::shader_catalog::Origin::Horizon
@@ -2856,8 +2887,6 @@ mod modpack_catalog_tests {
     }
 }
 
-
-
 #[cfg(test)]
 mod low_end_backup_tests {
     use super::*;
@@ -2905,7 +2934,10 @@ mod low_end_backup_tests {
         std::fs::write(game.join("horizon-touch.json"), b"changed").unwrap();
         restore_low_end_settings(&game).unwrap();
 
-        assert_eq!(std::fs::read(game.join("horizon-touch.json")).unwrap(), touch);
+        assert_eq!(
+            std::fs::read(game.join("horizon-touch.json")).unwrap(),
+            touch
+        );
         let _ = std::fs::remove_dir_all(game);
     }
 
@@ -2923,7 +2955,10 @@ mod low_end_backup_tests {
         restore_low_end_settings(&game).unwrap();
 
         assert_eq!(std::fs::read(game.join("options.txt")).unwrap(), options);
-        assert_eq!(std::fs::read(game.join("horizon-graphics.txt")).unwrap(), graphics);
+        assert_eq!(
+            std::fs::read(game.join("horizon-graphics.txt")).unwrap(),
+            graphics
+        );
         let _ = std::fs::remove_dir_all(game);
     }
 

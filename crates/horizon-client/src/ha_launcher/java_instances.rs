@@ -140,8 +140,8 @@ impl Store {
         if !self.root.exists() {
             return Ok(Vec::new());
         }
-        let entries = fs::read_dir(&self.root)
-            .map_err(|e| format!("Could not read Java instances: {e}"))?;
+        let entries =
+            fs::read_dir(&self.root).map_err(|e| format!("Could not read Java instances: {e}"))?;
         let mut instances = Vec::new();
         for entry in entries {
             let entry = entry.map_err(|e| format!("Could not read an instance entry: {e}"))?;
@@ -172,7 +172,10 @@ impl Store {
             validate_minecraft_version(&instance.minecraft_version)?;
             validate_memory(instance.memory_mb)?;
             if instance.name.trim().is_empty() || instance.name.chars().any(char::is_control) {
-                return Err(format!("Java instance {} has an invalid name.", instance.id));
+                return Err(format!(
+                    "Java instance {} has an invalid name.",
+                    instance.id
+                ));
             }
             if let Some(loader) = &instance.loader {
                 validate_loader_version(&loader.version)?;
@@ -224,8 +227,7 @@ impl Store {
         if !home.join(MANIFEST).is_file() {
             return Err("That Java instance does not exist.".into());
         }
-        fs::remove_dir_all(&home)
-            .map_err(|e| format!("Could not remove Java instance {id}: {e}"))
+        fs::remove_dir_all(&home).map_err(|e| format!("Could not remove Java instance {id}: {e}"))
     }
 
     /// The validated root folder for this Java instance.
@@ -336,7 +338,10 @@ mod tests {
         let second = store.create("Survival Pack", "1.21.1").unwrap();
 
         assert_ne!(first.id, second.id);
-        assert_ne!(store.game_dir(&first).unwrap(), store.game_dir(&second).unwrap());
+        assert_ne!(
+            store.game_dir(&first).unwrap(),
+            store.game_dir(&second).unwrap()
+        );
         let second_store = Store::new(&root);
         assert_eq!(
             store.shared_minecraft_dir(),

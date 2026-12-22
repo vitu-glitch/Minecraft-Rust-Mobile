@@ -816,8 +816,10 @@ impl Title {
             if let Some(action) = b.action.filter(|_| !self.preparing) {
                 crate::widgets::declare_action(action, [b.x, b.y, b.w, button_h], b.enabled);
             }
-            let inside =
-                cursor.0 >= b.x && cursor.0 < b.x + b.w && cursor.1 >= b.y && cursor.1 < b.y + button_h;
+            let inside = cursor.0 >= b.x
+                && cursor.0 < b.x + b.w
+                && cursor.1 >= b.y
+                && cursor.1 < b.y + button_h;
             crate::widgets::narratable(|| self.button_narration(&b).hovered(inside));
             crate::widgets::widget_cursor(inside, b.enabled);
             if inside && let Some(key) = self.button_tooltip(b.id) {

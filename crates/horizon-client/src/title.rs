@@ -113,7 +113,12 @@ fn recover_issues(dir: &Path) -> [Option<crate::save::DatIssue>; 2] {
 pub(super) fn title_logo_bounds(w: f32) -> [f32; 4] {
     if cfg!(target_os = "android") {
         let logo_w = (w * 0.58).clamp(240.0, 640.0);
-        [((w - logo_w) * 0.5).floor(), 12.0, logo_w, logo_w * (44.0 / 256.0)]
+        [
+            ((w - logo_w) * 0.5).floor(),
+            12.0,
+            logo_w,
+            logo_w * (44.0 / 256.0),
+        ]
     } else {
         [((w / 2.0).floor() - 128.0), 30.0, 256.0, 44.0]
     }
@@ -4259,7 +4264,10 @@ mod classic_tests {
                 assert!(button.enabled);
                 assert!(button.label.contains(label));
                 if id == 8 {
-                    assert_eq!(title.click(x + 10.0, button.y + button_h / 2.0, (w, h)), (Action::Launcher, true));
+                    assert_eq!(
+                        title.click(x + 10.0, button.y + button_h / 2.0, (w, h)),
+                        (Action::Launcher, true)
+                    );
                     title.mode = Mode::Main;
                 }
             }
@@ -4273,14 +4281,23 @@ mod classic_tests {
             assert_eq!((profile.x, profile.w, profile.height()), (12.0, 96.0, 28.0));
             assert_eq!(profile.label, "Profile");
             assert_eq!(profile.leading, Some(("bedrock/ui/icon_steve", 16.0)));
-            assert_eq!((servers.x, servers.y, servers.w, servers.height()), (114.0, bottom_y, 88.0, 28.0));
+            assert_eq!(
+                (servers.x, servers.y, servers.w, servers.height()),
+                (114.0, bottom_y, 88.0, 28.0)
+            );
             assert_eq!(servers.label, "Servers");
             assert_eq!(servers.icon, Some(("bedrock/ui/icon_multiplayer", 16.0)));
-            assert_eq!((friends.x, friends.y, friends.w, friends.height()), (208.0, bottom_y, 32.0, 28.0));
+            assert_eq!(
+                (friends.x, friends.y, friends.w, friends.height()),
+                (208.0, bottom_y, 32.0, 28.0)
+            );
             assert_eq!(friends.icon, Some(("friends/friends", 16.0)));
             assert_eq!(dressing_room.label, "Dressing Room");
             assert_eq!((profile.y, dressing_room.y), (bottom_y, bottom_y));
-            assert_eq!((dressing_room.x, dressing_room.w, dressing_room.height()), (w - 132.0, 120.0, 28.0));
+            assert_eq!(
+                (dressing_room.x, dressing_room.w, dressing_room.height()),
+                (w - 132.0, 120.0, 28.0)
+            );
         }
     }
 
@@ -4289,13 +4306,9 @@ mod classic_tests {
         if !cfg!(target_os = "android") {
             return;
         }
-        let saves = std::env::temp_dir()
-            .join(format!("starling-bedrock-title-{}", std::process::id()));
-        let mut title = Title::new(
-            saves,
-            Path::new("/nonexistent/horizon-test-resources"),
-            "",
-        );
+        let saves =
+            std::env::temp_dir().join(format!("starling-bedrock-title-{}", std::process::id()));
+        let mut title = Title::new(saves, Path::new("/nonexistent/horizon-test-resources"), "");
         let buttons = title.buttons(480.0, 320.0);
         let center = |id: u8| {
             let button = buttons.iter().find(|button| button.id == id).unwrap();

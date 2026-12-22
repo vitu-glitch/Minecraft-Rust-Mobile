@@ -11572,9 +11572,7 @@ pub(crate) fn run_with(
         log::warn!("Original Android control textures: {e}");
     }
     #[cfg(target_os = "android")]
-    if options.execution_role.is_client()
-        && vanilla_root.join("horizon-resources.json").is_file()
-    {
+    if options.execution_role.is_client() && vanilla_root.join("horizon-resources.json").is_file() {
         let root = vanilla_root.clone();
         let _ = std::thread::Builder::new()
             .name("bedrock UI assets".into())

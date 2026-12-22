@@ -68,15 +68,10 @@ fn import_with_download(
     store: &Store,
     progress: &dyn Fn(&str, f32),
     cancelled: &dyn Fn() -> bool,
-    download: &dyn Fn(
-        &FileRef,
-        &Path,
-        &dyn Fn(f32),
-        &dyn Fn() -> bool,
-    ) -> Result<PathBuf, String>,
+    download: &dyn Fn(&FileRef, &Path, &dyn Fn(f32), &dyn Fn() -> bool) -> Result<PathBuf, String>,
 ) -> Result<JavaInstance, String> {
-    let metadata = fs::metadata(archive_path)
-        .map_err(|e| format!("Could not inspect the modpack: {e}"))?;
+    let metadata =
+        fs::metadata(archive_path).map_err(|e| format!("Could not inspect the modpack: {e}"))?;
     if !metadata.is_file() || metadata.len() > MAX_ARCHIVE_BYTES {
         return Err("The .mrpack is not a regular file or exceeds 256 MiB.".into());
     }
@@ -119,7 +114,9 @@ fn import_with_download(
             }
             let relative = item.relative.to_string_lossy().replace('\\', "/");
             if !seen.insert(relative.to_ascii_lowercase()) {
-                return Err(format!("The pack contains the same target more than once: {relative}"));
+                return Err(format!(
+                    "The pack contains the same target more than once: {relative}"
+                ));
             }
             let target = game.join(&item.relative);
             let parent = target
@@ -127,7 +124,9 @@ fn import_with_download(
                 .ok_or_else(|| format!("Invalid modpack file path: {relative}"))?;
             ensure_safe_directory(&game, parent)?;
             if target.exists() {
-                return Err(format!("The pack would overwrite an existing file: {relative}"));
+                return Err(format!(
+                    "The pack would overwrite an existing file: {relative}"
+                ));
             }
             let step = completed;
             let last_bucket = std::cell::Cell::new(u32::MAX);
@@ -137,7 +136,10 @@ fn import_with_download(
                 if last_bucket.get() != bucket {
                     last_bucket.set(bucket);
                     progress(
-                        &format!("Downloading {relative}: {}%", bucket.saturating_mul(5).min(100)),
+                        &format!(
+                            "Downloading {relative}: {}%",
+                            bucket.saturating_mul(5).min(100)
+                        ),
                         (step as f32 + within) / total_steps as f32,
                     );
                 }
@@ -145,7 +147,9 @@ fn import_with_download(
             let downloaded = download(&item.file, parent, &update, cancelled)
                 .map_err(|e| format!("{relative}: {e}"))?;
             if downloaded != target && downloaded.file_name() != target.file_name() {
-                return Err(format!("The downloader returned the wrong filename for {relative}."));
+                return Err(format!(
+                    "The downloader returned the wrong filename for {relative}."
+                ));
             }
             if downloaded != target {
                 fs::rename(&downloaded, &target)
@@ -184,9 +188,19 @@ fn import_with_download(
 fn read_pack(
     archive_path: &Path,
     display_name: &str,
-) -> Result<(Value, String, Option<Loader>, String, String, Vec<DownloadFile>), String> {
-    let file = fs::File::open(archive_path)
-        .map_err(|e| format!("Could not open the .mrpack: {e}"))?;
+) -> Result<
+    (
+        Value,
+        String,
+        Option<Loader>,
+        String,
+        String,
+        Vec<DownloadFile>,
+    ),
+    String,
+> {
+    let file =
+        fs::File::open(archive_path).map_err(|e| format!("Could not open the .mrpack: {e}"))?;
     let mut zip = zip::ZipArchive::new(file)
         .map_err(|e| format!("The selected file is not a valid ZIP/.mrpack: {e}"))?;
     if zip.len() > MAX_ENTRIES {
@@ -208,7 +222,10 @@ fn read_pack(
         if !names.insert(key) {
             return Err(format!("The .mrpack contains a duplicate path: {raw}"));
         }
-        if entry.unix_mode().is_some_and(|mode| mode & 0o170000 == 0o120000) {
+        if entry
+            .unix_mode()
+            .is_some_and(|mode| mode & 0o170000 == 0o120000)
+        {
             return Err(format!("The .mrpack contains a symbolic link: {raw}"));
         }
         if raw == INDEX {
@@ -225,7 +242,9 @@ fn read_pack(
         }
     }
     if index_text.is_empty() {
-        return Err(format!("The archive has no {INDEX}; it is not a Modrinth .mrpack."));
+        return Err(format!(
+            "The archive has no {INDEX}; it is not a Modrinth .mrpack."
+        ));
     }
     let index: Value = serde_json::from_slice(&index_text)
         .map_err(|e| format!("The Modrinth index is invalid: {e}"))?;
@@ -258,9 +277,9 @@ fn read_pack(
             .ok_or_else(|| format!("The modpack's {key} dependency has no version."))?;
         if version.is_empty()
             || version.len() > 64
-            || !version.bytes().all(|b| {
-                b.is_ascii_alphanumeric() || matches!(b, b'.' | b'-' | b'_' | b'+')
-            })
+            || !version
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'-' | b'_' | b'+'))
         {
             return Err(format!("The modpack's {key} version is invalid."));
         }
@@ -281,10 +300,7 @@ fn read_pack(
                 .map(|name| name.to_string_lossy().into_owned())
         })
         .unwrap_or_else(|| "Imported Java Pack".into());
-    let version_id = index["versionId"]
-        .as_str()
-        .unwrap_or("unknown")
-        .to_owned();
+    let version_id = index["versionId"].as_str().unwrap_or("unknown").to_owned();
 
     let files = index["files"]
         .as_array()
@@ -299,9 +315,7 @@ fn read_pack(
         if item["env"]["client"].as_str() == Some("unsupported") {
             continue;
         }
-        let relative = item["path"]
-            .as_str()
-            .ok_or("A modpack file has no path.")?;
+        let relative = item["path"].as_str().ok_or("A modpack file has no path.")?;
         let path = safe_relative(relative)?;
         let key = relative.to_ascii_lowercase();
         if !destinations.insert(key) {
@@ -313,7 +327,9 @@ fn read_pack(
         let sha256 = hashes["sha256"].as_str().map(str::to_ascii_lowercase);
         let sha1 = hashes["sha1"].as_str().map(str::to_ascii_lowercase);
         if sha512.is_none() && sha256.is_none() && sha1.is_none() {
-            return Err(format!("{relative} has no supported checksum; it cannot be installed safely."));
+            return Err(format!(
+                "{relative} has no supported checksum; it cannot be installed safely."
+            ));
         }
         let size = item["fileSize"]
             .as_u64()
@@ -378,10 +394,12 @@ fn validate_archive_name(name: &str, is_dir: bool) -> Result<(), String> {
         name
     };
     if path_text.is_empty()
-        || !Path::new(path_text).components().all(|component| {
-            matches!(component, Component::Normal(_))
-        })
-        || path_text.split('/').any(|part| part.is_empty() || part == "." || part == "..")
+        || !Path::new(path_text)
+            .components()
+            .all(|component| matches!(component, Component::Normal(_)))
+        || path_text
+            .split('/')
+            .any(|part| part.is_empty() || part == "." || part == "..")
     {
         return Err(format!("The .mrpack contains an unsafe path: {name}"));
     }
@@ -428,7 +446,10 @@ fn ensure_safe_directory(root: &Path, directory: &Path) -> Result<(), String> {
         current.push(name);
         match fs::symlink_metadata(&current) {
             Ok(metadata) if metadata.file_type().is_symlink() || !metadata.is_dir() => {
-                return Err(format!("Refusing a redirected instance folder: {}", current.display()));
+                return Err(format!(
+                    "Refusing a redirected instance folder: {}",
+                    current.display()
+                ));
             }
             Ok(_) => {}
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
@@ -490,10 +511,7 @@ fn extract_overrides(
         if entry.is_dir() {
             continue;
         }
-        let raw = entry
-            .name()
-            .map_err(|e| e.to_string())?
-            .into_owned();
+        let raw = entry.name().map_err(|e| e.to_string())?.into_owned();
         let relative = raw
             .strip_prefix("overrides/")
             .or_else(|| raw.strip_prefix("client-overrides/"));
@@ -503,7 +521,9 @@ fn extract_overrides(
         let path = safe_relative(relative)?;
         let key = relative.to_ascii_lowercase();
         if !seen.insert(key) {
-            return Err(format!("The pack contains duplicate target files: {relative}"));
+            return Err(format!(
+                "The pack contains duplicate target files: {relative}"
+            ));
         }
         let expected = entry.size();
         if expanded.saturating_add(expected) > MAX_EXPANDED_BYTES {
@@ -513,7 +533,9 @@ fn extract_overrides(
         let parent = target.parent().ok_or("Invalid override destination")?;
         ensure_safe_directory(game, parent)?;
         if target.exists() {
-            return Err(format!("The modpack has a duplicate override file: {relative}"));
+            return Err(format!(
+                "The modpack has a duplicate override file: {relative}"
+            ));
         }
         let part = parent.join(format!(
             ".{}.{}.part",
@@ -601,10 +623,12 @@ mod tests {
             }
         });
         let mut zip = zip::ZipWriter::new(fs::File::create(path).unwrap());
-        zip.start_file(INDEX, zip::write::SimpleFileOptions::default()).unwrap();
+        zip.start_file(INDEX, zip::write::SimpleFileOptions::default())
+            .unwrap();
         zip.write_all(index.to_string().as_bytes()).unwrap();
         for (name, bytes) in extra {
-            zip.start_file(*name, zip::write::SimpleFileOptions::default()).unwrap();
+            zip.start_file(*name, zip::write::SimpleFileOptions::default())
+                .unwrap();
             zip.write_all(bytes).unwrap();
         }
         zip.finish().unwrap();
@@ -620,7 +644,10 @@ mod tests {
         assert_eq!(minecraft, "1.21.1");
         assert_eq!(
             loader,
-            Some(Loader { kind: LoaderKind::Fabric, version: "0.16.9".into() })
+            Some(Loader {
+                kind: LoaderKind::Fabric,
+                version: "0.16.9".into()
+            })
         );
         assert_eq!(name, "Example Java Pack");
         assert_eq!(version, "pack-test-1");
@@ -654,18 +681,31 @@ mod tests {
                 fs::write(&path, downloaded).unwrap();
                 Ok(path)
             },
-        ).unwrap();
+        )
+        .unwrap();
         assert_eq!(instance.name, "Example Java Pack");
         assert_eq!(
             instance.loader,
-            Some(Loader { kind: LoaderKind::Fabric, version: "0.16.9".into() })
+            Some(Loader {
+                kind: LoaderKind::Fabric,
+                version: "0.16.9".into()
+            })
         );
         let game = store.game_dir(&instance).unwrap();
         assert_eq!(fs::read(game.join("mods/example.jar")).unwrap(), downloaded);
-        assert_eq!(fs::read(game.join("config/example.cfg")).unwrap(), b"setting=true");
+        assert_eq!(
+            fs::read(game.join("config/example.cfg")).unwrap(),
+            b"setting=true"
+        );
         assert_eq!(fs::read(game.join("options.txt")).unwrap(), b"fov:0.5");
         assert!(!game.join("server.properties").exists());
-        assert!(store.instance_dir(&instance).unwrap().join("modpack.json").is_file());
+        assert!(
+            store
+                .instance_dir(&instance)
+                .unwrap()
+                .join("modpack.json")
+                .is_file()
+        );
         let _ = fs::remove_dir_all(root);
     }
 
@@ -697,10 +737,12 @@ mod tests {
         );
         assert!(result.is_err());
         assert!(store.list().unwrap().is_empty());
-        assert!(fs::read_dir(root.join("private/java-instances"))
-            .unwrap()
-            .next()
-            .is_none());
+        assert!(
+            fs::read_dir(root.join("private/java-instances"))
+                .unwrap()
+                .next()
+                .is_none()
+        );
         let _ = fs::remove_dir_all(root);
     }
 
@@ -727,7 +769,8 @@ mod tests {
             "files": files
         });
         let mut zip = zip::ZipWriter::new(fs::File::create(&file).unwrap());
-        zip.start_file(INDEX, zip::write::SimpleFileOptions::default()).unwrap();
+        zip.start_file(INDEX, zip::write::SimpleFileOptions::default())
+            .unwrap();
         zip.write_all(index.to_string().as_bytes()).unwrap();
         zip.finish().unwrap();
         let error = match read_pack(&file, "large-pack.mrpack") {
@@ -755,7 +798,8 @@ mod tests {
             }]
         });
         let mut zip = zip::ZipWriter::new(fs::File::create(&file).unwrap());
-        zip.start_file(INDEX, zip::write::SimpleFileOptions::default()).unwrap();
+        zip.start_file(INDEX, zip::write::SimpleFileOptions::default())
+            .unwrap();
         zip.write_all(index.to_string().as_bytes()).unwrap();
         zip.finish().unwrap();
         assert!(read_pack(&file, "fallback.mrpack").is_err());

@@ -21,7 +21,10 @@ fn git_blob_sha1(bytes: &[u8]) -> String {
     let mut hash = sha1::Sha1::new();
     hash.update(format!("blob {}\0", bytes.len()).as_bytes());
     hash.update(bytes);
-    hash.finalize().iter().map(|byte| format!("{byte:02x}")).collect()
+    hash.finalize()
+        .iter()
+        .map(|byte| format!("{byte:02x}"))
+        .collect()
 }
 
 /// Maps an official Mojang resource-pack texture path to the classic asset path used by
@@ -32,7 +35,9 @@ fn runtime_texture_alias(source: &str, name: &str) -> Result<std::path::PathBuf,
         .ok_or_else(|| format!("Unexpected Bedrock texture source path: {source}"))?;
     let source_path = Path::new(relative);
     if source_path.as_os_str().is_empty()
-        || source_path.components().any(|component| !matches!(component, Component::Normal(_)))
+        || source_path
+            .components()
+            .any(|component| !matches!(component, Component::Normal(_)))
     {
         return Err(format!("Invalid Bedrock texture source path: {source}"));
     }
@@ -50,7 +55,9 @@ fn runtime_texture_alias(source: &str, name: &str) -> Result<std::path::PathBuf,
 fn safe_asset_name(name: &str) -> Result<(), String> {
     let path = Path::new(name);
     if name.is_empty()
-        || path.components().any(|component| !matches!(component, Component::Normal(_)))
+        || path
+            .components()
+            .any(|component| !matches!(component, Component::Normal(_)))
         || path.components().count() != 1
         || !name.is_ascii()
     {
@@ -73,9 +80,7 @@ fn fetch_verified(
     if expected_size > MAX_FILE_BYTES {
         return Err(format!("Bedrock UI file exceeds 1 MiB: {source}"));
     }
-    let url = format!(
-        "https://raw.githubusercontent.com/{repository}/{revision}/{source}"
-    );
+    let url = format!("https://raw.githubusercontent.com/{repository}/{revision}/{source}");
     let mut bytes = Vec::with_capacity(expected_size as usize);
     agent
         .get(&url)
@@ -92,9 +97,14 @@ fn fetch_verified(
 }
 
 fn write_atomically(path: &Path, bytes: &[u8]) -> Result<(), String> {
-    let parent = path.parent().ok_or_else(|| format!("No parent folder for {}", path.display()))?;
+    let parent = path
+        .parent()
+        .ok_or_else(|| format!("No parent folder for {}", path.display()))?;
     fs::create_dir_all(parent).map_err(|error| format!("{}: {error}", parent.display()))?;
-    let extension = path.extension().and_then(|value| value.to_str()).unwrap_or("tmp");
+    let extension = path
+        .extension()
+        .and_then(|value| value.to_str())
+        .unwrap_or("tmp");
     let part = path.with_extension(format!("{extension}.bedrock-part"));
     fs::write(&part, bytes).map_err(|error| format!("{}: {error}", part.display()))?;
     fs::rename(&part, path).map_err(|error| {
@@ -111,22 +121,35 @@ fn nineslice_mcmeta(source: &[u8], name: &str) -> Result<Vec<u8>, String> {
         .as_array()
         .filter(|values| values.len() == 2)
         .ok_or_else(|| format!("{name}: missing base_size"))?;
-    let width = size[0].as_u64().filter(|value| *value > 0)
+    let width = size[0]
+        .as_u64()
+        .filter(|value| *value > 0)
         .ok_or_else(|| format!("{name}: invalid base width"))?;
-    let height = size[1].as_u64().filter(|value| *value > 0)
+    let height = size[1]
+        .as_u64()
+        .filter(|value| *value > 0)
         .ok_or_else(|| format!("{name}: invalid base height"))?;
     let border_value = &value["nineslice_size"];
     let edges = if let Some(value) = border_value.as_u64() {
         [value; 4]
     } else {
-        let values = border_value.as_array()
+        let values = border_value
+            .as_array()
             .filter(|values| values.len() == 4)
             .ok_or_else(|| format!("{name}: invalid nineslice_size"))?;
         [
-            values[0].as_u64().ok_or_else(|| format!("{name}: invalid left border"))?,
-            values[1].as_u64().ok_or_else(|| format!("{name}: invalid top border"))?,
-            values[2].as_u64().ok_or_else(|| format!("{name}: invalid right border"))?,
-            values[3].as_u64().ok_or_else(|| format!("{name}: invalid bottom border"))?,
+            values[0]
+                .as_u64()
+                .ok_or_else(|| format!("{name}: invalid left border"))?,
+            values[1]
+                .as_u64()
+                .ok_or_else(|| format!("{name}: invalid top border"))?,
+            values[2]
+                .as_u64()
+                .ok_or_else(|| format!("{name}: invalid right border"))?,
+            values[3]
+                .as_u64()
+                .ok_or_else(|| format!("{name}: invalid bottom border"))?,
         ]
     };
     let meta = json!({
@@ -152,13 +175,22 @@ fn nineslice_mcmeta(source: &[u8], name: &str) -> Result<Vec<u8>, String> {
 /// Existing textures are checked against Git blob SHA-1; changed/corrupt files are replaced.
 pub fn fetch(root: &Path) -> Result<usize, String> {
     if !root.join("assets/minecraft").is_dir() {
-        return Err(format!("{} holds no prepared Minecraft resources", root.display()));
+        return Err(format!(
+            "{} holds no prepared Minecraft resources",
+            root.display()
+        ));
     }
     let manifest: Value = serde_json::from_str(MANIFEST)
         .map_err(|error| format!("Invalid Bedrock UI manifest: {error}"))?;
-    let repository = manifest["repository"].as_str().ok_or("Missing Bedrock UI repository")?;
-    let revision = manifest["revision"].as_str().ok_or("Missing Bedrock UI revision")?;
-    let files = manifest["files"].as_array().ok_or("Missing Bedrock UI files")?;
+    let repository = manifest["repository"]
+        .as_str()
+        .ok_or("Missing Bedrock UI repository")?;
+    let revision = manifest["revision"]
+        .as_str()
+        .ok_or("Missing Bedrock UI revision")?;
+    let files = manifest["files"]
+        .as_array()
+        .ok_or("Missing Bedrock UI files")?;
     if files.len() > 256 {
         return Err("Too many Bedrock UI assets in manifest".into());
     }
@@ -168,17 +200,24 @@ pub fn fetch(root: &Path) -> Result<usize, String> {
         .timeout_read(Duration::from_secs(30))
         .build();
     let directory = root.join(UI_FOLDER);
-    fs::create_dir_all(&directory)
-        .map_err(|error| format!("{}: {error}", directory.display()))?;
+    fs::create_dir_all(&directory).map_err(|error| format!("{}: {error}", directory.display()))?;
 
     let mut written = 0usize;
     for entry in files {
-        let name = entry["name"].as_str().ok_or("Missing Bedrock UI asset name")?;
-        let source = entry["source"].as_str().ok_or("Missing Bedrock UI source")?;
-        let sha1 = entry["sha1"].as_str().ok_or("Missing Bedrock UI Git hash")?;
+        let name = entry["name"]
+            .as_str()
+            .ok_or("Missing Bedrock UI asset name")?;
+        let source = entry["source"]
+            .as_str()
+            .ok_or("Missing Bedrock UI source")?;
+        let sha1 = entry["sha1"]
+            .as_str()
+            .ok_or("Missing Bedrock UI Git hash")?;
         let size = entry["size"].as_u64().ok_or("Missing Bedrock UI size")?;
         safe_asset_name(name)?;
-        let kind = entry["kind"].as_str().ok_or("Missing Bedrock UI asset kind")?;
+        let kind = entry["kind"]
+            .as_str()
+            .ok_or("Missing Bedrock UI asset kind")?;
 
         match kind {
             "png" => {
@@ -191,10 +230,10 @@ pub fn fetch(root: &Path) -> Result<usize, String> {
                 // the same original images through the classic textures/ui names (ui/sprint,
                 // ui/attack, ui/heart, etc.). Keep both names in the private resource overlay.
                 let direct = root.join("assets/minecraft/textures").join(relative_path);
-                let sprite_ok = fs::read(&target)
-                    .is_ok_and(|existing| git_blob_sha1(&existing) == sha1);
-                let direct_ok = fs::read(&direct)
-                    .is_ok_and(|existing| git_blob_sha1(&existing) == sha1);
+                let sprite_ok =
+                    fs::read(&target).is_ok_and(|existing| git_blob_sha1(&existing) == sha1);
+                let direct_ok =
+                    fs::read(&direct).is_ok_and(|existing| git_blob_sha1(&existing) == sha1);
                 if !sprite_ok || !direct_ok {
                     let bytes = fetch_verified(&agent, repository, revision, source, size, sha1)?;
                     if !sprite_ok {
@@ -209,7 +248,9 @@ pub fn fetch(root: &Path) -> Result<usize, String> {
             }
             "nine_slice" => {
                 if name.ends_with(".png") {
-                    return Err(format!("Unexpected .png extension on metadata name: {name}"));
+                    return Err(format!(
+                        "Unexpected .png extension on metadata name: {name}"
+                    ));
                 }
                 let image_name = format!("{name}.png");
                 safe_asset_name(&image_name)?;
@@ -219,7 +260,8 @@ pub fn fetch(root: &Path) -> Result<usize, String> {
                 let stamp = directory.join(format!("{image_name}.source-sha1"));
                 let current_stamp = fs::read_to_string(&stamp).ok();
                 if current_stamp.as_deref() != Some(sha1) || !target.is_file() {
-                    let source_bytes = fetch_verified(&agent, repository, revision, source, size, sha1)?;
+                    let source_bytes =
+                        fetch_verified(&agent, repository, revision, source, size, sha1)?;
                     let meta = nineslice_mcmeta(&source_bytes, name)?;
                     write_atomically(&target, &meta)?;
                     write_atomically(&stamp, sha1.as_bytes())?;
@@ -232,12 +274,21 @@ pub fn fetch(root: &Path) -> Result<usize, String> {
 
     // Keep Mojang's exact terms beside the runtime-fetched images.
     if let Some(license) = manifest.get("license") {
-        let source = license["source"].as_str().ok_or("Missing Bedrock UI license source")?;
-        let sha1 = license["sha1"].as_str().ok_or("Missing Bedrock UI license hash")?;
-        let size = license["size"].as_u64().ok_or("Missing Bedrock UI license size")?;
+        let source = license["source"]
+            .as_str()
+            .ok_or("Missing Bedrock UI license source")?;
+        let sha1 = license["sha1"]
+            .as_str()
+            .ok_or("Missing Bedrock UI license hash")?;
+        let size = license["size"]
+            .as_u64()
+            .ok_or("Missing Bedrock UI license size")?;
         let target = root.join(LICENSE_PATH);
         let existing = fs::read(&target).ok();
-        if existing.as_deref().is_none_or(|bytes| git_blob_sha1(bytes) != sha1) {
+        if existing
+            .as_deref()
+            .is_none_or(|bytes| git_blob_sha1(bytes) != sha1)
+        {
             let bytes = fetch_verified(&agent, repository, revision, source, size, sha1)?;
             write_atomically(&target, &bytes)?;
             written += 1;
@@ -360,7 +411,10 @@ mod tests {
             let source = entry["source"].as_str().unwrap();
             let kind = entry["kind"].as_str().unwrap();
             safe_asset_name(name).unwrap();
-            assert!(names.insert(name), "duplicate Bedrock UI asset name: {name}");
+            assert!(
+                names.insert(name),
+                "duplicate Bedrock UI asset name: {name}"
+            );
             assert!(source.starts_with("resource_pack/textures/"), "{source}");
             assert!(!source.contains(".."), "{source}");
             match kind {

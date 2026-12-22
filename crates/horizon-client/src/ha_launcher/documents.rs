@@ -344,7 +344,10 @@ fn stage(request: Request, mut input: std::fs::File, name: String) -> Result<()>
             return Err("Choose a Modrinth .mrpack file.".into());
         }
         std::fs::create_dir_all(&request.cache)?;
-        if std::fs::symlink_metadata(&request.cache)?.file_type().is_symlink() {
+        if std::fs::symlink_metadata(&request.cache)?
+            .file_type()
+            .is_symlink()
+        {
             return Err("Refusing a redirected Java modpack import cache".into());
         }
         let stamp = SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos();
@@ -368,7 +371,10 @@ fn stage(request: Request, mut input: std::fs::File, name: String) -> Result<()>
             if CANCEL.load(Ordering::Relaxed) {
                 return Err("Modpack import cancelled".into());
             }
-            notice("Checking Modrinth modpack and downloading its files…", false);
+            notice(
+                "Checking Modrinth modpack and downloading its files…",
+                false,
+            );
             let store = crate::ha_launcher::java_instances::Store::new(&request.home);
             let imported = crate::ha_launcher::java_modpack::import(
                 &staged,

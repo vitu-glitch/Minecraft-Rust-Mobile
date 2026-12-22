@@ -246,10 +246,8 @@ mod tests {
     use std::io::Cursor;
 
     fn scratch() -> PathBuf {
-        let path = std::env::temp_dir().join(format!(
-            "starling-download-cancel-{}",
-            std::process::id()
-        ));
+        let path =
+            std::env::temp_dir().join(format!("starling-download-cancel-{}", std::process::id()));
         let _ = fs::remove_dir_all(&path);
         fs::create_dir_all(&path).unwrap();
         path
