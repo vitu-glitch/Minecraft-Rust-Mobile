@@ -126,7 +126,7 @@ fn draw_logo(atlas: &HudAtlas, batch: &mut HudBatch, w: f32) {
         "gui/title/minecraft",
         [x, y, logo_w, logo_h],
         256.0,
-        44.0,
+        64.0,
     );
     // The original Bedrock title has no Java Edition banner. The Android build therefore
     // leaves the wordmark clean; desktop keeps Starling's RUST EDITION banner unchanged.
