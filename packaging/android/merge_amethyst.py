@@ -189,7 +189,28 @@ def patch_pojav_identity(app: Path) -> None:
         if legacy_storage not in content:
             raise SystemExit("Could not find Amethyst's default storage path to migrate.")
         content = content.replace(legacy_storage, 'public static String DIR_GAME_HOME = null;')
+        old_storage_root = """    private static File getPojavStorageRoot(Context ctx) {
+        if(SDK_INT >= 29) {
+            return ctx.getExternalFilesDir(null);
+        }else{
+            return new File(Environment.getExternalStorageDirectory(),"games/Amethyst");
+        }
+    }"""
+        new_storage_root = """    private static File getPojavStorageRoot(Context ctx) {
+        return ctx.getExternalFilesDir(null);
+    }"""
+        if old_storage_root not in content:
+            raise SystemExit("Could not find Amethyst's storage root implementation.")
+        content = content.replace(old_storage_root, new_storage_root)
         tools_file.write_text(content, encoding="utf-8")
+
+    storage_activity = app / "src/main/java/net/kdt/pojavlaunch/TestStorageActivity.java"
+    content = storage_activity.read_text(encoding="utf-8")
+    permission_gate = "        if(Build.VERSION.SDK_INT >= 23 && Build.VERSION.SDK_INT < 29 && !isStorageAllowed(this)) requestStoragePermission();\\n        else exit();"
+    if permission_gate not in content:
+        raise SystemExit("Could not find the legacy shared-storage permission gate.")
+    content = content.replace(permission_gate, "        exit();")
+    storage_activity.write_text(content, encoding="utf-8")
 
     strings = app / "src/main/res/values/strings.xml"
     if strings.is_file():
