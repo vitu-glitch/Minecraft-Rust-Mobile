@@ -621,7 +621,12 @@ impl Game<'_> {
         self.mob_preview(&mob, data, batch, rect, size, 0.0625, centre, turn, false);
         let atlas = &self.gui.atlas;
         let name_x = (mid - HudBatch::text_width(atlas, &player.name) / 2.0).floor();
-        batch.text(atlas, &player.name, name_x, y0 - 22.0, u32::MAX, true);
+        let name_y = if cfg!(target_os = "android") {
+            y0 - 22.0
+        } else {
+            y0 - 8.0
+        };
+        batch.text(atlas, &player.name, name_x, name_y, u32::MAX, true);
         if let Some([bx, by, bw]) = layout.button {
             let hover = ui::hovered(self.cursor, bx, by, bw, 20.0);
             let label = Text::literal("Customize...");
