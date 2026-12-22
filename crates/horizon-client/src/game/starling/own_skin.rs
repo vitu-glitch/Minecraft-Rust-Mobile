@@ -10,9 +10,11 @@ use horizon_client::{
     hud::HudBatch,
     mobs::{Mob, MobData, MobType},
     offline_name,
+    options_ui::Page,
     own_skin::{self, SkinChoice},
     text::Text,
     title::Mode,
+    ui,
 };
 use horizon_core::geometry::Vec3;
 use std::path::{Path, PathBuf};
@@ -93,27 +95,53 @@ struct TitleLayout {
     model: [f32; 4],
     /// GUI pixels a block.
     size: f32,
+    /// Desktop's skin-customization button; Android uses Dressing Room in the footer instead.
+    button: Option<[f32; 3]>,
 }
 
-/// Bedrock's paper-doll preview occupies the right side of the centered title controls.
+const BUTTON_WIDTH: f32 = 90.0;
+
+/// Bedrock's paper doll on Android; the desktop keeps its previous right-hand preview and
+/// Customize button. Both layouts keep the same real player model and drag-to-rotate behavior.
 fn title_layout_in(w: f32, h: f32) -> Option<TitleLayout> {
     let (w, h) = (w.ceil(), h.ceil());
-    let mid = (w * 0.82).floor();
-    let size = (h * 0.15).min(72.0).min(((w - mid - 8.0) / 0.7).max(0.0)).floor();
-    if size < 16.0 {
-        return None;
+    if cfg!(target_os = "android") {
+        let mid = (w * 0.82).floor();
+        let size = (h * 0.13).min(72.0).min(((w - mid - 8.0) / 0.7).max(0.0)).floor();
+        if size < 16.0 {
+            return None;
+        }
+        let feet = (h * 0.74).floor();
+        Some(TitleLayout {
+            model: [
+                mid - 0.7 * size,
+                feet - 2.0 * size,
+                mid + 0.7 * size,
+                feet + 0.1 * size,
+            ],
+            size,
+            button: None,
+        })
+    } else {
+        let left = (w / 2.0).floor() + 100.0;
+        let room = w - left;
+        if room < BUTTON_WIDTH + 8.0 {
+            return None;
+        }
+        let size = (h * 0.19).min(room / 1.6).min(72.0).floor();
+        let mid = ((left + w) / 2.0).floor();
+        let feet = (h * 0.74).floor();
+        Some(TitleLayout {
+            model: [
+                mid - 0.7 * size,
+                feet - 2.0 * size,
+                mid + 0.7 * size,
+                feet + 0.1 * size,
+            ],
+            size,
+            button: Some([mid - BUTTON_WIDTH / 2.0, feet + 6.0, BUTTON_WIDTH]),
+        })
     }
-    let feet = (h * 0.74).floor();
-    Some(TitleLayout {
-        // `mob_preview` stands the feet 0.96 blocks under the box's middle.
-        model: [
-            mid - 0.7 * size,
-            feet - 2.0 * size,
-            mid + 0.7 * size,
-            feet + 0.1 * size,
-        ],
-        size,
-    })
 }
 
 impl Game<'_> {
@@ -497,16 +525,22 @@ impl Game<'_> {
         })
     }
 
-    /// Whether `cursor` is on the title screen's paper-doll preview.
+    /// Whether `cursor` is on the player or, on desktop, its Customize button.
     pub(in crate::game) fn title_player_at(&self, cursor: (f32, f32)) -> bool {
         self.on_title_player(cursor)
+            || (!cfg!(target_os = "android")
+                && self.title_layout_now().is_some_and(|layout| {
+                    layout.button.is_some_and(|[x, y, w]| ui::hovered(cursor, x, y, w, 20.0))
+                }))
     }
 
-    /// A press on the paper-doll preview begins its drag rotation. Dressing Room is the
-    /// dedicated skin-customization entry point, matching Bedrock's title screen.
+    /// A press turns the player; the desktop-only Customize button opens skin options.
     pub(in crate::game) fn press_title_player(&mut self) {
         if self.on_title_player(self.cursor) {
             self.own_skin.title_drag = Some((self.cursor.0, self.own_skin.title_turn));
+        } else if !cfg!(target_os = "android") && self.title_player_at(self.cursor) {
+            self.audio.play_button_click();
+            self.open_options_at(true, Page::Skin);
         }
     }
 
@@ -588,6 +622,11 @@ impl Game<'_> {
         let atlas = &self.gui.atlas;
         let name_x = (mid - HudBatch::text_width(atlas, &player.name) / 2.0).floor();
         batch.text(atlas, &player.name, name_x, y0 - 8.0, u32::MAX, true);
+        if let Some([bx, by, bw]) = layout.button {
+            let hover = ui::hovered(self.cursor, bx, by, bw, 20.0);
+            let label = Text::literal("Customize...");
+            ui::button(batch, atlas, bx, by, bw, 20.0, &label, true, hover);
+        }
     }
 
     /// The title screen's player's model (its skin and name come every frame): the world's
