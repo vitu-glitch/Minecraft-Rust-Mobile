@@ -9,7 +9,6 @@ merge. It never edits the checked-out Amethyst Git history.
 from __future__ import annotations
 
 import argparse
-import os
 import shutil
 import sys
 import xml.etree.ElementTree as ET
@@ -115,6 +114,7 @@ def patch_gradle(root: Path, app: Path, abi: str) -> None:
         ("'org.angelauramc.amethyst.debug'", "'io.github.juanluci.starling.preview'"),
         ("'org.angelauramc.amethyst.scoped.gamefolder.debug'", "'io.github.juanluci.starling.preview.scoped.gamefolder'"),
         ("'org.angelauramc.amethyst.scoped.controlfolder.debug'", "'io.github.juanluci.starling.preview.scoped.controlfolder'"),
+        ('ndkVersion = "27.3.13750724"', 'ndkVersion = "28.2.13676358"'),
     ]
     for old, new in replacements:
         if old not in content:
@@ -178,26 +178,61 @@ def patch_manifest(root: Path, app: Path) -> None:
     if application is None:
         raise SystemExit("Amethyst manifest has no <application>.")
 
-    # Starling owns the app entry point. Amethyst's launcher remains an
-    # internal Activity, reachable from the Java mode button.
+    # Pojav's Application must not initialize its account store, runtime manager,
+    # and background workers in Starling's own Rust processes. Keep every Java UI/game
+    # entry point in a dedicated process; only opening Java starts Pojav's Application.
     application.attrib.pop(a("process"), None)
+    application.set(a("name"), "io.github.juanluci.starling.StarlingApplication")
+    java_launcher_activities = {
+        ".MissingStorageActivity",
+        ".TestStorageActivity",
+        ".LauncherActivity",
+        ".ImportControlActivity",
+    }
+    java_game_activities = {
+        ".MainActivity",
+        ".CustomControlsActivity",
+        ".FatalErrorActivity",
+        ".ShowErrorActivity",
+        ".ExitActivity",
+    }
     for activity in list(application.findall("activity")):
-        if activity.get(a("name")) == ".TestStorageActivity":
+        name = activity.get(a("name"))
+        if name in java_launcher_activities:
+            activity.set(a("process"), ":java_launcher")
+        elif name in java_game_activities:
+            activity.set(a("process"), ":java_game")
+        if name == ".TestStorageActivity":
             for intent_filter in list(activity.findall("intent-filter")):
                 actions = [x.get(a("name")) for x in intent_filter.findall("action")]
                 if "android.intent.action.MAIN" in actions:
                     activity.remove(intent_filter)
             activity.set(a("exported"), "false")
 
+    for service in list(application.findall("service")):
+        name = service.get(a("name"))
+        if name == ".services.ProgressService":
+            service.set(a("process"), ":java_launcher")
+        elif name == ".services.GameService":
+            service.set(a("process"), ":java_game")
+
+    for provider in list(application.findall("provider")):
+        if provider.get(a("name")) == ".scoped.FolderProvider":
+            provider.set(a("process"), ":java_launcher")
+
     # Permissions Starling needs in addition to the Java launcher's set.
     for permission in (
+        "android.permission.INTERNET",
         "android.permission.ACCESS_NETWORK_STATE",
         "android.permission.MANAGE_EXTERNAL_STORAGE",
         "android.permission.WRITE_EXTERNAL_STORAGE",
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.REQUEST_INSTALL_PACKAGES",
+        "android.permission.FOREGROUND_SERVICE",
         "android.permission.FOREGROUND_SERVICE_DATA_SYNC",
         "android.permission.POST_NOTIFICATIONS",
+        "android.permission.VIBRATE",
+        "android.permission.RECORD_AUDIO",
     ):
         append_permission(manifest, permission)
 
@@ -205,7 +240,7 @@ def patch_manifest(root: Path, app: Path) -> None:
     launcher = add_child(application, "activity", {
         "name": "io.github.juanluci.starling.LauncherActivity",
         "exported": "true",
-        "process": ":launcher",
+        "process": ":starling_launcher",
         "taskAffinity": "io.github.juanluci.starling.preview.launcher",
         "excludeFromRecents": "true",
         "noHistory": "true",
@@ -226,6 +261,7 @@ def patch_manifest(root: Path, app: Path) -> None:
     game = add_child(application, "activity", {
         "name": "io.github.juanluci.starling.GameActivity",
         "exported": "true",
+        "process": ":starling",
         "launchMode": "singleTask",
         "screenOrientation": "sensorLandscape",
         "resizeableActivity": "false",
@@ -242,24 +278,27 @@ def patch_manifest(root: Path, app: Path) -> None:
     add_child(application, "activity", {
         "name": "io.github.juanluci.starling.DiagnosticsActivity",
         "exported": "true",
-        "process": ":diagnostics",
+        "process": ":starling_diagnostics",
         "theme": "@style/Starling.Game",
         "hardwareAccelerated": "false",
     })
     add_child(application, "service", {
         "name": "io.github.juanluci.starling.WorkService",
         "exported": "false",
+        "process": ":starling",
         "foregroundServiceType": "dataSync",
     })
     add_child(application, "provider", {
         "name": "io.github.juanluci.starling.UpdateProvider",
         "authorities": "io.github.juanluci.starling.preview.updates",
+        "process": ":starling_documents",
         "exported": "false",
         "grantUriPermissions": "true",
     })
     provider = add_child(application, "provider", {
         "name": "io.github.juanluci.starling.GameFolderProvider",
         "authorities": "io.github.juanluci.starling.preview.documents",
+        "process": ":starling_documents",
         "exported": "true",
         "process": ":documents",
         "grantUriPermissions": "true",
