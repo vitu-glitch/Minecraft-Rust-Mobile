@@ -891,7 +891,7 @@ pub fn paint(batch: &mut crate::hud::HudBatch, atlas: &crate::hud::HudAtlas, dra
                 let sprite_name = sprite.as_ref();
                 let bedrock_hotbar = BEDROCK_HOTBAR_SLOTS
                     .iter()
-                    .all(|tile| atlas.sprites.contains_key(tile))
+                    .all(|tile| atlas.sprites.contains_key(*tile))
                     && atlas.sprites.contains_key("ui/selected_hotbar_slot");
                 if bedrock_hotbar
                     && matches!(sprite_name, "hud/hotbar" | "hud/hotbar_selection")
