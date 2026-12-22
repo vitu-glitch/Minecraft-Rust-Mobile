@@ -944,11 +944,11 @@ public class StarlingActivity extends NativeActivity {
     /** Opens the Java Edition launcher bundled inside this same Minecraft Rust APK. */
     public boolean openJavaLauncher() {
         Intent intent = new Intent();
-        intent.setClassName(getPackageName(), "net.kdt.pojavlaunch.LauncherActivity");
+        intent.setClassName(getPackageName(), "net.kdt.pojavlaunch.TestStorageActivity");
         try {
             getPackageManager().getActivityInfo(
                     new android.content.ComponentName(
-                            getPackageName(), "net.kdt.pojavlaunch.LauncherActivity"),
+                            getPackageName(), "net.kdt.pojavlaunch.TestStorageActivity"),
                     0);
         } catch (android.content.pm.PackageManager.NameNotFoundException e) {
             return false;
