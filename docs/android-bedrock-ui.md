@@ -23,18 +23,22 @@ Marketplace services remain Starling's own.
 
 ## Main menu
 
-On Android, the main title screen now uses a centered Bedrock-inspired stack:
+On Android, the main title screen recreates Bedrock Pocket's main composition in Starling's
+native screen and input system:
 
+- A centered Minecraft wordmark sits above a centered Play / Settings / Modpacks stack.
+- Servers occupies the upper-left footer position; Friends and Profile sit along the lower-left
+  edge, while Dressing Room is anchored at the lower-right.
 - Play opens the existing world-selection screen.
 - Servers opens the existing multiplayer server screen (including its first-use online-play
   warning where applicable).
 - Modpacks opens the Starling launcher, whose Modpacks tab is the Modrinth catalog.
 - Settings opens the existing game settings.
-- Profile/account and Dressing Room/appearance shortcuts sit along the lower edge.
+- Profile/account and Dressing Room/appearance shortcuts remain interactive.
 
-The main buttons use Mojang's light/classic button sprites and converted nine-slice metadata,
-so the borders keep their proportions as the button width changes. Profile uses the original
-Bedrock Steve icon; Dressing Room opens the existing Skins wardrobe.
+The primary controls use Mojang's light button states and converted nine-slice metadata. The
+Steve paper-doll is aligned to the right side of the centered controls; the extra Customize
+button is removed because Dressing Room is the skin-customization entry point.
 
 The same skin applies to wide title and common GUI buttons on server lists, world selection,
 settings, dialogs and confirmations. Small icon buttons keep their compact shape. It is enabled

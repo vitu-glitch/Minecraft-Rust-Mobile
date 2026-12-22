@@ -110,12 +110,14 @@ fn recover_issues(dir: &Path) -> [Option<crate::save::DatIssue>; 2] {
 /// `LogoRenderer.extractRenderState`: the logo's top 44 of 64 rows, then the
 /// edition banner's top 14 of 16 rows overlapping its bottom by 7.
 /// The Bedrock-style Android logo placement; desktop keeps the vanilla-sized title mark.
-pub(super) fn title_logo_bounds(w: f32) -> [f32; 4] {
+pub(super) fn title_logo_bounds(w: f32, h: f32) -> [f32; 4] {
     if cfg!(target_os = "android") {
-        let logo_w = (w * 0.58).clamp(240.0, 640.0);
+        let logo_w = (w * 0.70)
+            .clamp(240.0, 700.0)
+            .min((w - 24.0).max(1.0));
         [
             ((w - logo_w) * 0.5).floor(),
-            12.0,
+            (h * 0.14).floor(),
             logo_w,
             logo_w * (44.0 / 256.0),
         ]
@@ -124,8 +126,8 @@ pub(super) fn title_logo_bounds(w: f32) -> [f32; 4] {
     }
 }
 
-fn draw_logo(atlas: &HudAtlas, batch: &mut HudBatch, w: f32) {
-    let [x, y, logo_w, logo_h] = title_logo_bounds(w);
+fn draw_logo(atlas: &HudAtlas, batch: &mut HudBatch, w: f32, h: f32) {
+    let [x, y, logo_w, logo_h] = title_logo_bounds(w, h);
     batch.sprite_region(
         atlas,
         "gui/title/minecraft",
@@ -4241,16 +4243,15 @@ mod classic_tests {
         );
         for (w, h) in [(960.0, 523.0), (480.0, 320.0), (427.0, 240.0)] {
             let buttons = title.buttons(w, h);
-            let button_w = (w * 0.34).clamp(120.0, 320.0).min((w - 24.0).max(1.0));
-            let x = (w * 0.10).max(12.0).min((w - button_w - 12.0).max(12.0));
-            let button_h = (h * 0.078).clamp(28.0, 40.0);
-            let gap = (h * 0.018).clamp(5.0, 8.0);
-            let logo_w = (w * 0.58).clamp(240.0, 640.0);
-            let logo_bottom = 12.0 + logo_w * (44.0 / 256.0);
+            let button_w = (w * 0.31).clamp(128.0, 300.0).min((w - 24.0).max(1.0));
+            let x = ((w - button_w) * 0.5).floor();
+            let button_h = (h * 0.105).clamp(28.0, 56.0);
+            let gap = (h * 0.012).clamp(4.0, 8.0);
+            let logo_w = (w * 0.70).clamp(240.0, 700.0).min((w - 24.0).max(1.0));
+            let logo_bottom = h * 0.14 + logo_w * (44.0 / 256.0);
             let stack_h = button_h * 3.0 + gap * 2.0;
-            let top = ((h - stack_h - 38.0) * 0.5)
-                .max(logo_bottom + 14.0)
-                .min((h - stack_h - 30.0).max(24.0));
+            let lower_bound = logo_bottom + 10.0;
+            let top = (h * 0.40).max(lower_bound).min((h - stack_h - 48.0).max(lower_bound));
 
             for (index, (id, label)) in [(1, "Play"), (3, "Settings"), (8, "Modpacks")]
                 .into_iter()
@@ -4273,31 +4274,35 @@ mod classic_tests {
             }
             assert!(!buttons.iter().any(|button| button.id == 9));
 
-            let bottom_y = (h - 42.0).max(4.0);
+            let bottom_y = (h - 34.0).max(4.0);
             let profile = buttons.iter().find(|button| button.id == 80).unwrap();
-            let servers = buttons.iter().find(|button| button.id == 4).unwrap();
             let friends = buttons.iter().find(|button| button.id == 5).unwrap();
             let dressing_room = buttons.iter().find(|button| button.id == 81).unwrap();
-            assert_eq!((profile.x, profile.w, profile.height()), (12.0, 96.0, 28.0));
+            assert_eq!((profile.x, profile.w, profile.height()), (44.0, 80.0, 26.0));
             assert_eq!(profile.label, "Profile");
             assert_eq!(profile.leading, Some(("bedrock/ui/icon_steve", 16.0)));
             assert_eq!(
-                (servers.x, servers.y, servers.w, servers.height()),
-                (114.0, bottom_y, 88.0, 28.0)
-            );
-            assert_eq!(servers.label, "Servers");
-            assert_eq!(servers.icon, Some(("bedrock/ui/icon_multiplayer", 16.0)));
-            assert_eq!(
                 (friends.x, friends.y, friends.w, friends.height()),
-                (208.0, bottom_y, 32.0, 28.0)
+                (8.0, bottom_y, 30.0, 26.0)
             );
             assert_eq!(friends.icon, Some(("friends/friends", 16.0)));
             assert_eq!(dressing_room.label, "Dressing Room");
             assert_eq!((profile.y, dressing_room.y), (bottom_y, bottom_y));
             assert_eq!(
                 (dressing_room.x, dressing_room.w, dressing_room.height()),
-                (w - 132.0, 120.0, 28.0)
+                (w - 112.0, 104.0, 26.0)
             );
+            if h >= 300.0 {
+                let servers = buttons.iter().find(|button| button.id == 4).unwrap();
+                assert_eq!(
+                    (servers.x, servers.y, servers.w, servers.height()),
+                    (8.0, (h - 74.0).max(4.0), 68.0, 26.0)
+                );
+                assert_eq!(servers.label, "Servers");
+                assert!(servers.icon.is_none());
+            } else {
+                assert!(!buttons.iter().any(|button| button.id == 4));
+            }
         }
     }
 

@@ -95,24 +95,16 @@ struct TitleLayout {
     model: [f32; 4],
     /// GUI pixels a block.
     size: f32,
-    /// Its Customize... button: x, y, width.
-    button: [f32; 3],
 }
 
-const BUTTON_WIDTH: f32 = 90.0;
-
-/// The title screen's player right of the menu's buttons (title.rs, Mode::Main: 200 wide in the
-/// middle), a third of the screen tall and standing about where the scene's ground is, as
-/// Bedrock's; its button under the feet. None where the screen leaves it too little room.
+/// Bedrock's paper-doll preview occupies the right side of the centered title controls.
 fn title_layout_in(w: f32, h: f32) -> Option<TitleLayout> {
     let (w, h) = (w.ceil(), h.ceil());
-    let left = (w / 2.0).floor() + 100.0;
-    let room = w - left;
-    if room < BUTTON_WIDTH + 8.0 {
+    let mid = (w * 0.82).floor();
+    let size = (h * 0.15).min(72.0).min(((w - mid - 8.0) / 0.7).max(0.0)).floor();
+    if size < 16.0 {
         return None;
     }
-    let size = (h * 0.19).min(room / 1.6).min(72.0).floor();
-    let mid = ((left + w) / 2.0).floor();
     let feet = (h * 0.74).floor();
     Some(TitleLayout {
         // `mob_preview` stands the feet 0.96 blocks under the box's middle.
@@ -123,7 +115,6 @@ fn title_layout_in(w: f32, h: f32) -> Option<TitleLayout> {
             feet + 0.1 * size,
         ],
         size,
-        button: [mid - BUTTON_WIDTH / 2.0, feet + 6.0, BUTTON_WIDTH],
     })
 }
 
@@ -508,23 +499,16 @@ impl Game<'_> {
         })
     }
 
-    /// Whether `cursor` is on the title screen's player or its Customize... button.
+    /// Whether `cursor` is on the title screen's paper-doll preview.
     pub(in crate::game) fn title_player_at(&self, cursor: (f32, f32)) -> bool {
         self.on_title_player(cursor)
-            || self.title_layout_now().is_some_and(|l| {
-                let [x, y, w] = l.button;
-                ui::hovered(cursor, x, y, w, 20.0)
-            })
     }
 
-    /// A press on the title screen's player: Customize... opens Skin Customization, the player
-    /// itself only turns while dragged (a tap there does nothing, so a drag never opens it).
+    /// A press on the paper-doll preview begins its drag rotation. Dressing Room is the
+    /// dedicated skin-customization entry point, matching Bedrock's title screen.
     pub(in crate::game) fn press_title_player(&mut self) {
         if self.on_title_player(self.cursor) {
             self.own_skin.title_drag = Some((self.cursor.0, self.own_skin.title_turn));
-        } else if self.title_player_at(self.cursor) {
-            self.audio.play_button_click();
-            self.open_options_at(true, Page::Skin);
         }
     }
 
@@ -540,9 +524,8 @@ impl Game<'_> {
         self.own_skin.title_drag = None;
     }
 
-    /// The title screen's player beside the menu, as Bedrock's: turned toward it and turning
-    /// under a drag, the arms swaying as a still player's do, the name worlds open with over
-    /// the head, and the button that changes skin and name under the feet.
+    /// The title screen's paper-doll preview: turned toward the menu and rotatable by dragging,
+    /// with the player's current name above its head. Dressing Room owns skin customization.
     pub(in crate::game) fn draw_title_player(&mut self, batch: &mut HudBatch) {
         self.own_skin.title_visible = false;
         if !self.title_main() {
@@ -607,10 +590,6 @@ impl Game<'_> {
         let atlas = &self.gui.atlas;
         let name_x = (mid - HudBatch::text_width(atlas, &player.name) / 2.0).floor();
         batch.text(atlas, &player.name, name_x, y0 - 8.0, u32::MAX, true);
-        let [bx, by, bw] = layout.button;
-        let hover = ui::hovered(self.cursor, bx, by, bw, 20.0);
-        let label = Text::literal("Customize...");
-        ui::button(batch, atlas, bx, by, bw, 20.0, &label, true, hover);
     }
 
     /// The title screen's player's model (its skin and name come every frame): the world's

@@ -1,4 +1,50 @@
 use super::*;
+
+#[derive(Clone, Copy, Debug)]
+struct BedrockMainLayout {
+    button_x: f32,
+    button_w: f32,
+    button_h: f32,
+    gap: f32,
+    top: f32,
+    footer_y: f32,
+    servers_y: f32,
+    show_servers: bool,
+    dressing_x: f32,
+    dressing_w: f32,
+}
+
+/// Geometry of Bedrock Pocket's title composition at the current GUI size.
+/// Kept separate from button construction so it can be tested on every host platform.
+fn bedrock_main_layout(w: f32, h: f32) -> BedrockMainLayout {
+    let (w, h) = (w.ceil(), h.ceil());
+    let logo_w = (w * 0.70).clamp(240.0, 700.0).min((w - 24.0).max(1.0));
+    let logo_y = h * 0.14;
+    let logo_bottom = logo_y + logo_w * (44.0 / 256.0);
+    let button_w = (w * 0.31).clamp(128.0, 300.0).min((w - 24.0).max(1.0));
+    let button_h = (h * 0.105).clamp(28.0, 56.0);
+    let gap = (h * 0.012).clamp(4.0, 8.0);
+    let stack_h = button_h * 3.0 + gap * 2.0;
+    let lower_bound = logo_bottom + 10.0;
+    let upper_bound = (h - stack_h - 48.0).max(lower_bound);
+    let top = (h * 0.40).max(lower_bound).min(upper_bound);
+    let footer_y = (h - 34.0).max(4.0);
+    let servers_y = (h - 74.0).max(4.0);
+    let show_servers = h >= 300.0 && servers_y + 26.0 <= footer_y - 8.0;
+    let dressing_w = 104.0_f32.min((w - 16.0).max(1.0));
+    BedrockMainLayout {
+        button_x: ((w - button_w) * 0.5).floor(),
+        button_w,
+        button_h,
+        gap,
+        top,
+        footer_y,
+        servers_y,
+        show_servers,
+        dressing_x: (w - dressing_w - 8.0).max(8.0),
+        dressing_w,
+    }
+}
 impl Title {
     pub(super) fn buttons(&self, w: f32, h: f32) -> Vec<Button> {
         // The game rules draw and press their own.
@@ -22,91 +68,89 @@ impl Title {
         match &self.mode {
             Mode::Main => {
                 if cfg!(target_os = "android") {
-                    // Bedrock 1.21.73 composition: a restrained left column, the panorama
-                    // and player preview kept clear on the right, with small footer shortcuts.
-                    let button_w = (w * 0.34).clamp(120.0, 320.0).min((w - 24.0).max(1.0));
-                    let button_x = (w * 0.10).max(12.0).min((w - button_w - 12.0).max(12.0));
-                    let button_h = (h * 0.078).clamp(28.0, 40.0);
-                    let gap = (h * 0.018).clamp(5.0, 8.0);
-                    let logo_w = (w * 0.58).clamp(240.0, 640.0);
-                    let logo_bottom = 12.0 + logo_w * (44.0 / 256.0);
-                    let stack_h = button_h * 3.0 + gap * 2.0;
-                    let top = ((h - stack_h - 38.0) * 0.5)
-                        .max(logo_bottom + 14.0)
-                        .min((h - stack_h - 30.0).max(24.0));
-
+                    // Bedrock Pocket composition: centered primary buttons, a lower-left
+                    // account area, and Dressing Room anchored at the lower-right.
+                    let layout = bedrock_main_layout(w, h);
                     let mut buttons = vec![
                         b(
-                            button_x,
-                            top,
-                            button_w,
+                            layout.button_x,
+                            layout.top,
+                            layout.button_w,
                             &lang::get_or("menu.play", "Play"),
                             true,
                             1,
                         ),
                         b(
-                            button_x,
-                            top + button_h + gap,
-                            button_w,
+                            layout.button_x,
+                            layout.top + layout.button_h + layout.gap,
+                            layout.button_w,
                             &lang::get_or("menu.settings", "Settings"),
                             true,
                             3,
                         )
                         .does(crate::widgets::Action::Options),
                         b(
-                            button_x,
-                            top + (button_h + gap) * 2.0,
-                            button_w,
+                            layout.button_x,
+                            layout.top + (layout.button_h + layout.gap) * 2.0,
+                            layout.button_w,
                             &lang::get_or("horizon.launcher.modpacks", "Modpacks"),
                             true,
                             8,
                         ),
                     ];
                     for button in &mut buttons {
-                        button.height = button_h;
+                        button.height = layout.button_h;
                     }
 
-                    // Compact Bedrock-like footer shortcuts. Servers remains one tap away
-                    // without taking the space of a full primary menu button.
-                    let bottom_y = (h - 42.0).max(4.0);
+                    // Servers takes the upper-left sign-in position. On short screens it
+                    // is hidden instead of colliding with the main stack or bottom controls.
+                    if layout.show_servers {
+                        let mut servers = b(
+                            8.0,
+                            layout.servers_y,
+                            68.0,
+                            &lang::get_or("horizon.multiplayer.servers", "Servers"),
+                            self.allows_multiplayer,
+                            4,
+                        );
+                        servers.height = 26.0;
+                        buttons.push(servers);
+                    }
+
+                    // Bedrock-style social/profile row along the bottom-left edge.
+                    let mut friends = b(
+                        8.0,
+                        layout.footer_y,
+                        30.0,
+                        "",
+                        crate::net::joins_friends(),
+                        5,
+                    );
+                    friends.height = 26.0;
+                    friends.icon = Some(("friends/friends", 16.0));
+                    buttons.push(friends);
+
                     let mut profile = b(
-                        12.0,
-                        bottom_y,
-                        96.0,
+                        44.0,
+                        layout.footer_y,
+                        80.0,
                         &lang::get_or("horizon.title.profile", "Profile"),
                         true,
                         80,
                     );
-                    profile.height = 28.0;
+                    profile.height = 26.0;
                     profile.leading = Some(("bedrock/ui/icon_steve", 16.0));
                     buttons.push(profile);
 
-                    let mut servers = b(
-                        114.0,
-                        bottom_y,
-                        88.0,
-                        &lang::get_or("horizon.multiplayer.servers", "Servers"),
-                        self.allows_multiplayer,
-                        4,
-                    );
-                    servers.height = 28.0;
-                    servers.icon = Some(("bedrock/ui/icon_multiplayer", 16.0));
-                    buttons.push(servers);
-
-                    let mut friends = b(208.0, bottom_y, 32.0, "", crate::net::joins_friends(), 5);
-                    friends.height = 28.0;
-                    friends.icon = Some(("friends/friends", 16.0));
-                    buttons.push(friends);
-
                     let mut dressing_room = b(
-                        (w - 132.0).max(12.0),
-                        bottom_y,
-                        120.0,
+                        layout.dressing_x,
+                        layout.footer_y,
+                        layout.dressing_w,
                         &lang::get_or("horizon.title.dressing_room", "Dressing Room"),
                         true,
                         81,
                     );
-                    dressing_room.height = 28.0;
+                    dressing_room.height = 26.0;
                     buttons.push(dressing_room);
                     buttons
                 } else {
@@ -729,6 +773,26 @@ impl Title {
                     btn
                 })
                 .collect(),
+        }
+    }
+}
+
+#[cfg(test)]
+mod bedrock_layout_tests {
+    use super::*;
+
+    #[test]
+    fn centered_bedrock_stack_fits_above_the_footer_at_common_sizes() {
+        for (w, h) in [(960.0, 523.0), (480.0, 320.0), (427.0, 240.0)] {
+            let layout = bedrock_main_layout(w, h);
+            let stack_bottom = layout.top + layout.button_h * 3.0 + layout.gap * 2.0;
+            assert!((layout.button_x + layout.button_w / 2.0 - w / 2.0).abs() < 0.01);
+            assert!((layout.button_w / w - 0.31).abs() < 0.015);
+            assert!(layout.top > h * 0.35);
+            assert!(stack_bottom <= layout.footer_y - 12.0);
+            assert!(layout.dressing_x >= w * 0.70);
+            assert!(layout.dressing_x + layout.dressing_w <= w - 8.0);
+            assert_eq!(layout.show_servers, h >= 300.0);
         }
     }
 }

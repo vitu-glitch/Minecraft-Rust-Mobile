@@ -100,7 +100,7 @@ impl Title {
         match &self.mode {
             Mode::Main => {
                 phases(crate::screen_draw::RenderPhase::Background, batch);
-                draw_logo(atlas, batch, w);
+                draw_logo(atlas, batch, w, h);
                 if !hide_splash && let Some(splash) = self.splash.as_deref() {
                     let tw = HudBatch::text_width(atlas, splash);
                     let start = batch.vertices.len();
@@ -120,7 +120,7 @@ impl Title {
                         * 100.0
                         / (tw + 32.0);
                     let (sin, cos) = (-20.0f32).to_radians().sin_cos();
-                    let [logo_x, logo_y, logo_w, logo_h] = super::title_logo_bounds(w);
+                    let [logo_x, logo_y, logo_w, logo_h] = super::title_logo_bounds(w, h);
                     let (splash_x, splash_y) = if cfg!(target_os = "android") {
                         (logo_x + logo_w * 0.78, logo_y + logo_h * 0.69)
                     } else {
@@ -141,6 +141,16 @@ impl Title {
                 } else {
                     2.0
                 };
+                if cfg!(target_os = "android") {
+                    batch.fill(
+                        atlas,
+                        version_x - 2.0,
+                        h - 11.0,
+                        version_width + 4.0,
+                        11.0,
+                        rgba(0, 0, 0, 153),
+                    );
+                }
                 batch.text(atlas, &version, version_x, h - 10.0, u32::MAX, true);
                 // A nightly names its build in the top-left corner, the one spot no button reaches at any GUI
                 // scale, so screenshots and reports say which build they come from.
@@ -160,6 +170,16 @@ impl Title {
                 } else {
                     [w - tw - 2.0, h - 10.0, tw, 10.0]
                 };
+                if cfg!(target_os = "android") {
+                    batch.fill(
+                        atlas,
+                        rect[0] - 2.0,
+                        rect[1] - 1.0,
+                        rect[2] + 4.0,
+                        rect[3] + 2.0,
+                        rgba(0, 0, 0, 153),
+                    );
+                }
                 self.credits_button.set(rect);
                 crate::widgets::record(notice, rect, true);
                 let inside = cursor.0 >= rect[0]
