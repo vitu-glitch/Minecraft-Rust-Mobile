@@ -1,0 +1,38 @@
+name: one-time Rust formatting repair
+
+on:
+  push:
+    branches:
+      - dev/launcher-foundation
+    paths:
+      - .github/workflows/rustfmt-once.yml
+
+permissions:
+  contents: write
+
+jobs:
+  format:
+    if: github.event.head_commit.message == 'chore: run rustfmt on Android UI branch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: dev/launcher-foundation
+          fetch-depth: 0
+      - name: Install the workspace Rust formatter
+        run: rustup toolchain install stable --profile minimal --component rustfmt
+      - name: Format workspace Rust sources
+        run: cargo +stable fmt --all
+      - name: Commit formatting changes
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if git diff --quiet; then
+            echo "Rust sources are already formatted."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -u
+          git commit -m "style: format Rust sources"
+          git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:dev/launcher-foundation
