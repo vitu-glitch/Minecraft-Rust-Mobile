@@ -2,12 +2,7 @@
 //! official asset index. The six PNG files stay in the user's private resource directory,
 //! are verified against the asset index, and are never included in the APK or repository.
 use serde_json::{Value, json};
-use std::{
-    fs,
-    io::Read,
-    path::Path,
-    time::Duration,
-};
+use std::{fs, io::Read, path::Path, time::Duration};
 
 const VERSION: &str = "1.20.1";
 const VERSION_MANIFEST_URL: &str =
@@ -101,9 +96,8 @@ fn cached_faces_match(root: &Path) -> bool {
         if !valid_sha1(hash) || size > MAX_FACE_BYTES {
             return false;
         }
-        fs::read(directory.join(format!("panorama_{index}.png"))).is_ok_and(|bytes| {
-            bytes.len() as u64 == size && sha1(&bytes) == hash
-        })
+        fs::read(directory.join(format!("panorama_{index}.png")))
+            .is_ok_and(|bytes| bytes.len() as u64 == size && sha1(&bytes) == hash)
     })
 }
 
@@ -146,16 +140,14 @@ pub fn fetch(root: &Path) -> Result<usize, String> {
         .ok_or("Minecraft asset index has no objects map")?;
 
     let directory = root.join(PANORAMA_DIRECTORY);
-    fs::create_dir_all(&directory)
-        .map_err(|error| format!("{}: {error}", directory.display()))?;
+    fs::create_dir_all(&directory).map_err(|error| format!("{}: {error}", directory.display()))?;
 
     // Stage and verify all six faces before touching the active panorama. A failed network
     // request therefore cannot leave a mixture of an old panorama and newly downloaded faces.
     // A stale staging folder is never trusted and is discarded at the beginning of each try.
     let staging = root.join("horizon-title-panorama-1.20.1.pending");
     let _ = fs::remove_dir_all(&staging);
-    fs::create_dir_all(&staging)
-        .map_err(|error| format!("{}: {error}", staging.display()))?;
+    fs::create_dir_all(&staging).map_err(|error| format!("{}: {error}", staging.display()))?;
     let mut stamp_faces = Vec::with_capacity(6);
     let mut downloaded = 0usize;
 
@@ -168,21 +160,25 @@ pub fn fetch(root: &Path) -> Result<usize, String> {
             .as_str()
             .ok_or_else(|| format!("Minecraft {VERSION} asset has no hash: {name}"))?;
         if !valid_sha1(hash) {
-            return Err(format!("Invalid SHA-1 in Minecraft {VERSION} asset index: {name}"));
+            return Err(format!(
+                "Invalid SHA-1 in Minecraft {VERSION} asset index: {name}"
+            ));
         }
         let size = object["size"]
             .as_u64()
             .ok_or_else(|| format!("Minecraft {VERSION} asset has no size: {name}"))?;
         if size == 0 || size > MAX_FACE_BYTES {
-            return Err(format!("Minecraft title panorama face has an invalid size: {name}"));
+            return Err(format!(
+                "Minecraft title panorama face has an invalid size: {name}"
+            ));
         }
 
         let target = directory.join(format!("panorama_{face}.png"));
         let staged = staging.join(format!("panorama_{face}.png"));
         let existing = fs::read(&target).ok();
-        let existing_matches = existing.as_ref().is_some_and(|bytes| {
-            bytes.len() as u64 == size && sha1(bytes) == hash
-        });
+        let existing_matches = existing
+            .as_ref()
+            .is_some_and(|bytes| bytes.len() as u64 == size && sha1(bytes) == hash);
         if existing_matches {
             write_atomically(&staged, existing.as_deref().unwrap())?;
         } else {
@@ -193,7 +189,9 @@ pub fn fetch(root: &Path) -> Result<usize, String> {
             );
             let bytes = read_url(&agent, &url, MAX_FACE_BYTES)?;
             if bytes.len() as u64 != size || sha1(&bytes) != hash {
-                return Err(format!("Minecraft title panorama checksum/size mismatch: {name}"));
+                return Err(format!(
+                    "Minecraft title panorama checksum/size mismatch: {name}"
+                ));
             }
             write_atomically(&staged, &bytes)?;
             downloaded += 1;
@@ -209,8 +207,7 @@ pub fn fetch(root: &Path) -> Result<usize, String> {
         fs::rename(&source, &target)
             .map_err(|error| format!("{} -> {}: {error}", source.display(), target.display()))?;
     }
-    fs::remove_dir_all(&staging)
-        .map_err(|error| format!("{}: {error}", staging.display()))?;
+    fs::remove_dir_all(&staging).map_err(|error| format!("{}: {error}", staging.display()))?;
 
     let stamp = json!({
         "version": VERSION,
@@ -232,10 +229,7 @@ mod tests {
 
     #[test]
     fn sha1_is_the_standard_asset_checksum() {
-        assert_eq!(
-            sha1(b"abc"),
-            "a9993e364706816aba3e25717850c26c9cd0d89d"
-        );
+        assert_eq!(sha1(b"abc"), "a9993e364706816aba3e25717850c26c9cd0d89d");
     }
 
     #[test]
