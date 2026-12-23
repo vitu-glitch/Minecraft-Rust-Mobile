@@ -157,14 +157,8 @@ impl Title {
                     sign_in.height = layout.sign_in_h;
                     buttons.push(sign_in);
 
-                    let mut notifications = b(
-                        layout.bell_x,
-                        layout.footer_y,
-                        layout.bell_w,
-                        "",
-                        true,
-                        5,
-                    );
+                    let mut notifications =
+                        b(layout.bell_x, layout.footer_y, layout.bell_w, "", true, 5);
                     notifications.height = layout.footer_h;
                     notifications.icon = Some(("bedrock/ui/icon_bell", 16.0));
                     buttons.push(notifications);
