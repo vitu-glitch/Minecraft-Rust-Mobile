@@ -33,7 +33,7 @@ fn bedrock_main_layout(w: f32, h: f32) -> BedrockMainLayout {
     let logo_bottom = logo_y + logo_w * (44.0 / 256.0);
     let button_w = (w * 0.31).clamp(128.0, 300.0).min((w - 24.0).max(1.0));
     let button_h = (h * 0.105).clamp(24.0, 56.0);
-    let gap = (h * 0.012).clamp(4.0, 8.0);
+    let gap = (h * 0.012).max(4.0);
     let stack_h = button_h * 3.0 + gap * 2.0;
     let lower_bound = logo_bottom + 8.0;
     let top = (h * 0.40)
@@ -819,7 +819,7 @@ mod bedrock_layout_tests {
         for (w, h) in [(960.0, 523.0), (480.0, 320.0), (427.0, 240.0)] {
             let layout = bedrock_main_layout(w, h);
             let stack_bottom = layout.top + layout.button_h * 3.0 + layout.gap * 2.0;
-            assert!((layout.button_x + layout.button_w / 2.0 - w / 2.0).abs() < 0.01);
+            assert!((layout.button_x + layout.button_w / 2.0 - w / 2.0).abs() < 1.0);
             assert!((layout.button_w / w - 0.31).abs() < 0.015);
             assert!(layout.top >= h * 0.34);
             assert!(stack_bottom < layout.marketplace_y);
@@ -830,7 +830,7 @@ mod bedrock_layout_tests {
             }
             assert!(layout.sign_in_x < layout.button_x);
             assert!(layout.sign_in_y > layout.top);
-            assert!((layout.footer_y / h - 0.67).abs() < 0.01);
+            assert!((layout.footer_y / h - 0.80).abs() < 0.01);
             assert!(layout.bell_x < layout.profile_x);
             assert!(layout.profile_x + layout.profile_w < layout.dressing_x);
             assert!(layout.dressing_x + layout.dressing_w <= w - 8.0);

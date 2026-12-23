@@ -107,7 +107,10 @@ fn title_layout_in(w: f32, h: f32) -> Option<TitleLayout> {
     let (w, h) = (w.ceil(), h.ceil());
     if cfg!(target_os = "android") {
         let mid = (w * 0.82).floor();
-        let size = (h * 0.122).min(72.0).min(((w - mid - 8.0) / 0.7).max(0.0)).floor();
+        let size = (h * 0.122)
+            .min(72.0)
+            .min(((w - mid - 8.0) / 0.7).max(0.0))
+            .floor();
         if size < 16.0 {
             return None;
         }
@@ -530,7 +533,9 @@ impl Game<'_> {
         self.on_title_player(cursor)
             || (!cfg!(target_os = "android")
                 && self.title_layout_now().is_some_and(|layout| {
-                    layout.button.is_some_and(|[x, y, w]| ui::hovered(cursor, x, y, w, 20.0))
+                    layout
+                        .button
+                        .is_some_and(|[x, y, w]| ui::hovered(cursor, x, y, w, 20.0))
                 }))
     }
 
@@ -616,26 +621,32 @@ impl Game<'_> {
             mid - 8.0 * (seconds * 0.45).sin(),
             (y0 + layout.model[3]) / 2.0,
         );
+        let name_width = HudBatch::text_width(&self.gui.atlas, &player.name).ceil();
+        let name_x = (mid - name_width / 2.0).floor();
+        let android_nameplate = if cfg!(target_os = "android") {
+            // Bedrock draws the dark nameplate behind the paper-doll. The player model then
+            // covers its lower edge, while the name remains legible above the head.
+            let plate_w = (name_width + 80.0).max(160.0);
+            let plate_x = (mid - plate_w / 2.0).floor();
+            batch.fill(
+                &self.gui.atlas,
+                plate_x,
+                (y0 - 72.0).floor(),
+                plate_w,
+                72.0,
+                horizon_client::hud::rgba(0, 0, 0, 153),
+            );
+            Some((name_x, (y0 - 58.0).floor()))
+        } else {
+            None
+        };
+
         let turn = TITLE_TURN + self.own_skin.title_turn;
         let (rect, size) = (layout.model, layout.size);
         self.mob_preview(&mob, data, batch, rect, size, 0.0625, centre, turn, false);
         let atlas = &self.gui.atlas;
-        let name_width = HudBatch::text_width(atlas, &player.name).ceil();
-        let name_x = (mid - name_width / 2.0).floor();
-        if cfg!(target_os = "android") {
-            // Bedrock's title paper-doll has a compact dark nameplate floating above the
-            // character instead of bare text.
-            let plate_w = (name_width + 30.0).max(76.0);
-            let plate_x = (mid - plate_w / 2.0).floor();
-            batch.fill(
-                atlas,
-                plate_x,
-                (y0 - 52.0).floor(),
-                plate_w,
-                42.0,
-                horizon_client::hud::rgba(0, 0, 0, 153),
-            );
-            batch.text(atlas, &player.name, name_x, y0 - 35.0, u32::MAX, true);
+        if let Some((name_x, name_y)) = android_nameplate {
+            batch.text(atlas, &player.name, name_x, name_y, u32::MAX, true);
         } else {
             batch.text(atlas, &player.name, name_x, y0 - 8.0, u32::MAX, true);
         }

@@ -4259,7 +4259,7 @@ mod classic_tests {
             let button_w = (w * 0.31).clamp(128.0, 300.0).min((w - 24.0).max(1.0));
             let x = ((w - button_w) * 0.5).floor();
             let button_h = (h * 0.105).clamp(24.0, 56.0);
-            let gap = (h * 0.012).clamp(4.0, 8.0);
+            let gap = (h * 0.012).max(4.0);
             let logo_w = (w * 0.55).clamp(240.0, 700.0).min((w - 24.0).max(1.0));
             let logo_bottom = h * 0.147 + logo_w * (44.0 / 256.0);
             let lower_bound = logo_bottom + 8.0;
