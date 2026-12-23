@@ -148,6 +148,14 @@ pub fn fetch(root: &Path) -> Result<usize, String> {
     let directory = root.join(PANORAMA_DIRECTORY);
     fs::create_dir_all(&directory)
         .map_err(|error| format!("{}: {error}", directory.display()))?;
+
+    // Stage and verify all six faces before touching the active panorama. A failed network
+    // request therefore cannot leave a mixture of an old panorama and newly downloaded faces.
+    // A stale staging folder is never trusted and is discarded at the beginning of each try.
+    let staging = root.join("horizon-title-panorama-1.20.1.pending");
+    let _ = fs::remove_dir_all(&staging);
+    fs::create_dir_all(&staging)
+        .map_err(|error| format!("{}: {error}", staging.display()))?;
     let mut stamp_faces = Vec::with_capacity(6);
     let mut downloaded = 0usize;
 
@@ -170,10 +178,14 @@ pub fn fetch(root: &Path) -> Result<usize, String> {
         }
 
         let target = directory.join(format!("panorama_{face}.png"));
-        let existing_matches = fs::read(&target).is_ok_and(|bytes| {
-            bytes.len() as u64 == size && sha1(&bytes) == hash
+        let staged = staging.join(format!("panorama_{face}.png"));
+        let existing = fs::read(&target).ok();
+        let existing_matches = existing.as_ref().is_some_and(|bytes| {
+            bytes.len() as u64 == size && sha1(bytes) == hash
         });
-        if !existing_matches {
+        if existing_matches {
+            write_atomically(&staged, existing.as_deref().unwrap())?;
+        } else {
             let url = format!(
                 "https://resources.download.minecraft.net/{}/{}",
                 &hash[..2],
@@ -183,11 +195,22 @@ pub fn fetch(root: &Path) -> Result<usize, String> {
             if bytes.len() as u64 != size || sha1(&bytes) != hash {
                 return Err(format!("Minecraft title panorama checksum/size mismatch: {name}"));
             }
-            write_atomically(&target, &bytes)?;
+            write_atomically(&staged, &bytes)?;
             downloaded += 1;
         }
         stamp_faces.push(json!({ "hash": hash, "size": size }));
     }
+
+    // Every file in the staging folder is now verified. Replace the active faces only after
+    // all network requests have succeeded, then remove the temporary folder.
+    for face in 0..6 {
+        let source = staging.join(format!("panorama_{face}.png"));
+        let target = directory.join(format!("panorama_{face}.png"));
+        fs::rename(&source, &target)
+            .map_err(|error| format!("{} -> {}: {error}", source.display(), target.display()))?;
+    }
+    fs::remove_dir_all(&staging)
+        .map_err(|error| format!("{}: {error}", staging.display()))?;
 
     let stamp = json!({
         "version": VERSION,
