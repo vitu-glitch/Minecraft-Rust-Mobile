@@ -922,6 +922,8 @@ impl Title {
                 && [
                     "gui/sprites/bedrock/ui/realms_button_borderless_default",
                     "gui/sprites/bedrock/ui/realms_button_borderless_hover",
+                    "gui/sprites/bedrock/ui/realms_button_borderless_hover_pressed",
+                    "gui/sprites/bedrock/ui/focus_border_white",
                 ]
                 .iter()
                 .all(|name| atlas.sprites.contains_key(*name));
@@ -930,7 +932,9 @@ impl Title {
                 && [
                     "gui/sprites/bedrock/ui/button_borderless_light",
                     "gui/sprites/bedrock/ui/button_borderless_lighthover",
+                    "gui/sprites/bedrock/ui/button_borderless_lightpressed",
                     "gui/sprites/bedrock/ui/disabledButtonNoBorder",
+                    "gui/sprites/bedrock/ui/focus_border_white",
                 ]
                 .iter()
                 .all(|name| atlas.sprites.contains_key(*name));
@@ -959,6 +963,24 @@ impl Title {
             // buttons are. Halves of a sprite taken as 200 wide read past a pack's smaller one
             // (Unique Dark's is 20 x 20) into its neighbours in the atlas.
             crate::ui::nine_slice(batch, atlas, sprite, b.x, b.y, b.w, button_h, u32::MAX);
+            if bedrock_realms || bedrock_buttons {
+                // The current Bedrock button template overlays a separate focus-border image.
+                // Its dark resting border is 7.5% white; hover/focus turns it white.
+                let border = if hover {
+                    u32::MAX
+                } else {
+                    rgba(19, 19, 19, 255)
+                };
+                batch.sprite_scaled(
+                    atlas,
+                    "gui/sprites/bedrock/ui/focus_border_white",
+                    b.x,
+                    b.y,
+                    b.w,
+                    button_h,
+                    border,
+                );
+            }
             let color = if bedrock_realms {
                 u32::MAX
             } else if bedrock_buttons {

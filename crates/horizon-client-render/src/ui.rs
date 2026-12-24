@@ -787,9 +787,15 @@ fn button_with_room(
     // Keep tiny icon buttons and desktop untouched; fall back until the verified textures arrive.
     let bedrock_buttons = cfg!(target_os = "android")
         && w >= 72.0
-        && atlas
-            .sprites
-            .contains_key("gui/sprites/bedrock/ui/classic-button");
+        && [
+            "gui/sprites/bedrock/ui/button_borderless_light",
+            "gui/sprites/bedrock/ui/button_borderless_lighthover",
+            "gui/sprites/bedrock/ui/button_borderless_lightpressed",
+            "gui/sprites/bedrock/ui/disabledButtonNoBorder",
+            "gui/sprites/bedrock/ui/focus_border_white",
+        ]
+        .iter()
+        .all(|name| atlas.sprites.contains_key(*name));
     let sprite = if bedrock_buttons {
         // Bedrock's new UI uses the borderless light button family for its common
         // text buttons, with a distinct hover image and a quiet disabled texture.
@@ -813,11 +819,40 @@ fn button_with_room(
         button_take(sprite, x.round() as i32, y.round() as i32)
     };
     nine_slice(batch, atlas, &sprite, x, y, w, h, u32::MAX);
-    let color = match pressed_label() {
-        Some(rgb) if active && hover => rgba((rgb >> 16) as u8, (rgb >> 8) as u8, rgb as u8, 255),
-        _ if active => rgba(255, 255, 255, 255),
-        _ => rgba(160, 160, 160, 255),
+    let color = if bedrock_buttons {
+        if active && (hover || focused) {
+            u32::MAX
+        } else {
+            // Mojang's light button: dark grey text unless hovered/focused.
+            rgba(77, 77, 77, 255)
+        }
+    } else {
+        match pressed_label() {
+            Some(rgb) if active && hover => {
+                rgba((rgb >> 16) as u8, (rgb >> 8) as u8, rgb as u8, 255)
+            }
+            _ if active => rgba(255, 255, 255, 255),
+            _ => rgba(160, 160, 160, 255),
+        }
     };
+    if bedrock_buttons {
+        // Bedrock's light-button component draws a separate 5x5 focus-border sprite
+        // over the 4x4 background texture; tinting it reproduces the thin 1px outline.
+        let border = if active && (hover || focused) {
+            u32::MAX
+        } else {
+            rgba(19, 19, 19, 255)
+        };
+        batch.sprite_scaled(
+            atlas,
+            "gui/sprites/bedrock/ui/focus_border_white",
+            x,
+            y,
+            w,
+            h,
+            border,
+        );
+    }
     // Centred on the button, as the title's are, and only moved out from under a glyph.
     scrolling_text_around_at(
         batch,
