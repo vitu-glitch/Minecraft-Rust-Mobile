@@ -626,17 +626,17 @@ impl Game<'_> {
         let android_nameplate = if cfg!(target_os = "android") {
             // Bedrock draws the dark nameplate behind the paper-doll. The player model then
             // covers its lower edge, while the name remains legible above the head.
-            let plate_w = (name_width + 80.0).max(160.0);
+            let plate_w = (name_width + 16.0).max(44.0);
             let plate_x = (mid - plate_w / 2.0).floor();
             batch.fill(
                 &self.gui.atlas,
                 plate_x,
-                (y0 - 72.0).floor(),
+                (y0 - 27.0).floor(),
                 plate_w,
-                72.0,
+                22.0,
                 horizon_client::hud::rgba(0, 0, 0, 153),
             );
-            Some((name_x, (y0 - 58.0).floor()))
+            Some((name_x, (y0 - 23.0).floor()))
         } else {
             None
         };
