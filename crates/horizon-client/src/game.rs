@@ -11577,7 +11577,9 @@ pub(crate) fn run_with(
         // Bedrock sprites exist now, before that atlas is constructed, so the first frame
         // doesn't silently fall back to Starling's old button skin.
         if let Err(error) = horizon_client::bedrock_ui_assets::fetch_title(&vanilla_root) {
-            log::warn!("Original Bedrock title textures unavailable; keeping local fallbacks: {error}");
+            log::warn!(
+                "Original Bedrock title textures unavailable; keeping local fallbacks: {error}"
+            );
         }
 
         let root = vanilla_root.clone();
