@@ -54,11 +54,11 @@ fn draw_marketplace_card(
     let banner_x = (x + w - banner_w + 8.0).max(right_x);
     if atlas
         .sprites
-        .contains_key("gui/sprites/bedrock/ui/sale_banner")
+        .contains_key("gui/sprites/bedrock/ui/saleribbon")
     {
         batch.sprite_scaled(
             atlas,
-            "gui/sprites/bedrock/ui/sale_banner",
+            "gui/sprites/bedrock/ui/saleribbon",
             banner_x,
             y + 2.0,
             banner_w,
@@ -77,7 +77,7 @@ fn draw_marketplace_card(
         );
     }
     let pass_x = banner_x + (banner_w - pass_w) / 2.0;
-    batch.text(atlas, pass, pass_x, y + 4.0, rgba(32, 28, 20, 255), true);
+    batch.text(atlas, pass, pass_x, y + 4.0, rgba(77, 77, 77, 255), true);
 }
 
 impl Title {

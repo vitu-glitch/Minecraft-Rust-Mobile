@@ -44,8 +44,9 @@ resource directory, and not bundled in the APK or source repository. A custom re
 still overrides the base panorama; offline or failed downloads keep the installed panorama. Primary controls
 use Mojang's light button states, and the purple Realms control uses Mojang's three original
 states with nine-slice metadata. The Marketplace card is an interactive composition built from
-Mojang's PlaceholderStore and Marketplace title textures; it does not claim to provide Mojang's
-live Marketplace or subscription service.
+Mojang's PlaceholderStore and Marketplace title textures, with the official `saleribbon.png`
+art and Bedrock title-label color; it does not claim to provide Mojang's live Marketplace or
+subscription service.
 
 The same skin applies to wide title and common GUI buttons on server lists, world selection,
 settings, dialogs and confirmations. Small icon buttons keep their compact shape. It is enabled

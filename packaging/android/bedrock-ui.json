@@ -1534,6 +1534,13 @@
       "kind": "png"
     },
     {
+      "name": "saleribbon.png",
+      "source": "resource_pack/textures/ui/saleribbon.png",
+      "sha1": "c4a43b2489d905addf513360a6948981c219ac6b",
+      "size": 218,
+      "kind": "png"
+    },
+    {
       "name": "screen_background",
       "source": "resource_pack/textures/ui/screen_background.json",
       "sha1": "f9c529f53dc4c0af7a0a9814bff6cd2499995c47",

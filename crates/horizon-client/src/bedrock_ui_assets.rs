@@ -39,6 +39,7 @@ const FIRST_FRAME_UI_ASSETS: &[&str] = &[
     "PlaceholderStore.png",
     "minecraft_marketplace_title.png",
     "sale_banner.png",
+    "saleribbon.png",
     "icon_bell.png",
     "icon_steve.png",
     "absorption_heart_half.png",
