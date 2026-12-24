@@ -4249,7 +4249,7 @@ mod classic_tests {
         if !cfg!(target_os = "android") {
             return;
         }
-        let mut title = Title::new(
+        let title = Title::new(
             PathBuf::new(),
             Path::new("/nonexistent/horizon-test-resources"),
             "",
