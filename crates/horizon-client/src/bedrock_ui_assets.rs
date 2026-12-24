@@ -18,7 +18,7 @@ const LICENSE_PATH: &str = "assets/starling/bedrock-samples-LICENSE.md";
 
 /// Small menu-critical subset downloaded before the first GUI atlas is constructed.
 /// The rest of the 263-asset overlay stays in the background path.
-const TITLE_ASSETS: &[&str] = &[
+const FIRST_FRAME_UI_ASSETS: &[&str] = &[
     "title.png",
     "button_borderless_light",
     "button_borderless_light.png",
@@ -41,6 +41,83 @@ const TITLE_ASSETS: &[&str] = &[
     "sale_banner.png",
     "icon_bell.png",
     "icon_steve.png",
+    "absorption_heart_half.png",
+    "absorption_heart.png",
+    "armor_empty.png",
+    "armor_full.png",
+    "armor_half.png",
+    "bubble_pop.png",
+    "bubble.png",
+    "bubbles_empty.png",
+    "bubbles_full.png",
+    "experiencebarempty.png",
+    "experiencebarfull.png",
+    "freeze_heart_flash_half.png",
+    "freeze_heart_flash.png",
+    "freeze_heart_half.png",
+    "freeze_heart.png",
+    "hardcore_absorption_heart_half.png",
+    "hardcore_absorption_heart.png",
+    "hardcore_freeze_heart_flash_half.png",
+    "hardcore_freeze_heart_flash.png",
+    "hardcore_freeze_heart_half.png",
+    "hardcore_freeze_heart.png",
+    "hardcore_heart_flash_half.png",
+    "hardcore_heart_flash.png",
+    "hardcore_heart_half.png",
+    "hardcore_poison_heart_flash_half.png",
+    "hardcore_poison_heart_flash.png",
+    "hardcore_poison_heart_half.png",
+    "hardcore_poison_heart.png",
+    "hardcore_wither_heart_flash_half.png",
+    "hardcore_wither_heart_flash.png",
+    "hardcore_wither_heart_half.png",
+    "hardcore_wither_heart.png",
+    "heart_background.png",
+    "heart_blink.png",
+    "heart_flash.png",
+    "heart_half.png",
+    "heart.png",
+    "horse_heart_flash_half.png",
+    "horse_heart_flash.png",
+    "horse_heart_half.png",
+    "horse_heart.png",
+    "hotbar_0.png",
+    "hotbar_1.png",
+    "hotbar_2.png",
+    "hotbar_3.png",
+    "hotbar_4.png",
+    "hotbar_5.png",
+    "hotbar_6.png",
+    "hotbar_7.png",
+    "hotbar_8.png",
+    "hotbar_end_cap",
+    "hotbar_end_cap.png",
+    "hotbar_start_cap",
+    "hotbar_start_cap.png",
+    "hunger_background.png",
+    "hunger_blink.png",
+    "hunger_effect_background.png",
+    "hunger_effect_flash_full.png",
+    "hunger_effect_flash_half.png",
+    "hunger_effect_full.png",
+    "hunger_effect_half.png",
+    "hunger_flash_full.png",
+    "hunger_flash_half.png",
+    "hunger_full.png",
+    "hunger_half.png",
+    "pocket_ui_highlight_selected_slot.png",
+    "poison_heart_flash_half.png",
+    "poison_heart_flash.png",
+    "poison_heart_half.png",
+    "poison_heart.png",
+    "selected_hotbar_slot.png",
+    "toolbar_background",
+    "toolbar_background.png",
+    "wither_heart_flash_half.png",
+    "wither_heart_flash.png",
+    "wither_heart_half.png",
+    "wither_heart.png",
 ];
 
 fn git_blob_sha1(bytes: &[u8]) -> String {
@@ -200,7 +277,7 @@ fn nineslice_mcmeta(source: &[u8], name: &str) -> Result<Vec<u8>, String> {
 
 /// Loads title assets before the first GUI atlas is built, avoiding a first-run fallback to the
 /// old Starling button textures.
-pub fn fetch_title(root: &Path) -> Result<usize, String> {
+pub fn fetch_first_frame_ui(root: &Path) -> Result<usize, String> {
     fetch_selected(root, true)
 }
 
@@ -210,7 +287,7 @@ pub fn fetch(root: &Path) -> Result<usize, String> {
     fetch_selected(root, false)
 }
 
-fn fetch_selected(root: &Path, title_only: bool) -> Result<usize, String> {
+fn fetch_selected(root: &Path, first_frame_only: bool) -> Result<usize, String> {
     if !root.join("assets/minecraft").is_dir() {
         return Err(format!(
             "{} holds no prepared Minecraft resources",
@@ -245,7 +322,7 @@ fn fetch_selected(root: &Path, title_only: bool) -> Result<usize, String> {
         let name = entry["name"]
             .as_str()
             .ok_or("Missing Bedrock UI asset name")?;
-        if title_only && !TITLE_ASSETS.contains(&name) {
+        if first_frame_only && !FIRST_FRAME_UI_ASSETS.contains(&name) {
             continue;
         }
         checked += 1;
@@ -442,19 +519,19 @@ mod tests {
     }
 
     #[test]
-    fn title_subset_is_complete_and_only_references_pinned_assets() {
+    fn first_frame_ui_subset_is_complete_and_only_references_pinned_assets() {
         let manifest: Value = serde_json::from_str(MANIFEST).unwrap();
         let files = manifest["files"].as_array().unwrap();
-        for name in TITLE_ASSETS {
+        for name in FIRST_FRAME_UI_ASSETS {
             assert!(
                 files.iter().any(|entry| entry["name"] == *name),
                 "Missing title-critical Bedrock asset: {name}"
             );
         }
-        assert!(TITLE_ASSETS.contains(&"button_borderless_lightpressed.png"));
-        assert!(TITLE_ASSETS.contains(&"focus_border_white.png"));
-        assert!(TITLE_ASSETS.contains(&"realms_button_borderless_hover_pressed.png"));
-        assert!(TITLE_ASSETS.contains(&"title.png"));
+        assert!(FIRST_FRAME_UI_ASSETS.contains(&"button_borderless_lightpressed.png"));
+        assert!(FIRST_FRAME_UI_ASSETS.contains(&"focus_border_white.png"));
+        assert!(FIRST_FRAME_UI_ASSETS.contains(&"realms_button_borderless_hover_pressed.png"));
+        assert!(FIRST_FRAME_UI_ASSETS.contains(&"title.png"));
     }
 
     #[test]

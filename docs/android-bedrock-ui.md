@@ -97,12 +97,13 @@ still come from the game's current HUD logic.
 
 ## Loading and verification
 
-Before the first Android GUI atlas is built, the game now verifies and downloads the small
-title-critical set (logo, light/pressed/disabled button states, focus border, Realms states,
-Marketplace artwork, bell and profile icon). This prevents the initial menu from silently using
-the old fallback button skin. The rest of the pinned UI/HUD/gamepad set is downloaded in the
-background. Assets that arrive after the current atlas was built become visible after a resource
-reload or the next game launch. The downloader checks hashes and skips already-valid
+Before the first Android GUI atlas is built, the game now verifies and downloads the first-frame
+Bedrock UI set: the title logo, light/pressed/disabled button states, focus border, purple Realms
+states, Marketplace art, bell/profile icons, and the heart, armor, hunger, air, experience and
+hotbar textures. The set is about 0.57 MB across the pinned Mojang files, so the initial atlas
+does not silently use Starling's old fallback button or HUD textures. Remaining controller and
+other Bedrock UI assets are downloaded in the background. Assets that arrive after the current
+atlas was built become visible after a resource reload or the next game launch. The downloader checks hashes and skips already-valid
 image files, and caches the source hash for converted nine-slice metadata.
 
 Tests cover Git blob hashing, safe asset paths, nine-slice conversion, the touch texture aliases,

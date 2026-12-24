@@ -11576,7 +11576,7 @@ pub(crate) fn run_with(
         // The GUI atlas is created later during resource loading. Ensure its title-critical
         // Bedrock sprites exist now, before that atlas is constructed, so the first frame
         // doesn't silently fall back to Starling's old button skin.
-        if let Err(error) = horizon_client::bedrock_ui_assets::fetch_title(&vanilla_root) {
+        if let Err(error) = horizon_client::bedrock_ui_assets::fetch_first_frame_ui(&vanilla_root) {
             log::warn!(
                 "Original Bedrock title textures unavailable; keeping local fallbacks: {error}"
             );
