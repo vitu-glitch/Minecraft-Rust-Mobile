@@ -16,6 +16,33 @@ const MAX_FILE_BYTES: u64 = 1024 * 1024;
 const UI_FOLDER: &str = "assets/minecraft/textures/gui/sprites/bedrock/ui";
 const LICENSE_PATH: &str = "assets/starling/bedrock-samples-LICENSE.md";
 
+/// Small menu-critical subset downloaded before the first GUI atlas is constructed.
+/// The rest of the 263-asset overlay stays in the background path.
+const TITLE_ASSETS: &[&str] = &[
+    "title.png",
+    "button_borderless_light",
+    "button_borderless_light.png",
+    "button_borderless_lighthover",
+    "button_borderless_lighthover.png",
+    "button_borderless_lightpressed",
+    "button_borderless_lightpressed.png",
+    "button_borderless_lightpressednohover",
+    "button_borderless_lightpressednohover.png",
+    "disabledButtonNoBorder.png",
+    "focus_border_white.png",
+    "realms_button_borderless_default",
+    "realms_button_borderless_default.png",
+    "realms_button_borderless_hover",
+    "realms_button_borderless_hover.png",
+    "realms_button_borderless_hover_pressed",
+    "realms_button_borderless_hover_pressed.png",
+    "PlaceholderStore.png",
+    "minecraft_marketplace_title.png",
+    "sale_banner.png",
+    "icon_bell.png",
+    "icon_steve.png",
+];
+
 fn git_blob_sha1(bytes: &[u8]) -> String {
     use sha1::Digest;
     let mut hash = sha1::Sha1::new();
@@ -171,9 +198,19 @@ fn nineslice_mcmeta(source: &[u8], name: &str) -> Result<Vec<u8>, String> {
     serde_json::to_vec(&meta).map_err(|error| error.to_string())
 }
 
-/// Downloads the small Bedrock UI sample overlay into the app-private resource root.
-/// Existing textures are checked against Git blob SHA-1; changed/corrupt files are replaced.
+/// Loads title assets before the first GUI atlas is built, avoiding a first-run fallback to the
+/// old Starling button textures.
+pub fn fetch_title(root: &Path) -> Result<usize, String> {
+    fetch_selected(root, true)
+}
+
+/// Downloads the full Bedrock UI sample overlay into the app-private resource root. Remaining
+/// HUD/controller assets are safe to fetch in the background after the first frame.
 pub fn fetch(root: &Path) -> Result<usize, String> {
+    fetch_selected(root, false)
+}
+
+fn fetch_selected(root: &Path, title_only: bool) -> Result<usize, String> {
     if !root.join("assets/minecraft").is_dir() {
         return Err(format!(
             "{} holds no prepared Minecraft resources",
@@ -203,10 +240,15 @@ pub fn fetch(root: &Path) -> Result<usize, String> {
     fs::create_dir_all(&directory).map_err(|error| format!("{}: {error}", directory.display()))?;
 
     let mut written = 0usize;
+    let mut checked = 0usize;
     for entry in files {
         let name = entry["name"]
             .as_str()
             .ok_or("Missing Bedrock UI asset name")?;
+        if title_only && !TITLE_ASSETS.contains(&name) {
+            continue;
+        }
+        checked += 1;
         let source = entry["source"]
             .as_str()
             .ok_or("Missing Bedrock UI source")?;
@@ -301,8 +343,7 @@ pub fn fetch(root: &Path) -> Result<usize, String> {
     horizon_client_render::ui::merge_metadata(&resources);
 
     log::info!(
-        "Bedrock UI overlay: checked {} Mojang assets from {revision}; downloaded/repaired {written}",
-        files.len()
+        "Bedrock UI overlay: checked {checked} Mojang assets from {revision}; downloaded/repaired {written}"
     );
     Ok(written)
 }
@@ -398,6 +439,22 @@ mod tests {
         )
         .unwrap();
         assert_eq!(path, Path::new("ui/hardcore_heart.png"));
+    }
+
+    #[test]
+    fn title_subset_is_complete_and_only_references_pinned_assets() {
+        let manifest: Value = serde_json::from_str(MANIFEST).unwrap();
+        let files = manifest["files"].as_array().unwrap();
+        for name in TITLE_ASSETS {
+            assert!(
+                files.iter().any(|entry| entry["name"] == *name),
+                "Missing title-critical Bedrock asset: {name}"
+            );
+        }
+        assert!(TITLE_ASSETS.contains(&"button_borderless_lightpressed.png"));
+        assert!(TITLE_ASSETS.contains(&"focus_border_white.png"));
+        assert!(TITLE_ASSETS.contains(&"realms_button_borderless_hover_pressed.png"));
+        assert!(TITLE_ASSETS.contains(&"title.png"));
     }
 
     #[test]

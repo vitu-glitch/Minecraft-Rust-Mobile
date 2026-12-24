@@ -11573,6 +11573,13 @@ pub(crate) fn run_with(
     }
     #[cfg(target_os = "android")]
     if options.execution_role.is_client() && vanilla_root.join("horizon-resources.json").is_file() {
+        // The GUI atlas is created later during resource loading. Ensure its title-critical
+        // Bedrock sprites exist now, before that atlas is constructed, so the first frame
+        // doesn't silently fall back to Starling's old button skin.
+        if let Err(error) = horizon_client::bedrock_ui_assets::fetch_title(&vanilla_root) {
+            log::warn!("Original Bedrock title textures unavailable; keeping local fallbacks: {error}");
+        }
+
         let root = vanilla_root.clone();
         let _ = std::thread::Builder::new()
             .name("bedrock UI assets".into())
