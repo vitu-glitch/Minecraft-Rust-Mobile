@@ -49,15 +49,34 @@ fn draw_marketplace_card(
 
     let pass = "Marketplace Pass!";
     let pass_w = HudBatch::text_width(atlas, pass).ceil();
-    let pass_x = (x + w - pass_w - 8.0).max(right_x + 2.0);
-    batch.fill(
-        atlas,
-        pass_x - 3.0,
-        y + 3.0,
-        pass_w + 6.0,
-        11.0,
-        rgba(249, 198, 39, 255),
-    );
+    let banner_w = pass_w + 18.0;
+    let banner_h = 11.0;
+    let banner_x = (x + w - banner_w + 8.0).max(right_x);
+    if atlas
+        .sprites
+        .contains_key("gui/sprites/bedrock/ui/sale_banner")
+    {
+        batch.sprite_scaled(
+            atlas,
+            "gui/sprites/bedrock/ui/sale_banner",
+            banner_x,
+            y + 2.0,
+            banner_w,
+            banner_h,
+            u32::MAX,
+        );
+    } else {
+        // Offline fallback; normal Android startup fetches Mojang's original sale ribbon.
+        batch.fill(
+            atlas,
+            banner_x,
+            y + 3.0,
+            banner_w,
+            9.0,
+            rgba(249, 198, 39, 255),
+        );
+    }
+    let pass_x = banner_x + (banner_w - pass_w) / 2.0;
     batch.text(atlas, pass, pass_x, y + 4.0, rgba(32, 28, 20, 255), true);
 }
 
