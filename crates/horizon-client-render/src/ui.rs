@@ -171,7 +171,9 @@ fn bedrock_button_sprite<'a>(atlas: &HudAtlas, sprite: &'a str) -> &'a str {
         || ![
             "gui/sprites/bedrock/ui/button_borderless_light",
             "gui/sprites/bedrock/ui/button_borderless_lighthover",
+            "gui/sprites/bedrock/ui/button_borderless_lightpressed",
             "gui/sprites/bedrock/ui/disabledButtonNoBorder",
+            "gui/sprites/bedrock/ui/focus_border_white",
         ]
         .iter()
         .all(|name| atlas.sprites.contains_key(*name))
