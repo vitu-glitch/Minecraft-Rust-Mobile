@@ -20,7 +20,7 @@ fn draw_marketplace_card(
     // Bedrock's offline Marketplace art is a real Mojang sample texture. It fills
     // the left half while the official Marketplace wordmark fills the right half.
     let art_h = (h - 6.0).max(1.0);
-    let art_w = (art_h * 2.0).min(w * 0.43);
+    let art_w = (art_h * (800.0 / 450.0)).min(w * 0.43);
     let art = "gui/sprites/bedrock/ui/PlaceholderStore";
     if atlas.sprites.contains_key(art) {
         batch.sprite_scaled(atlas, art, x + 3.0, y + 3.0, art_w, art_h, u32::MAX);
@@ -29,8 +29,9 @@ fn draw_marketplace_card(
     let logo = "gui/sprites/bedrock/ui/minecraft_marketplace_title";
     let right_x = x + art_w + 10.0;
     let right_w = (w - art_w - 18.0).max(1.0);
-    let logo_h = (h * 0.62).min(right_w / 3.0).max(1.0);
-    let logo_w = logo_h * 3.0;
+    let logo_ratio = 1436.0 / 548.0;
+    let logo_h = (h * 0.62).min(right_w / logo_ratio).max(1.0);
+    let logo_w = logo_h * logo_ratio;
     if atlas.sprites.contains_key(logo) {
         batch.sprite_scaled(
             atlas,
@@ -49,8 +50,8 @@ fn draw_marketplace_card(
 
     let pass = "Marketplace Pass!";
     let pass_w = HudBatch::text_width(atlas, pass).ceil();
-    let banner_w = pass_w + 18.0;
-    let banner_h = 11.0;
+    let banner_w = pass_w + 12.0;
+    let banner_h = 16.0;
     let banner_x = (x + w - banner_w + 8.0).max(right_x);
     if atlas
         .sprites
